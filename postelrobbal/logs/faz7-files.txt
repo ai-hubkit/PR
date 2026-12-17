@@ -1,0 +1,17 @@
+be|src/modules/admin/system-settings.service.ts
+be|src/config/env.ts
+be|src/modules/channels/official-bot.service.ts
+be|src/modules/channels/channel.routes.ts
+be|src/modules/admin/admin.routes.ts
+be|src/db/schema.ts
+be|src/modules/wordpress/wordpress.routes.ts
+be|src/assets/postyar-wordpress-plugin.zip
+fe|src/components/RubikaConnectCard.tsx
+fe|src/components/OtherChannelsCard.tsx
+fe|src/components/PluginDownloadCard.tsx
+fe|src/components/OnboardingTour.tsx
+fe|src/pages/admin/AdminSettingsOfficialBots.tsx
+fe|src/pages/dashboard/Channels.tsx
+fe|src/pages/dashboard/WooCommerce.tsx
+fe|src/layouts/Layout.tsx
+fe|src/pages/admin/shared.tsx

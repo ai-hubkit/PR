@@ -1,0 +1,482 @@
+###D1 admin.routes official-bots GET/PUT region (dynamic)
+1211:   // ---- official bot settings (telegram / bale) ----
+1212:   const officialBotsPutSchema = z.object({
+1213:     telegram: z.object({
+1214:       enabled: z.boolean().optional(),
+1215:       username: z.string().max(100).nullable().optional(),
+1216:       token: z.string().max(200).nullable().optional(),
+1217:     }).optional(),
+1218:     bale: z.object({
+1219:       enabled: z.boolean().optional(),
+1220:       username: z.string().max(100).nullable().optional(),
+1221:       token: z.string().max(200).nullable().optional(),
+1222:     }).optional(),
+1223:     webhookSecret: z.string().trim().min(16).max(128).regex(/^[A-Za-z0-9_-]+$/, 'کلید وب‌هوک فقط می‌تواند شامل حروف انگلیسی، رقم، خط تیره (-) و زیرخط (_) باشد و باید ۱۶ تا ۱۲۸ کاراکتر باشد').optional(),
+1224:   });
+1225: 
+1226:   app.get('/admin/settings/official-bots', settingsManage, async () => {
+1227:     const data = await getOfficialBotsSettings();
+1228:     return { success: true, data };
+1229:   });
+1230: 
+1231:   app.put('/admin/settings/official-bots', settingsManage, async (req) => {
+1232:     const me = auth(req);
+1233:     const input = parse(officialBotsPutSchema, req.body);
+1234:     const keys = await putOfficialBotsSettings(input);
+1235:     await audit({ action: 'admin.settings_updated', actorId: me.id, actorRole: me.role, ip: req.ip, meta: { keys } });
+1236:     const data = await getOfficialBotsSettings();
+1237:     return { success: true, data };
+1238:   });
+1239: }
+###D2 official-bot.service 1-105 (types/consts)
+1: import { and, eq, inArray, sql } from 'drizzle-orm';
+2: import { getDb } from '../../db/client.js';
+3: import { channels, channelRegistry, officialBotBindings, users } from '../../db/schema.js';
+4: import { newId, sha256Hex, timingSafeEqualStr } from '../../core/ids.js';
+5: import { AppError, ERR } from '../../core/errors.js';
+6: import { getProvider } from '../../providers/index.js';
+7: import type { Platform } from '../../providers/types.js';
+8: import { getRedis } from '../../queue/connection.js';
+9: import { emitEvent } from '../../core/events.js';
+10: import { audit } from '../../core/audit.js';
+11: import { assertWithinLimit } from '../subscriptions/plan.service.js';
+12: import { createLogger } from '../../core/logger.js';
+13: import { resolveOfficialBotCredentials, resolveOfficialWebhookSecret } from '../admin/system-settings.service.js';
+14: import { loadEnv } from '../../config/env.js';
+15: 
+16: /**
+17:  * Official PostYar bot connection path (P0-1 + P0-4, roadmap 12-1/12-4).
+18:  *
+19:  * Two messenger flows, both attributed to exactly one tenant through the
+20:  * single-use connect code:
+21:  *   1. BIND   — /start <code> in the private chat (handshake records the
+22:  *               messenger user), the official bot is added as admin to the
+23:  *               channel, then /postyar-connect <code> is sent inside the
+24:  *               channel. A channel_post carrying the code + provider getChat
+25:  *               proof completes the binding (same trust chain as the existing
+26:  *               rubika discovery in channel.service.ts).
+27:  *   2. DISCOVERY — /start <code> in the private chat, then the user forwards
+28:  *               any post from the target channel to the official bot. The
+29:  *               forwarded origin chat id/title is returned so the UI can
+30:  *               pre-fill the manual connect form (P0-4).
+31:  *
+32:  * Security invariants (mirrors §21/§31):
+33:  *   - the official bot token lives only in server env (OFFICIAL_BOT_*_*_TOKEN)
+34:  *     and is never returned to the frontend or written to logs;
+35:  *   - a binding belongs to exactly one tenant; a channel_post is only trusted
+36:  *     when its code resolves to an AWAITING_CHANNEL binding;
+37:  *   - channel_registry keeps the global (platform, channel_ref) claim, so a
+38:  *     channel already claimed by another tenant can never be connected twice;
+39:  *   - binding codes expire (TTL), are single-use (consumed_at) and are guarded
+40:  *     by a Redis lock to make concurrent replays impossible;
+41:  *   - plan quota (`channels`) is enforced inside the bind transaction.
+42:  */
+43: 
+44: const log = createLogger('official-bot');
+45: 
+46: export type OfficialBotPlatform = 'telegram' | 'bale';
+47: const SUPPORTED_PLATFORMS: readonly OfficialBotPlatform[] = ['telegram', 'bale'];
+48: 
+49: const BINDING_TTL_SECONDS = 15 * 60;
+50: const LOCK_TTL_SECONDS = 60;
+51: const EVENT_DEDUPE_TTL_SECONDS = 120;
+52: /** Alphabet without visually ambiguous characters (0/O/1/I/L). */
+53: const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+54: const CODE_LENGTH = 8;
+55: 
+56: const DISCOVERY_COMMAND_PREFIX = '/postyar-connect';
+57: 
+58: export interface OfficialBotAvailability {
+59:   platform: OfficialBotPlatform;
+60:   available: boolean;
+61:   botUsername: string | null;
+62: }
+63: 
+64: export interface OfficialBindingDto {
+65:   id: string;
+66:   platform: OfficialBotPlatform;
+67:   mode: 'BIND' | 'DISCOVERY';
+68:   connectCode: string;
+69:   status: 'PENDING' | 'AWAITING_CHANNEL' | 'COMPLETED' | 'EXPIRED' | 'CANCELLED';
+70:   channelRef: string | null;
+71:   channelTitle: string | null;
+72:   boundChannelId: string | null;
+73:   lastError: string | null;
+74:   expiresAt: string;
+75:   createdAt: string;
+76: }
+77: 
+78: type BindingRow = typeof officialBotBindings.$inferSelect;
+79: 
+80: function assertSupportedPlatform(platform: Platform): asserts platform is OfficialBotPlatform {
+81:   if (!(SUPPORTED_PLATFORMS as readonly string[]).includes(platform)) {
+82:     throw new AppError(ERR.VALIDATION('اتصال با ربات رسمی فقط برای تلگرام و بله در دسترس است.'));
+83:   }
+84: }
+85: 
+86: async function officialToken(platform: OfficialBotPlatform): Promise<string | null> {
+87:   const creds = await resolveOfficialBotCredentials(platform);
+88:   return creds?.token ?? null;
+89: }
+90: 
+91: async function officialUsername(platform: OfficialBotPlatform): Promise<string | null> {
+92:   const creds = await resolveOfficialBotCredentials(platform);
+93:   const raw = creds?.username ?? null;
+94:   if (!raw) return null;
+95:   return raw.startsWith('@') ? raw : `@${raw}`;
+96: }
+97: 
+98: /**
+99:  * Feature availability for the UI. Evaluated purely from server config — no
+100:  * provider network call happens here, and token values never leave the server.
+101:  */
+102: export async function officialBotAvailability(): Promise<OfficialBotAvailability[]> {
+103:   return Promise.all(
+104:     SUPPORTED_PLATFORMS.map(async (platform) => ({
+105:       platform,
+###D2b symbol locations
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:13:import { resolveOfficialBotCredentials, resolveOfficialWebhookSecret } from '../admin/system-settings.service.js';
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:47:const SUPPORTED_PLATFORMS: readonly OfficialBotPlatform[] = ['telegram', 'bale'];
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:81:  if (!(SUPPORTED_PLATFORMS as readonly string[]).includes(platform)) {
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:87:  const creds = await resolveOfficialBotCredentials(platform);
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:92:  const creds = await resolveOfficialBotCredentials(platform);
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:104:    SUPPORTED_PLATFORMS.map(async (platform) => ({
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:561:  const expected = await resolveOfficialWebhookSecret();
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:588:type OfficialWebhookPlatform = 'telegram' | 'bale';
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:590:const OFFICIAL_WEBHOOK_API_BASE: Record<OfficialWebhookPlatform, string> = {
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:596:  platform: OfficialWebhookPlatform
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:597:): Promise<{ platform: OfficialWebhookPlatform; ok: boolean; detail: string }> {
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:598:  const creds = await resolveOfficialBotCredentials(platform);
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:600:  const secret = await resolveOfficialWebhookSecret();
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:607:  const api = OFFICIAL_WEBHOOK_API_BASE[platform] + '/bot' + creds.token + '/setWebhook';
+/home/postyarh/postelrobbal/app/src/modules/admin/system-settings.service.ts:1038:export async function resolveOfficialBotCredentials(platform: OfficialBotSettingPlatform): Promise<OfficialBotCredentials | null> {
+/home/postyarh/postelrobbal/app/src/modules/admin/system-settings.service.ts:1063:export async function resolveOfficialWebhookSecret(): Promise<string | null> {
+###D3 official-bot.service 540-625 (update handler + register)
+540:     }
+541:     return true;
+542:   } finally {
+543:     await redis
+544:       .eval("if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end", 1, lockKey, lockValue)
+545:       .catch(() => undefined);
+546:   }
+547: }
+548: 
+549: /**
+550:  * Ingest one official-bot webhook update. Returns true when the update was
+551:  * recognized (the webhook then acks without further processing). Never throws
+552:  * for unknown/unauthorized shapes — the provider must always get a 2xx unless
+553:  * a durable failure needs a retry.
+554:  */
+555: export async function handleOfficialBotUpdate(
+556:   platform: Platform,
+557:   body: unknown,
+558:   suppliedSecret: { query?: unknown; header?: unknown }
+559: ): Promise<boolean> {
+560:   assertSupportedPlatform(platform);
+561:   const expected = await resolveOfficialWebhookSecret();
+562:   if (!expected || !(await officialToken(platform))) return true; // feature disabled: ack silently
+563:   const querySecret = typeof suppliedSecret.query === 'string' ? suppliedSecret.query : '';
+564:   const headerSecret = typeof suppliedSecret.header === 'string' ? suppliedSecret.header : '';
+565:   const supplied = headerSecret || querySecret;
+566:   if (!supplied) return true;
+567:   const suppliedHash = await sha256Hex(supplied);
+568:   const expectedHash = await sha256Hex(expected);
+569:   if (!timingSafeEqualStr(suppliedHash, expectedHash)) return true;
+570: 
+571:   const updateId = (body as { update_id?: unknown })?.update_id;
+572:   const redis = getRedis();
+573:   if (updateId !== undefined && updateId !== null) {
+574:     const dedupeKey = `postyar:official-ev:${platform}:${String(updateId).slice(0, 64)}`;
+575:     const created = await redis.set(dedupeKey, '1', 'EX', EVENT_DEDUPE_TTL_SECONDS, 'NX');
+576:     if (created !== 'OK') return true; // provider redelivery
+577:   }
+578: 
+579:   const privateMessage = extractPrivateMessage(body);
+580:   if (privateMessage) return handlePrivateMessage(platform, privateMessage);
+581:   const channelPost = extractChannelPost(body);
+582:   if (channelPost) return handleChannelPost(platform, channelPost);
+583:   return false;
+584: }
+585: 
+586: 
+587: // ==== ITEM2: official-bot webhook registration (admin-triggered) ====
+588: type OfficialWebhookPlatform = 'telegram' | 'bale';
+589: 
+590: const OFFICIAL_WEBHOOK_API_BASE: Record<OfficialWebhookPlatform, string> = {
+591:   telegram: 'https://api.telegram.org',
+592:   bale: 'https://tapi.bale.ai',
+593: };
+594: 
+595: export async function registerOfficialBotWebhook(
+596:   platform: OfficialWebhookPlatform
+597: ): Promise<{ platform: OfficialWebhookPlatform; ok: boolean; detail: string }> {
+598:   const creds = await resolveOfficialBotCredentials(platform);
+599:   if (!creds || !creds.token) throw new Error('ابتدا توکن ربات را در همین صفحه ذخیره کنید');
+600:   const secret = await resolveOfficialWebhookSecret();
+601:   if (!secret) throw new Error('ابتدا کلید وب‌هوک را ذخیره کنید');
+602:   const envObj = (await Promise.resolve(loadEnv() as unknown)) as Record<string, unknown>;
+603:   const baseRaw = envObj['APP_URL'];
+604:   const base = (String(baseRaw ?? '').trim() || 'https://postyarhub.ir').replace(/\/+$/, '');
+605:   if (!base) throw new Error('آدرس عمومی سایت تنظیم نشده است');
+606:   const webhookUrl = base + '/api/v1/webhooks/official-bots/' + platform;
+607:   const api = OFFICIAL_WEBHOOK_API_BASE[platform] + '/bot' + creds.token + '/setWebhook';
+608:   const res = await fetch(api, {
+609:     method: 'POST',
+610:     headers: { 'content-type': 'application/json' },
+611:     body: JSON.stringify({
+612:       url: webhookUrl,
+613:       secret_token: secret,
+614:       allowed_updates: ['message', 'channel_post'],
+615:       drop_pending_updates: true,
+616:     }),
+617:   });
+618:   const payload = (await res.json().catch(() => null)) as { ok?: boolean; description?: string } | null;
+619:   const ok = res.status === 200 && payload?.ok === true;
+620:   if (!ok) {
+621:     const detail = payload?.description ? String(payload.description) : 'HTTP ' + String(res.status);
+622:     throw new Error('ثبت وب‌هوک ناموفق بود: ' + detail);
+623:   }
+624:   return { platform, ok: true, detail: 'وب‌هوک ثبت شد: ' + webhookUrl };
+625: }
+###D4 bot.routes 360-460 (official-bots receiver)
+360: 
+361:   app.post(
+362:     '/webhooks/bots/:botId',
+363:     {
+364:       preHandler: [enforceBotWebhookIpLimit], config: { rateLimit: { max: 5000, timeWindow: '1 minute', keyGenerator: (req) => String((req.params as Record<string, unknown>).botId ?? req.ip) } } },
+365:     async (req) => {
+366:       const botId = (req.params as Record<string, unknown>).botId;
+367:       if (typeof botId !== 'string' || !ulidish.safeParse(botId).success) {
+368:         return { success: true }; // never leak validity to the provider
+369:       }
+370:       const secret = (req.query as Record<string, unknown>)['s'];
+371:       try {
+372:         await ingestBotWebhook(botId, secret, req.body, req.headers['x-telegram-bot-api-secret-token']);
+373:       } catch (err) {
+374:         // Return a retryable 5xx without exposing internals. Providers need a
+375:         // non-2xx response when durable enqueue fails so the update can be
+376:         // retried instead of being acknowledged and lost.
+377:         req.log.error({ err, botId }, 'bot_webhook_ingest_failed');
+378:         throw new AppError(ERR.INTERNAL());
+379:       }
+380:       return { success: true };
+381:     }
+382:   );
+383: 
+384:   // ---- PUBLIC official PostYar bot webhook (P0-1) ----
+385:   // Same trust model as the tenant-bot webhook: no session auth, provider
+386:   // secret verified inside the service (timing-safe), CSRF-exempt via the
+387:   // buildApp skip for /api/v1/webhooks/official-bots/:platform.
+388:   app.post(
+389:     '/webhooks/official-bots/:platform',
+390:     {
+391:       preHandler: [enforceBotWebhookIpLimit], config: { rateLimit: { max: 3000, timeWindow: '1 minute', keyGenerator: (req) => req.ip } } },
+392:     async (req) => {
+393:       const platform = (req.params as Record<string, unknown>).platform;
+394:       if (platform !== 'telegram' && platform !== 'bale') {
+395:         return { success: true }; // never leak validity to the provider
+396:       }
+397:       try {
+398:         await handleOfficialBotUpdate(platform, req.body, {
+399:           query: (req.query as Record<string, unknown>)['s'],
+400:           header: req.headers['x-telegram-bot-api-secret-token'],
+401:         });
+402:       } catch (err) {
+403:         req.log.error({ err, platform }, 'official_bot_webhook_ingest_failed');
+404:         throw new AppError(ERR.INTERNAL());
+405:       }
+406:       return { success: true };
+407:     }
+408:   );
+409: }
+###D4b receiver platform refs
+20:  platform: z.enum(['telegram', 'bale', 'rubika']),
+372:        await ingestBotWebhook(botId, secret, req.body, req.headers['x-telegram-bot-api-secret-token']);
+394:      if (platform !== 'telegram' && platform !== 'bale') {
+400:          header: req.headers['x-telegram-bot-api-secret-token'],
+###D5 rubika provider 1-130
+1: import { httpBuffer, httpJson, httpMultipartJson, HttpJsonParseError } from '../../core/http.js';
+2: import {
+3:   ProviderAdapter, ProviderCapabilities, BotIdentity, SendResult,
+4:   SendTextInput, SendMediaInput, makeProviderError, mapHttpToProviderError,
+5: } from '../types.js';
+6: 
+7: const BASE = 'https://botapi.rubika.ir/v3';
+8: interface RubikaResponse<T> { ok?: boolean; result?: T; data?: T; status?: string; message?: string; error_code?: number }
+9: 
+10: function unwrap<T>(data: RubikaResponse<T>): T {
+11:   const result = data.result ?? data.data;
+12:   if (result === undefined) throw mapHttpToProviderError(500, data.message ?? data.status ?? 'Rubika empty response');
+13:   return result;
+14: }
+15: 
+16: async function call<T>(token: string, method: string, payload: Record<string, unknown>): Promise<T> {
+17:   const { status, data } = await httpJson<RubikaResponse<T>>(`${BASE}/${token.trim()}/${method}`, {
+18:     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), timeoutMs: 20_000,
+19:   }).catch((err) => {
+20:     if (err && typeof err === 'object' && 'providerClass' in err && 'userMessageFa' in err) throw err;
+21:     if (err instanceof HttpJsonParseError) {
+22:       throw mapHttpToProviderError(err.status, `HTTP ${err.status} ${err.contentType || ''}`, err);
+23:     }
+24:     throw makeProviderError('TRANSIENT', 'پلتفرم روبیکا موقتاً در دسترس نیست؛ دوباره تلاش می‌شود.', err);
+25:   });
+26:   if (data.ok === false || data.status?.toUpperCase() === 'ERROR') throw mapHttpToProviderError(data.error_code ?? status, data.message ?? data.status ?? `HTTP ${status}`);
+27:   return unwrap(data);
+28: }
+29: 
+30: function utf16Metadata(text: string, label: string, url: string): { type: 'Link'; from_index: number; length: number; link_url: string } {
+31:   const from = text.length - label.length;
+32:   return { type: 'Link', from_index: from, length: label.length, link_url: url };
+33: }
+34: 
+35: export function decorateRubikaButtons(text: string, inlineButtons?: Array<{ label: string; url?: string; callback?: string }>): {
+36:   text: string;
+37:   metadata?: { meta_data_parts: Array<ReturnType<typeof utf16Metadata>> };
+38:   inline_keypad?: { rows: Array<{ buttons: Array<{ id: string; type: 'Simple'; button_text: string }> }> };
+39: } {
+40:   let outputText = text;
+41:   const linkMeta: Array<ReturnType<typeof utf16Metadata>> = [];
+42:   const simpleButtons: Array<{ id: string; type: 'Simple'; button_text: string }> = [];
+43: 
+44:   for (const button of (inlineButtons ?? []).slice(0, 8)) {
+45:     if (button.url) {
+46:       const label = button.label || button.url;
+47:       outputText += `\n${label}`;
+48:       linkMeta.push(utf16Metadata(outputText, label, button.url));
+49:     } else if (button.callback) {
+50:       simpleButtons.push({
+51:         id: button.callback.slice(0, 190),
+52:         type: 'Simple',
+53:         button_text: button.label.slice(0, 64),
+54:       });
+55:     }
+56:   }
+57: 
+58:   const payload: {
+59:     text: string;
+60:     metadata?: { meta_data_parts: Array<ReturnType<typeof utf16Metadata>> };
+61:     inline_keypad?: { rows: Array<{ buttons: Array<{ id: string; type: 'Simple'; button_text: string }> }> };
+62:   } = { text: outputText };
+63:   // Rubika Bot API caps meta_data_parts at 30 items per message; exceeding it rejects the entire call.
+64:   if (linkMeta.length) payload.metadata = { meta_data_parts: linkMeta.slice(0, 30) };
+65:   if (simpleButtons.length) {
+66:     const rows: Array<{ buttons: Array<{ id: string; type: 'Simple'; button_text: string }> }> = [];
+67:     for (let index = 0; index < simpleButtons.length; index += 2) {
+68:       rows.push({ buttons: simpleButtons.slice(index, index + 2) });
+69:     }
+70:     payload.inline_keypad = { rows };
+71:   }
+72:   return payload;
+73: }
+74: 
+75: export class RubikaAdapter implements ProviderAdapter {
+76:   readonly platform = 'rubika' as const;
+77: 
+78:   capabilities(): ProviderCapabilities {
+79:     return { sendText: true, sendMedia: true, editMessage: true, deleteMessage: true, inlineButtons: true, replyKeyboard: false, webhook: true, polling: false, botIdentity: true, htmlParseMode: false };
+80:   }
+81: 
+82:   async verifyBot(token: string): Promise<BotIdentity> {
+83:     const me = await call<{ bot?: { bot_id: string; username?: string; bot_title?: string; description?: string }; bot_id?: string; username?: string; bot_title?: string }>(token, 'getMe', {});
+84:     const bot = me.bot ?? me;
+85:     return { id: String(bot.bot_id ?? bot.username ?? ''), username: bot.username ?? null, title: bot.bot_title ?? 'ربات روبیکا' };
+86:   }
+87: 
+88:   async getChat(token: string, chatRef: string) {
+89:     const normalizedRef = chatRef.trim();
+90:     if (!normalizedRef) {
+91:       throw makeProviderError('VALIDATION', 'شناسهٔ کانال روبیکا نمی‌تواند خالی باشد.');
+92:     }
+93:     if (/^@+/.test(normalizedRef) || /^https?:\/\/(?:www\.)?rubika\.ir\//i.test(normalizedRef)) {
+94:       throw makeProviderError('VALIDATION', 'برای روبیکا باید شناسهٔ واقعی chat_id را وارد کنید؛ روش «شناسایی خودکار» در صفحهٔ کانال ساده‌تر و پیشنهادی است.');
+95:     }
+96:     const res = await call<{ chat?: { chat_id?: string; id?: string; chat_type?: string; type?: string; title?: string; username?: string }; chat_id?: string; id?: string; chat_type?: string; type?: string; title?: string; username?: string }>(token, 'getChat', { chat_id: normalizedRef });
+97:     const chat = res.chat ?? res;
+98:     const id = String(chat.chat_id ?? chat.id ?? '').trim();
+99:     if (!id) throw makeProviderError('NOT_FOUND', 'مقصد روبیکا شناسهٔ معتبر ندارد.');
+100:     const type = String(chat.chat_type ?? chat.type ?? '').trim() || null;
+101:     return { id, type, title: chat.title ?? null, username: chat.username ?? null };
+102:   }
+103: 
+104:   async sendText(token: string, input: SendTextInput): Promise<SendResult> {
+105:     const decorated = decorateRubikaButtons(input.text, input.inlineButtons);
+106:     const payload: Record<string, unknown> = { chat_id: input.chatRef, ...decorated };
+107:     const res = await call<{ message_id: string }>(token, 'sendMessage', payload);
+108:     const messageId = String(res.message_id ?? '').trim();
+109:     if (!messageId) {
+110:       throw makeProviderError('UNKNOWN', 'پاسخ روبیکا شناسهٔ پیام معتبر برنگرداند.');
+111:     }
+112:     return { ok: true, messageId };
+113:   }
+114: 
+115:   async sendMedia(token: string, input: SendMediaInput): Promise<SendResult> {
+116:     const type = input.kind === 'photo' ? 'Image' : 'Video';
+117:     const reservation = await call<{ upload_url: string }>(token, 'requestSendFile', { type });
+118:     if (!reservation.upload_url) throw makeProviderError('UNKNOWN', 'آدرس آپلود فایل از روبیکا دریافت نشد.');
+119:     let bytes: Buffer;
+120:     let contentType: string;
+121:     if (input.mediaBuffer) {
+122:       bytes = input.mediaBuffer;
+123:       contentType = (input.mediaMime ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+124:     } else {
+125:       if (!input.mediaUrl) throw makeProviderError('VALIDATION', 'رسانهٔ قابل ارسال مشخص نشده است.');
+126:       const source = await httpBuffer(input.mediaUrl, { timeoutMs: 25_000, ssrfGuard: true });
+127:       if (source.status < 200 || source.status >= 300) throw mapHttpToProviderError(source.status, `media ${source.status}`);
+128:       bytes = source.body;
+129:       contentType = source.contentType.split(';')[0]?.trim().toLowerCase() ?? '';
+130:     }
+###D6 FE pages (for tour mount)
+AuthEntryPage.tsx
+Landing.tsx
+NotFound.tsx
+PaymentResult.tsx
+ResetPasswordPage.tsx
+Terms.tsx
+admin
+dashboard
+--- dashboard pages ---
+Ai.tsx
+Analytics.tsx
+BotDetail.tsx
+Bots.tsx
+Campaigns.tsx
+Channels.tsx
+Channels.tsx.bak-20261212-1752
+Channels.tsx.bak-20261214-153215
+Dashboard.tsx
+Feedback.tsx
+Gold.tsx
+Help.tsx
+Notifications.tsx
+PostDetail.tsx
+PostNew.tsx
+Posts.tsx
+Referrals.tsx
+Settings.tsx
+Stickers.tsx
+Subscription.tsx
+Support.tsx
+Surveys.tsx
+Wallet.tsx
+WooCommerce.tsx
+WorkflowBuilder.tsx
+Workflows.tsx
+--- router defs ---
+/home/postyarh/postelrobbal/frontend/src/App.tsx:62:      <Routes>
+/home/postyarh/postelrobbal/frontend/src/App.tsx:63:        <Route path="/login" element={<AuthEntryPage initialMode="login" />} />
+/home/postyarh/postelrobbal/frontend/src/App.tsx:64:        <Route path="/register" element={<AuthEntryPage initialMode="register" />} />
+/home/postyarh/postelrobbal/frontend/src/App.tsx:65:        <Route path="/reset-password" element={<ResetPasswordPage />} />
+/home/postyarh/postelrobbal/frontend/src/App.tsx:66:        <Route element={<LandingLayout />}>
+/home/postyarh/postelrobbal/frontend/src/App.tsx:67:          <Route path="/" element={<Landing />} />
+/home/postyarh/postelrobbal/frontend/src/App.tsx:68:          <Route path="/terms" element={<Terms />} />
+/home/postyarh/postelrobbal/frontend/src/App.tsx:69:          <Route path="/payment/result" element={<PaymentResult />} />
+/home/postyarh/postelrobbal/frontend/src/App.tsx:70:          <Route path="*" element={<NotFound />} />
+/home/postyarh/postelrobbal/frontend/src/App.tsx:72:        <Route path="/dashboard" element={<DashboardLayout />}>
+/home/postyarh/postelrobbal/frontend/src/App.tsx:73:          <Route index element={<Dashboard />} />
+/home/postyarh/postelrobbal/frontend/src/App.tsx:74:          <Route path="channels" element={<Channels />} />
+/home/postyarh/postelrobbal/frontend/src/App.tsx:75:          <Route path="posts" element={<Posts />} />
+/home/postyarh/postelrobbal/frontend/src/App.tsx:76:          <Route path="posts/new" element={<PostNew />} />
+/home/postyarh/postelrobbal/frontend/src/App.tsx:77:          <Route path="posts/:id/edit" element={<PostNew />} />
+--- layout files (Outlet) ---
+/home/postyarh/postelrobbal/frontend/src/layouts/AdminLayout.tsx
+/home/postyarh/postelrobbal/frontend/src/layouts/Layout.tsx

@@ -1,0 +1,40 @@
+APPLIED be:settings-shim — interface: +rubika/eitaa/whatsapp (src/modules/admin/system-settings.service.ts)
+  faz6: پلتفرم‌ها گسترش یافت — src/db/schema.ts (آرایه: 7, union: 0)
+  faz6: پلتفرم‌ها گسترش یافت — src/modules/admin/admin.routes.ts (آرایه: 1, union: 0)
+  faz6: پلتفرم‌ها گسترش یافت — src/modules/admin/admin.service.ts (آرایه: 0, union: 4)
+  faz6: پلتفرم‌ها گسترش یافت — src/modules/admin/system-settings.service.ts (آرایه: 1, union: 0)
+  faz6: پلتفرم‌ها گسترش یافت — src/modules/bots/bot.routes.ts (آرایه: 1, union: 0)
+  faz6: پلتفرم‌ها گسترش یافت — src/modules/channels/channel.routes.ts (آرایه: 3, union: 0)
+  faz6: پلتفرم‌ها گسترش یافت — src/modules/channels/official-bot.service.ts (آرایه: 1, union: 2)
+  faz6: پلتفرم‌ها گسترش یافت — src/modules/notifications/delivery.ts (آرایه: 0, union: 1)
+  faz6: پلتفرم‌ها گسترش یافت — src/modules/publishing/post.service.ts (آرایه: 0, union: 1)
+  faz6: پلتفرم‌ها گسترش یافت — src/providers/types.ts (آرایه: 0, union: 1)
+  faz6: پلتفرم‌ها گسترش یافت — src/workers/botPolling.worker.ts (آرایه: 0, union: 1)
+  faz6: پلتفرم‌ها گسترش یافت — src/workers/notification.worker.ts (آرایه: 0, union: 1)
+APPLIED be:expand-platforms — 12 فایل، 14 آرایه، 11 union
+APPLIED be:official-types — OfficialBotPlatform(گسترش) + OfficialWebhookPlatform(گسترش)
+APPLIED be:api-base-map — 3 کلید (rubika/eitaa/whatsapp)
+MISS    be:service-extra — کلاس OfficialBotService یافت نشد
+MISS    be:handle-branches — شاخهٔ bale یافت نشد
+MISS    be:register-branches — متد ثبت وب‌هوک (شامل setWebhook + bale) یافت نشد
+MISS    be:webhook-drop-fix — الگوی «platform !== telegram && platform !== bale» یافت نشد (شاید قبلاً اصلاح شده)
+MISS    be:routes-official-info — فایل یافت نشد
+APPLIED be:admin-routes — status + download (روتر: app, middleware: settingsManage)
+APPLIED be:wp-plugin-asset — src/assets/postyar-wordpress-plugin.php
+SKIP    be:settings-columns — جدول تنظیمات در اسکیما نیست
+APPLIED be:emit-tables — جداول enum-گسترش‌یافته: users, sessions, password_reset_tokens, plans, subscriptions, channel_registry, channels, official_bot_bindings, bots, bot_users, bot_conversations, bot_messages, bot_commands, bot_keywords, workflows, workflow_runs, bot_events
+APPLIED fe:component — src/components/RubikaConnectCard.tsx
+APPLIED fe:component — src/components/PluginDownloadCard.tsx
+APPLIED fe:component — src/components/OnboardingTour.tsx
+APPLIED fe:official-bots-page — src/pages/dashboard/OfficialBotsPage.tsx
+  faz6: مسیر به‌صورت مستقل ثبت شد (react-router v6)
+APPLIED fe:app-route — /admin/official-bots در App.tsx ثبت شد
+MISS    fe:sidebar-link — آیتم ووکامرس یافت نشد
+  faz6: آرایهٔ پلتفرم گسترش یافت — src/pages/admin/AdminHome.tsx
+  faz6: آرایهٔ پلتفرم گسترش یافت — src/pages/dashboard/Bots.tsx
+  faz6: آرایهٔ پلتفرم گسترش یافت — src/pages/dashboard/Channels.tsx
+  faz6: آرایهٔ پلتفرم گسترش یافت — src/pages/dashboard/PostNew.tsx
+APPLIED fe:channels-expand
+APPLIED fe:rubika-card-mount — src/pages/dashboard/Channels.tsx
+APPLIED fe:plugin-card-mount — src/pages/dashboard/WooCommerce.tsx
+APPLIED fe:tour-mount — src/layouts/AdminLayout.tsx

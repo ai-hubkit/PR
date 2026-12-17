@@ -1,0 +1,302 @@
+###0 sizes
+ 1234 /home/postyarh/postelrobbal/app/src/modules/admin/admin.routes.ts
+  625 /home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts
+ 1859 total
+###1 imports
+import { FastifyInstance, FastifyRequest } from 'fastify';
+import { EMAIL_TEMPLATE_KEYS } from '../../providers/email/templates.js';
+import { z } from 'zod';
+import { AppError, ERR } from '../../core/errors.js';
+import { parseWith } from '../../core/validation.js';
+import { Permission } from '../../security/permissions.js';
+import { audit } from '../../core/audit.js';
+import { getDb } from '../../db/client.js';
+import { users } from '../../db/schema.js';
+import { eq } from 'drizzle-orm';
+
+import {
+  getOverview,
+  listUsers,
+  getUserProfile360,
+  setUserSuspended,
+  grantSubscription,
+  listAdminPayments,
+  approvePayment,
+  rejectPayment,
+  listAuditLogs,
+  deleteAuditLog,
+  deleteAuditLogsBulk,
+  listPlans,
+  createPlan,
+  updatePlan,
+  deletePlan,
+  getSettings,
+  putSettings,
+  getPaymentState,
+  broadcast,
+  getBroadcastTargets,
+  type BroadcastTarget,
+  releaseChannel,
+  listChannels,
+  listBots,
+  type AdminPlatform,
+} from './admin.service.js';
+import { getAdminBellSnapshot, markAdminBellSeen } from './admin-bell.service.js';
+import {
+###1b route map
+458:  app.post('/admin/settings/official-bots' + '/rubika-register', settingsManage,  async (req, reply) => {
+464:    let webhookUrl = 'https://postyarhub.ir/api/v1/webhooks/official-bots/rubika';
+482:  app.post('/admin/settings/official-bots' + '/eita-test', settingsManage,  async (req, reply) => {
+510:  app.post('/admin/settings/official-bots/webhook-register', settingsManage, async (req, reply) => {
+1221:  app.get('/admin/settings/official-bots', settingsManage, async () => {
+1226:  app.put('/admin/settings/official-bots', settingsManage, async (req) => {
+###2 webhook-register route
+510:   app.post('/admin/settings/official-bots/webhook-register', settingsManage, async (req, reply) => {
+511:     const body = (req.body ?? {}) as { platform?: unknown };
+512:     const p = body.platform;
+513:     const platform = p === 'telegram' || p === 'bale' ? p : null;
+514:     if (!platform) {
+515:       return reply.code(400).send({ success: false, message: 'پلتفرم نامعتبر است', error: { code: 'INVALID_PLATFORM', message: 'پلتفرم نامعتبر است' } });
+516:     }
+517:     try {
+518:       const result = await registerOfficialBotWebhook(platform);
+519:       req.log.info({ platform, ok: result.ok }, 'admin official bot webhook registered');
+520:       return { success: true, data: result };
+521:     } catch (err) {
+522:       const message = err instanceof Error ? err.message : 'خطای نامشخص';
+523:       return reply.code(400).send({ success: false, message: message, error: { code: 'WEBHOOK_REGISTER_FAILED', message: message } });
+524:     }
+525:   });
+###3 rubika route
+458:   app.post('/admin/settings/official-bots' + '/rubika-register', settingsManage,  async (req, reply) => {
+459:     const body = (req.body && typeof req.body === 'object' ? req.body : {}) as { token?: string };
+460:     const token = String(body.token || '').trim();
+461:     if (!token || !/^[A-Za-z0-9_-]{20,256}$/.test(token)) {
+462:       return reply.code(400).send({ ok: false, error: 'توکن روبیکا را وارد کنید (فقط حروف لاتین، رقم، خط تیره و زیرخط).' });
+463:     }
+464:     let webhookUrl = 'https://postyarhub.ir/api/v1/webhooks/official-bots/rubika';
+465:     try {
+466:       const getMeRes = await fetch('https://botapi.rubika.ir/v3/' + encodeURIComponent(token) + '/getMe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+467:       const getMeRaw = await getMeRes.text();
+468:       if (!getMeRes.ok) {
+469:         return reply.code(400).send({ ok: false, error: 'توکن روبیکا رد شد (getMe): ' + getMeRaw.slice(0, 200) });
+470:       }
+471:       const res = await fetch('https://botapi.rubika.ir/v3/' + encodeURIComponent(token) + '/updateBotEndpoints', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: webhookUrl, type: 'ReceiveUpdate' }) });
+472:       const raw = await res.text();
+473:       if (!res.ok) {
+474:         return reply.code(400).send({ ok: false, error: 'updateBotEndpoints ناموفق: ' + raw.slice(0, 300) });
+475:       }
+476:       return reply.send({ ok: true, platform: 'rubika', url: webhookUrl, detail: raw.slice(0, 300) });
+477:     } catch (err) {
+478:       return reply.code(502).send({ ok: false, error: 'خطای ارتباط با سرور روبیکا: ' + String((err as Error).message || err) });
+479:     }
+480:   });
+###4 eita route
+482:   app.post('/admin/settings/official-bots' + '/eita-test', settingsManage,  async (req, reply) => {
+483:     const body = (req.body && typeof req.body === 'object' ? req.body : {}) as { token?: string; chat_id?: string; text?: string };
+484:     const token = String(body.token || '').trim();
+485:     const chatId = String(body.chat_id || '').trim();
+486:     const text = String(body.text || '').trim() || 'پیام آزمایشی از پُست‌یار';
+487:     if (!token) {
+488:       return reply.code(400).send({ ok: false, error: 'توکن ایتایار را وارد کنید.' });
+489:     }
+490:     if (!/^[0-9]{4,20}$/.test(chatId)) {
+491:       return reply.code(400).send({ ok: false, error: 'chat_id باید عددی باشد (مطابق مستند ایتایار).' });
+492:     }
+493:     try {
+494:       const res = await fetch('https://eitaayar.ir/api/app/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: token, chat_id: Number(chatId), text: text }) });
+495:       const raw = await res.text();
+496:       let sendOk = res.ok;
+497:       try {
+498:         const j = JSON.parse(raw) as { ok?: boolean };
+499:         if (j && j.ok === false) sendOk = false;
+500:       } catch (e) { /* پاسخ غیر JSON: طبق مستند، موفقیت فقط ok:true است */ }
+501:       if (!sendOk) {
+502:         return reply.code(400).send({ ok: false, error: 'ارسال ناموفق: ' + raw.slice(0, 300) });
+503:       }
+504:       return reply.send({ ok: true, platform: 'eita', detail: raw.slice(0, 300) });
+505:     } catch (err) {
+506:       return reply.code(502).send({ ok: false, error: 'خطای ارتباط با ایتایار: ' + String((err as Error).message || err) });
+507:     }
+508:   });
+###5 platform refs
+113:  if (value === 'telegram' || value === 'bale' || value === 'rubika') return value;
+206:  platform: z.enum(['telegram', 'bale', 'rubika']),
+458:  app.post('/admin/settings/official-bots' + '/rubika-register', settingsManage,  async (req, reply) => {
+464:    let webhookUrl = 'https://postyarhub.ir/api/v1/webhooks/official-bots/rubika';
+466:      const getMeRes = await fetch('https://botapi.rubika.ir/v3/' + encodeURIComponent(token) + '/getMe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+471:      const res = await fetch('https://botapi.rubika.ir/v3/' + encodeURIComponent(token) + '/updateBotEndpoints', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: webhookUrl, type: 'ReceiveUpdate' }) });
+476:      return reply.send({ ok: true, platform: 'rubika', url: webhookUrl, detail: raw.slice(0, 300) });
+494:      const res = await fetch('https://eitaayar.ir/api/app/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: token, chat_id: Number(chatId), text: text }) });
+513:    const platform = p === 'telegram' || p === 'bale' ? p : null;
+1206:  // ---- official bot settings (telegram / bale) ----
+1208:    telegram: z.object({
+1213:    bale: z.object({
+###6 service map
+86:async function officialToken(platform: OfficialBotPlatform): Promise<string | null> {
+91:async function officialUsername(platform: OfficialBotPlatform): Promise<string | null> {
+102:export async function officialBotAvailability(): Promise<OfficialBotAvailability[]> {
+104:    SUPPORTED_PLATFORMS.map(async (platform) => ({
+145:export async function startOfficialBinding(
+149:  assertSupportedPlatform(input.platform);
+198:export async function getOfficialBinding(tenantId: string, bindingId: string): Promise<OfficialBindingDto> {
+209:export async function cancelOfficialBinding(tenantId: string, bindingId: string): Promise<OfficialBindingDto> {
+240:async function replyToChat(platform: OfficialBotPlatform, chatRef: string, text: string): Promise<void> {
+311:async function markExpiredIfDue(row: BindingRow): Promise<BindingRow> {
+322:async function handlePrivateMessage(platform: OfficialBotPlatform, message: NonNullable<ReturnType<typeof extractPrivateMessage>>): Promise<boolean> {
+398:async function bindOfficialChannel(
+409:  await db.transaction(async (tx) => {
+486:async function handleChannelPost(platform: OfficialBotPlatform, post: NonNullable<ReturnType<typeof extractChannelPost>>): Promise<boolean> {
+555:export async function handleOfficialBotUpdate(
+560:  assertSupportedPlatform(platform);
+595:export async function registerOfficialBotWebhook(
+###7 registerOfficialBotWebhook
+595: export async function registerOfficialBotWebhook(
+596:   platform: OfficialWebhookPlatform
+597: ): Promise<{ platform: OfficialWebhookPlatform; ok: boolean; detail: string }> {
+598:   const creds = await resolveOfficialBotCredentials(platform);
+599:   if (!creds || !creds.token) throw new Error('ابتدا توکن ربات را در همین صفحه ذخیره کنید');
+600:   const secret = await resolveOfficialWebhookSecret();
+601:   if (!secret) throw new Error('ابتدا کلید وب‌هوک را ذخیره کنید');
+602:   const envObj = (await Promise.resolve(loadEnv() as unknown)) as Record<string, unknown>;
+603:   const baseRaw = envObj['APP_URL'];
+604:   const base = (String(baseRaw ?? '').trim() || 'https://postyarhub.ir').replace(/\/+$/, '');
+605:   if (!base) throw new Error('آدرس عمومی سایت تنظیم نشده است');
+606:   const webhookUrl = base + '/api/v1/webhooks/official-bots/' + platform;
+607:   const api = OFFICIAL_WEBHOOK_API_BASE[platform] + '/bot' + creds.token + '/setWebhook';
+608:   const res = await fetch(api, {
+609:     method: 'POST',
+610:     headers: { 'content-type': 'application/json' },
+611:     body: JSON.stringify({
+612:       url: webhookUrl,
+613:       secret_token: secret,
+614:       allowed_updates: ['message', 'channel_post'],
+615:       drop_pending_updates: true,
+616:     }),
+617:   });
+618:   const payload = (await res.json().catch(() => null)) as { ok?: boolean; description?: string } | null;
+619:   const ok = res.status === 200 && payload?.ok === true;
+620:   if (!ok) {
+621:     const detail = payload?.description ? String(payload.description) : 'HTTP ' + String(res.status);
+622:     throw new Error('ثبت وب‌هوک ناموفق بود: ' + detail);
+623:   }
+624:   return { platform, ok: true, detail: 'وب‌هوک ثبت شد: ' + webhookUrl };
+625: }
+###8 receiver routes
+/home/postyarh/postelrobbal/app/src/modules/bots/bot.routes.ts:387:  // buildApp skip for /api/v1/webhooks/official-bots/:platform.
+/home/postyarh/postelrobbal/app/src/modules/bots/bot.routes.ts:389:    '/webhooks/official-bots/:platform',
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:606:  const webhookUrl = base + '/api/v1/webhooks/official-bots/' + platform;
+/home/postyarh/postelrobbal/app/src/modules/admin/admin.routes.ts:464:    let webhookUrl = 'https://postyarhub.ir/api/v1/webhooks/official-bots/rubika';
+###9 platform URLs in src
+/home/postyarh/postelrobbal/app/src/workers/botPolling.worker.ts:25:async function pollOne(bot: { id: string; platform: 'telegram' | 'bale' | 'rubika'; tokenEncrypted: string }): Promise<void> {
+/home/postyarh/postelrobbal/app/src/workers/botPolling.worker.ts:27:  if (bot.platform === 'rubika') return;
+/home/postyarh/postelrobbal/app/src/workers/notification.worker.ts:26:  platform: 'telegram' | 'bale' | 'rubika';
+/home/postyarh/postelrobbal/app/src/workers/notification.worker.ts:50:    (d?.platform === 'telegram' || d?.platform === 'bale' || d?.platform === 'rubika') &&
+/home/postyarh/postelrobbal/app/src/workers/delivery.worker.ts:155:  if (platform === 'rubika') return estimateRubikaDecoratedLength(text, buttons) <= 1024;
+/home/postyarh/postelrobbal/app/src/workers/delivery.worker.ts:571:      const fitsFirstCaption = text.length <= 1024 && (platform !== 'rubika' || estimateRubikaDecoratedLength(text, inlineButtons) <= 1024);
+/home/postyarh/postelrobbal/app/src/providers/bale/bale.test.ts:43:      { label: 'کانال روبیکا', url: 'https://rubika.ir/example' },
+/home/postyarh/postelrobbal/app/src/providers/bale/bale.test.ts:65:        { text: 'کانال روبیکا', url: 'https://rubika.ir/example' },
+/home/postyarh/postelrobbal/app/src/providers/rubika/rubika.test.ts:2:import { RubikaAdapter, decorateRubikaButtons } from './rubika.js';
+/home/postyarh/postelrobbal/app/src/providers/rubika/rubika.test.ts:18:    await expect(adapter.getChat('TOKEN', 'https://rubika.ir/postyarhub')).rejects.toMatchObject({ providerClass: 'VALIDATION' });
+/home/postyarh/postelrobbal/app/src/providers/rubika/rubika.ts:7:const BASE = 'https://botapi.rubika.ir/v3';
+/home/postyarh/postelrobbal/app/src/providers/rubika/rubika.ts:76:  readonly platform = 'rubika' as const;
+/home/postyarh/postelrobbal/app/src/providers/rubika/rubika.ts:93:    if (/^@+/.test(normalizedRef) || /^https?:\/\/(?:www\.)?rubika\.ir\//i.test(normalizedRef)) {
+/home/postyarh/postelrobbal/app/src/providers/telegram/telegram.test.ts:44:      { label: 'روبیکا', url: 'https://rubika.ir/example' },
+/home/postyarh/postelrobbal/app/src/providers/telegram/telegram.test.ts:58:    expect(markup.inline_keyboard).toEqual([[{ text: 'سایت', url: 'https://example.com' }, { text: 'تلگرام', url: 'https://t.me/example' }], [{ text: 'روبیکا', url: 'https://rubika.ir/example' }]]);
+/home/postyarh/postelrobbal/app/src/providers/index.ts:4:import { RubikaAdapter } from './rubika/rubika.js';
+/home/postyarh/postelrobbal/app/src/providers/index.ts:9:  rubika: new RubikaAdapter(),
+/home/postyarh/postelrobbal/app/src/providers/index.ts:19:  rubika: 'روبیکا',
+/home/postyarh/postelrobbal/app/src/providers/types.ts:5:export type Platform = 'telegram' | 'bale' | 'rubika';
+/home/postyarh/postelrobbal/app/src/modules/notifications/delivery.ts:138:  platform: 'telegram' | 'bale' | 'rubika';
+/home/postyarh/postelrobbal/app/src/modules/analytics/analytics.service.ts:295:  return { telegram: { sent: 0, failed: 0 }, bale: { sent: 0, failed: 0 }, rubika: { sent: 0, failed: 0 }, wordpress: { sent: 0, failed: 0 } };
+/home/postyarh/postelrobbal/app/src/modules/publishing/post.routes.ts:83:      rubika: z.array(buttonItemSchema).max(8).optional(),
+/home/postyarh/postelrobbal/app/src/modules/publishing/post.service.ts:74:  platform: 'telegram' | 'bale' | 'rubika';
+/home/postyarh/postelrobbal/app/src/modules/bots/bot.routes.ts:20:  platform: z.enum(['telegram', 'bale', 'rubika']),
+/home/postyarh/postelrobbal/app/src/modules/bots/bot.service.ts:192:    const mode = input.platform === 'rubika' ? 'WEBHOOK' : 'POLLING';
+/home/postyarh/postelrobbal/app/src/modules/bots/bot.service.ts:339:    if (bot.platform !== 'rubika' && provider.capabilities().webhook && typeof provider.deleteWebhook === 'function') {
+/home/postyarh/postelrobbal/app/src/modules/bots/bot.service.ts:385:    if (bot.platform === 'rubika' && mode === 'POLLING') {
+/home/postyarh/postelrobbal/app/src/modules/bots/bot.service.ts:991:  if (bot.platform === 'rubika') {
+/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts:26: *               rubika discovery in channel.service.ts).
+/home/postyarh/postelrobbal/app/src/modules/channels/channel.routes.ts:17:const PLATFORMS: readonly Platform[] = ['telegram', 'bale', 'rubika'];
+/home/postyarh/postelrobbal/app/src/modules/channels/channel.routes.ts:23:  throw new AppError(ERR.VALIDATION('پلتفرم باید یکی از موارد telegram، bale یا rubika باشد.'));
+/home/postyarh/postelrobbal/app/src/modules/channels/channel.routes.ts:32:  platform: z.enum(['telegram', 'bale', 'rubika']),
+/home/postyarh/postelrobbal/app/src/modules/channels/channel.routes.ts:74:  app.post('/channels/rubika/discovery', { preHandler: [app.requireAuth] }, async (req) => {
+/home/postyarh/postelrobbal/app/src/modules/channels/channel.routes.ts:81:  app.get('/channels/rubika/discovery/:id', { preHandler: [app.requireAuth] }, async (req) => {
+/home/postyarh/postelrobbal/app/src/modules/channels/channel.service.test.ts:11:    expect(() => normalizeChannelRef('rubika', '@postyarhub')).toThrow('chat_id');
+/home/postyarh/postelrobbal/app/src/modules/channels/channel.service.test.ts:12:    expect(() => normalizeChannelRef('rubika', '@@postyarhub')).toThrow('chat_id');
+/home/postyarh/postelrobbal/app/src/modules/channels/channel.service.test.ts:13:    expect(() => normalizeChannelRef('rubika', 'https://rubika.ir/postyarhub')).toThrow('chat_id');
+/home/postyarh/postelrobbal/app/src/modules/channels/channel.service.test.ts:17:    expect(normalizeChannelRef('rubika', 'chat-xyz-123')).toBe('chat-xyz-123');
+/home/postyarh/postelrobbal/app/src/modules/channels/channel.service.test.ts:18:    expect(normalizeChannelRef('rubika', ' c0QFtn0C1I022abcd29f1d60c9ce5b08 ')).toBe('c0QFtn0C1I022abcd29f1d60c9ce5b08');
+/home/postyarh/postelrobbal/app/src/modules/channels/channel.service.test.ts:22:    expect(normalizeChannelRef('rubika', 'https://web.rubika.ir/#c=c0QFtn0C1I022abcd29f1d60c9ce5b08')).toBe('c0QFtn0C1I022abcd29f1d60c9ce5b08');
+###10 settings service path
+/home/postyarh/postelrobbal/app/src/workers/ai.worker.ts
+/home/postyarh/postelrobbal/app/src/workers/notification.worker.ts
+/home/postyarh/postelrobbal/app/src/providers/sms/sms.test.ts
+/home/postyarh/postelrobbal/app/src/providers/sms/sms.ts
+/home/postyarh/postelrobbal/app/src/providers/email/email.ts
+###11 FE files
+/home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettings.tsx
+/home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettingsOfficialBots.tsx
+/home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettingsOfficialBots.tsx.bak-item2
+/home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettingsOfficialBots.tsx.bak-fix2
+/home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettingsOfficialBots.tsx.bak-secret
+###12 FE refs
+-- /home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettings.tsx
+-- /home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettingsOfficialBots.tsx
+9:/* روبیکا: botapi.rubika.ir/v3 — ثبت با updateBotEndpoints (گام ۱).    */
+67:  const [rubikaToken, setRubikaToken] = useState('');
+71:  const [registering, setRegistering] = useState<'telegram' | 'bale' | 'rubika' | null>(null);
+140:  const registerStored = async (platform: 'telegram' | 'bale') => {
+142:    const ready = platform === 'telegram' ? telegramTokenSet : baleTokenSet;
+147:    setRegistering(platform);
+149:      const res = await api.post<{ platform: string; ok: boolean; detail: string }>(
+150:        '/api/v1/admin/settings/official-bots/webhook-register',
+151:        { platform },
+155:      setHookNote((prev) => ({ ...prev, [platform]: note }));
+159:      setHookNote((prev) => ({ ...prev, [platform]: note }));
+167:    const tokenValue = rubikaToken.trim();
+172:    setRegistering('rubika');
+175:        '/api/v1/admin/settings/official-bots/rubika-register',
+180:      setHookNote((prev) => ({ ...prev, rubika: note }));
+185:      setHookNote((prev) => ({ ...prev, rubika: note }));
+342:            <input dir="ltr" style={fieldStyle} type="password" placeholder="rubika bot token" value={rubikaToken} onChange={(e) => setRubikaToken(e.target.value)} autoComplete="new-password" />
+345:            <Button onClick={() => void registerRubika()} loading={registering === 'rubika'}>
+349:          {hookNote.rubika && (
+350:            <div dir="ltr" style={{ marginTop: 8, fontSize: 12.5, color: '#475569', wordBreak: 'break-all' }}>{hookNote.rubika}</div>
+-- /home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettingsOfficialBots.tsx.bak-item2
+###13 recent log
+faz3b-dump.txt
+scheduler.log
+worker.log
+faz3b-frontend.log
+faz3b-backend.log
+###12 FE refs
+-- /home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettings.tsx
+-- /home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettingsOfficialBots.tsx
+9:/* روبیکا: botapi.rubika.ir/v3 — ثبت با updateBotEndpoints (گام ۱).    */
+67:  const [rubikaToken, setRubikaToken] = useState('');
+71:  const [registering, setRegistering] = useState<'telegram' | 'bale' | 'rubika' | null>(null);
+140:  const registerStored = async (platform: 'telegram' | 'bale') => {
+142:    const ready = platform === 'telegram' ? telegramTokenSet : baleTokenSet;
+147:    setRegistering(platform);
+149:      const res = await api.post<{ platform: string; ok: boolean; detail: string }>(
+150:        '/api/v1/admin/settings/official-bots/webhook-register',
+151:        { platform },
+155:      setHookNote((prev) => ({ ...prev, [platform]: note }));
+159:      setHookNote((prev) => ({ ...prev, [platform]: note }));
+167:    const tokenValue = rubikaToken.trim();
+172:    setRegistering('rubika');
+175:        '/api/v1/admin/settings/official-bots/rubika-register',
+180:      setHookNote((prev) => ({ ...prev, rubika: note }));
+185:      setHookNote((prev) => ({ ...prev, rubika: note }));
+342:            <input dir="ltr" style={fieldStyle} type="password" placeholder="rubika bot token" value={rubikaToken} onChange={(e) => setRubikaToken(e.target.value)} autoComplete="new-password" />
+345:            <Button onClick={() => void registerRubika()} loading={registering === 'rubika'}>
+349:          {hookNote.rubika && (
+350:            <div dir="ltr" style={{ marginTop: 8, fontSize: 12.5, color: '#475569', wordBreak: 'break-all' }}>{hookNote.rubika}</div>
+-- /home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettingsOfficialBots.tsx.bak-item2
+###13 recent log
+faz3b-dump.txt
+scheduler.log
+worker.log
+faz3b-frontend.log
+faz3b-backend.log

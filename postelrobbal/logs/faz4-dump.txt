@@ -1,0 +1,2779 @@
+###F0 sizes
+   625 /home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts
+   708 /home/postyarh/postelrobbal/app/src/modules/channels/channel.service.ts
+   196 /home/postyarh/postelrobbal/app/src/modules/channels/channel.routes.ts
+  1076 /home/postyarh/postelrobbal/app/src/modules/admin/system-settings.service.ts
+   720 /home/postyarh/postelrobbal/frontend/src/pages/dashboard/Channels.tsx
+   113 /home/postyarh/postelrobbal/frontend/src/pages/dashboard/WooCommerce.tsx
+   622 /home/postyarh/postelrobbal/frontend/src/pages/dashboard/Help.tsx
+   726 /home/postyarh/postelrobbal/frontend/src/layouts/Layout.tsx
+   401 /home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettingsOfficialBots.tsx
+   127 /home/postyarh/postelrobbal/frontend/src/App.tsx
+  5314 total
+###F1 system-settings: symbols
+925:// Storage: single system_settings key "officialBots":
+932:const OFFICIAL_BOTS_KEY = 'officialBots';
+934:type OfficialBotSettingPlatform = (typeof OFFICIAL_BOT_SETTING_PLATFORMS)[number];
+956:export interface OfficialBotCredentials {
+973:function officialPlatformDto(stored: OfficialBotsStored, platform: OfficialBotSettingPlatform): OfficialBotPlatformSettingsDto {
+1005:      keys.push('officialBots.' + platform + '.enabled');
+1012:      keys.push('officialBots.' + platform + '.username');
+1020:      keys.push('officialBots.' + platform + '.token');
+1031:    keys.push('officialBots.webhookSecret');
+1038:export async function resolveOfficialBotCredentials(platform: OfficialBotSettingPlatform): Promise<OfficialBotCredentials | null> {
+###F1a type OfficialBotSettingPlatform definition
+934:type OfficialBotSettingPlatform = (typeof OFFICIAL_BOT_SETTING_PLATFORMS)[number];
+935-
+936-type OfficialBotsStored = Record<string, unknown>;
+937-
+###F1b resolveOfficialBotCredentials region
+983: export async function getOfficialBotsSettings(): Promise<OfficialBotsSettingsDto> {
+984:   const stored = await readOfficialBotsStored();
+985:   return {
+986:     telegram: officialPlatformDto(stored, 'telegram'),
+987:     bale: officialPlatformDto(stored, 'bale'),
+988:     webhookSecretSet: typeof stored.webhookSecretEnc === 'string' && (stored.webhookSecretEnc as string).length > 0,
+989:   };
+990: }
+991: 
+992: export async function putOfficialBotsSettings(patch: OfficialBotsSettingsPatch): Promise<string[]> {
+993:   const stored = await readOfficialBotsStored();
+994:   const next: OfficialBotsStored = { ...stored };
+995:   const keys: string[] = [];
+996: 
+997:   for (const platform of OFFICIAL_BOT_SETTING_PLATFORMS) {
+998:     const p = patch[platform];
+999:     if (p === undefined) continue;
+1000:     if (!isRecord(p)) throw new AppError(ERR.VALIDATION('مقدار پلتفرم باید یک شیء معتبر باشد.'));
+1001:     const cur = isRecord(next[platform]) ? { ...(next[platform] as Record<string, unknown>) } : {};
+1002:     if (p.enabled !== undefined) {
+1003:       if (typeof p.enabled !== 'boolean') throw new AppError(ERR.VALIDATION('مقدار فعال/غیرفعال باید بولی باشد.'));
+1004:       cur.enabled = p.enabled;
+1005:       keys.push('officialBots.' + platform + '.enabled');
+1006:     }
+1007:     if (p.username !== undefined) {
+1008:       if (p.username !== null && typeof p.username !== 'string') throw new AppError(ERR.VALIDATION('یوزرنیم ربات باید متن باشد.'));
+1009:       const username = p.username === null ? '' : p.username.trim().slice(0, 100);
+1010:       if (username !== '') cur.username = username;
+1011:       else delete cur.username;
+1012:       keys.push('officialBots.' + platform + '.username');
+1013:     }
+1014:     if (p.token !== undefined) {
+1015:       if (p.token !== null && typeof p.token !== 'string') throw new AppError(ERR.VALIDATION('توکن ربات باید متن باشد.'));
+1016:       const token = p.token === null ? '' : p.token.trim();
+1017:       if (token.length > 200) throw new AppError(ERR.VALIDATION('توکن ربات بیش از حد طولانی است.'));
+1018:       if (token !== '') cur.tokenEnc = (await Promise.resolve(encryptSecret(token) as unknown)) as string;
+1019:       else delete cur.tokenEnc;
+1020:       keys.push('officialBots.' + platform + '.token');
+1021:     }
+1022:     next[platform] = cur;
+1023:   }
+1024: 
+1025:   if (patch.webhookSecret !== undefined) {
+1026:     if (patch.webhookSecret !== null && typeof patch.webhookSecret !== 'string') throw new AppError(ERR.VALIDATION('کلید وب‌هوک باید متن باشد.'));
+1027:     const secret = patch.webhookSecret === null ? '' : patch.webhookSecret.trim();
+1028:     if (secret.length > 200) throw new AppError(ERR.VALIDATION('کلید وب‌هوک بیش از حد طولانی است.'));
+1029:     if (secret !== '') next.webhookSecretEnc = (await Promise.resolve(encryptSecret(secret) as unknown)) as string;
+1030:     else delete next.webhookSecretEnc;
+1031:     keys.push('officialBots.webhookSecret');
+1032:   }
+1033: 
+1034:   await upsertSetting(OFFICIAL_BOTS_KEY, next);
+1035:   return keys;
+1036: }
+1037: 
+1038: export async function resolveOfficialBotCredentials(platform: OfficialBotSettingPlatform): Promise<OfficialBotCredentials | null> {
+1039:   const stored = await readOfficialBotsStored();
+1040:   const rec = isRecord(stored[platform]) ? (stored[platform] as Record<string, unknown>) : {};
+1041:   const tokenEnc = typeof rec.tokenEnc === 'string' ? rec.tokenEnc : '';
+1042:   if (rec.enabled === true && tokenEnc !== '') {
+1043:     let token: string | null = null;
+1044:     try {
+1045:       const dec = await Promise.resolve(decryptSecret(tokenEnc) as unknown);
+1046:       token = typeof dec === 'string' && dec !== '' ? dec : null;
+1047:     } catch {
+1048:       token = null;
+1049:     }
+1050:     if (token) {
+1051:       const username = typeof rec.username === 'string' && rec.username.trim() !== '' ? rec.username.trim() : null;
+1052:       return { token, username, source: 'db' };
+1053:     }
+1054:   }
+1055:   const env = loadEnv();
+1056:   const envToken = platform === 'telegram' ? env.OFFICIAL_BOT_TELEGRAM_TOKEN : env.OFFICIAL_BOT_BALE_TOKEN;
+1057:   if (!envToken) return null;
+1058:   const raw = platform === 'telegram' ? env.OFFICIAL_BOT_TELEGRAM_USERNAME : env.OFFICIAL_BOT_BALE_USERNAME;
+1059:   const username = raw ? (raw.startsWith('@') ? raw : '@' + raw) : null;
+1060:   return { token: envToken, username, source: 'env' };
+1061: }
+1062: 
+1063: export async function resolveOfficialWebhookSecret(): Promise<string | null> {
+1064:   const stored = await readOfficialBotsStored();
+1065:   const enc = typeof stored.webhookSecretEnc === 'string' ? stored.webhookSecretEnc : '';
+1066:   if (enc !== '') {
+1067:     try {
+1068:       const dec = await Promise.resolve(decryptSecret(enc) as unknown);
+1069:       if (typeof dec === 'string' && dec !== '') return dec;
+1070:     } catch {
+1071:       /* fall through to env */
+1072:     }
+1073:   }
+1074:   const env = loadEnv();
+1075:   return env.OFFICIAL_BOT_WEBHOOK_SECRET ?? null;
+1076: }
+###F1c resolveOfficialWebhookSecret region
+1060:   return { token: envToken, username, source: 'env' };
+1061: }
+1062: 
+1063: export async function resolveOfficialWebhookSecret(): Promise<string | null> {
+1064:   const stored = await readOfficialBotsStored();
+1065:   const enc = typeof stored.webhookSecretEnc === 'string' ? stored.webhookSecretEnc : '';
+1066:   if (enc !== '') {
+1067:     try {
+1068:       const dec = await Promise.resolve(decryptSecret(enc) as unknown);
+1069:       if (typeof dec === 'string' && dec !== '') return dec;
+1070:     } catch {
+1071:       /* fall through to env */
+1072:     }
+1073:   }
+1074:   const env = loadEnv();
+1075:   return env.OFFICIAL_BOT_WEBHOOK_SECRET ?? null;
+1076: }
+###F1d storage functions location
+/home/postyarh/postelrobbal/app/src/modules/admin/system-settings.service.ts:983:export async function getOfficialBotsSettings(): Promise<OfficialBotsSettingsDto> {
+/home/postyarh/postelrobbal/app/src/modules/admin/system-settings.service.ts:992:export async function putOfficialBotsSettings(patch: OfficialBotsSettingsPatch): Promise<string[]> {
+###F1e getOfficialBotsSettings region (/home/postyarh/postelrobbal/app/src/modules/admin/system-settings.service.ts)
+978:     username: typeof rec.username === 'string' && rec.username.trim() !== '' ? rec.username.trim() : null,
+979:     tokenSet: tokenEnc !== '',
+980:   };
+981: }
+982: 
+983: export async function getOfficialBotsSettings(): Promise<OfficialBotsSettingsDto> {
+984:   const stored = await readOfficialBotsStored();
+985:   return {
+986:     telegram: officialPlatformDto(stored, 'telegram'),
+987:     bale: officialPlatformDto(stored, 'bale'),
+988:     webhookSecretSet: typeof stored.webhookSecretEnc === 'string' && (stored.webhookSecretEnc as string).length > 0,
+989:   };
+990: }
+991: 
+992: export async function putOfficialBotsSettings(patch: OfficialBotsSettingsPatch): Promise<string[]> {
+993:   const stored = await readOfficialBotsStored();
+994:   const next: OfficialBotsStored = { ...stored };
+995:   const keys: string[] = [];
+996: 
+997:   for (const platform of OFFICIAL_BOT_SETTING_PLATFORMS) {
+998:     const p = patch[platform];
+999:     if (p === undefined) continue;
+1000:     if (!isRecord(p)) throw new AppError(ERR.VALIDATION('مقدار پلتفرم باید یک شیء معتبر باشد.'));
+1001:     const cur = isRecord(next[platform]) ? { ...(next[platform] as Record<string, unknown>) } : {};
+1002:     if (p.enabled !== undefined) {
+1003:       if (typeof p.enabled !== 'boolean') throw new AppError(ERR.VALIDATION('مقدار فعال/غیرفعال باید بولی باشد.'));
+1004:       cur.enabled = p.enabled;
+1005:       keys.push('officialBots.' + platform + '.enabled');
+1006:     }
+1007:     if (p.username !== undefined) {
+1008:       if (p.username !== null && typeof p.username !== 'string') throw new AppError(ERR.VALIDATION('یوزرنیم ربات باید متن باشد.'));
+1009:       const username = p.username === null ? '' : p.username.trim().slice(0, 100);
+1010:       if (username !== '') cur.username = username;
+1011:       else delete cur.username;
+1012:       keys.push('officialBots.' + platform + '.username');
+1013:     }
+1014:     if (p.token !== undefined) {
+1015:       if (p.token !== null && typeof p.token !== 'string') throw new AppError(ERR.VALIDATION('توکن ربات باید متن باشد.'));
+1016:       const token = p.token === null ? '' : p.token.trim();
+1017:       if (token.length > 200) throw new AppError(ERR.VALIDATION('توکن ربات بیش از حد طولانی است.'));
+1018:       if (token !== '') cur.tokenEnc = (await Promise.resolve(encryptSecret(token) as unknown)) as string;
+1019:       else delete cur.tokenEnc;
+1020:       keys.push('officialBots.' + platform + '.token');
+1021:     }
+1022:     next[platform] = cur;
+1023:   }
+1024: 
+1025:   if (patch.webhookSecret !== undefined) {
+1026:     if (patch.webhookSecret !== null && typeof patch.webhookSecret !== 'string') throw new AppError(ERR.VALIDATION('کلید وب‌هوک باید متن باشد.'));
+1027:     const secret = patch.webhookSecret === null ? '' : patch.webhookSecret.trim();
+1028:     if (secret.length > 200) throw new AppError(ERR.VALIDATION('کلید وب‌هوک بیش از حد طولانی است.'));
+1029:     if (secret !== '') next.webhookSecretEnc = (await Promise.resolve(encryptSecret(secret) as unknown)) as string;
+1030:     else delete next.webhookSecretEnc;
+1031:     keys.push('officialBots.webhookSecret');
+1032:   }
+1033: 
+1034:   await upsertSetting(OFFICIAL_BOTS_KEY, next);
+1035:   return keys;
+1036: }
+1037: 
+1038: export async function resolveOfficialBotCredentials(platform: OfficialBotSettingPlatform): Promise<OfficialBotCredentials | null> {
+###F1f putOfficialBotsSettings region (/home/postyarh/postelrobbal/app/src/modules/admin/system-settings.service.ts)
+987:     bale: officialPlatformDto(stored, 'bale'),
+988:     webhookSecretSet: typeof stored.webhookSecretEnc === 'string' && (stored.webhookSecretEnc as string).length > 0,
+989:   };
+990: }
+991: 
+992: export async function putOfficialBotsSettings(patch: OfficialBotsSettingsPatch): Promise<string[]> {
+993:   const stored = await readOfficialBotsStored();
+994:   const next: OfficialBotsStored = { ...stored };
+995:   const keys: string[] = [];
+996: 
+997:   for (const platform of OFFICIAL_BOT_SETTING_PLATFORMS) {
+998:     const p = patch[platform];
+999:     if (p === undefined) continue;
+1000:     if (!isRecord(p)) throw new AppError(ERR.VALIDATION('مقدار پلتفرم باید یک شیء معتبر باشد.'));
+1001:     const cur = isRecord(next[platform]) ? { ...(next[platform] as Record<string, unknown>) } : {};
+1002:     if (p.enabled !== undefined) {
+1003:       if (typeof p.enabled !== 'boolean') throw new AppError(ERR.VALIDATION('مقدار فعال/غیرفعال باید بولی باشد.'));
+1004:       cur.enabled = p.enabled;
+1005:       keys.push('officialBots.' + platform + '.enabled');
+1006:     }
+1007:     if (p.username !== undefined) {
+1008:       if (p.username !== null && typeof p.username !== 'string') throw new AppError(ERR.VALIDATION('یوزرنیم ربات باید متن باشد.'));
+1009:       const username = p.username === null ? '' : p.username.trim().slice(0, 100);
+1010:       if (username !== '') cur.username = username;
+1011:       else delete cur.username;
+1012:       keys.push('officialBots.' + platform + '.username');
+1013:     }
+1014:     if (p.token !== undefined) {
+1015:       if (p.token !== null && typeof p.token !== 'string') throw new AppError(ERR.VALIDATION('توکن ربات باید متن باشد.'));
+1016:       const token = p.token === null ? '' : p.token.trim();
+1017:       if (token.length > 200) throw new AppError(ERR.VALIDATION('توکن ربات بیش از حد طولانی است.'));
+1018:       if (token !== '') cur.tokenEnc = (await Promise.resolve(encryptSecret(token) as unknown)) as string;
+1019:       else delete cur.tokenEnc;
+1020:       keys.push('officialBots.' + platform + '.token');
+1021:     }
+1022:     next[platform] = cur;
+1023:   }
+1024: 
+1025:   if (patch.webhookSecret !== undefined) {
+1026:     if (patch.webhookSecret !== null && typeof patch.webhookSecret !== 'string') throw new AppError(ERR.VALIDATION('کلید وب‌هوک باید متن باشد.'));
+1027:     const secret = patch.webhookSecret === null ? '' : patch.webhookSecret.trim();
+1028:     if (secret.length > 200) throw new AppError(ERR.VALIDATION('کلید وب‌هوک بیش از حد طولانی است.'));
+1029:     if (secret !== '') next.webhookSecretEnc = (await Promise.resolve(encryptSecret(secret) as unknown)) as string;
+1030:     else delete next.webhookSecretEnc;
+1031:     keys.push('officialBots.webhookSecret');
+1032:   }
+1033: 
+1034:   await upsertSetting(OFFICIAL_BOTS_KEY, next);
+1035:   return keys;
+1036: }
+1037: 
+1038: export async function resolveOfficialBotCredentials(platform: OfficialBotSettingPlatform): Promise<OfficialBotCredentials | null> {
+1039:   const stored = await readOfficialBotsStored();
+1040:   const rec = isRecord(stored[platform]) ? (stored[platform] as Record<string, unknown>) : {};
+1041:   const tokenEnc = typeof rec.tokenEnc === 'string' ? rec.tokenEnc : '';
+1042:   if (rec.enabled === true && tokenEnc !== '') {
+1043:     let token: string | null = null;
+1044:     try {
+1045:       const dec = await Promise.resolve(decryptSecret(tokenEnc) as unknown);
+1046:       token = typeof dec === 'string' && dec !== '' ? dec : null;
+1047:     } catch {
+1048:       token = null;
+1049:     }
+1050:     if (token) {
+1051:       const username = typeof rec.username === 'string' && rec.username.trim() !== '' ? rec.username.trim() : null;
+1052:       return { token, username, source: 'db' };
+1053:     }
+1054:   }
+1055:   const env = loadEnv();
+1056:   const envToken = platform === 'telegram' ? env.OFFICIAL_BOT_TELEGRAM_TOKEN : env.OFFICIAL_BOT_BALE_TOKEN;
+1057:   if (!envToken) return null;
+1058:   const raw = platform === 'telegram' ? env.OFFICIAL_BOT_TELEGRAM_USERNAME : env.OFFICIAL_BOT_BALE_USERNAME;
+1059:   const username = raw ? (raw.startsWith('@') ? raw : '@' + raw) : null;
+1060:   return { token: envToken, username, source: 'env' };
+1061: }
+1062: 
+1063: export async function resolveOfficialWebhookSecret(): Promise<string | null> {
+1064:   const stored = await readOfficialBotsStored();
+1065:   const enc = typeof stored.webhookSecretEnc === 'string' ? stored.webhookSecretEnc : '';
+1066:   if (enc !== '') {
+1067:     try {
+1068:       const dec = await Promise.resolve(decryptSecret(enc) as unknown);
+1069:       if (typeof dec === 'string' && dec !== '') return dec;
+1070:     } catch {
+1071:       /* fall through to env */
+1072:     }
+1073:   }
+1074:   const env = loadEnv();
+1075:   return env.OFFICIAL_BOT_WEBHOOK_SECRET ?? null;
+1076: }
+###F2 official-bot.service 105-330 (extractors + reply + private handler)
+105:       platform,
+106:       available: (await officialToken(platform)) !== null,
+107:       botUsername: await officialUsername(platform),
+108:     }))
+109:   );
+110: }
+111: 
+112: function generateConnectCode(): string {
+113:   const bytes = new Uint8Array(CODE_LENGTH);
+114:   crypto.getRandomValues(bytes);
+115:   let code = 'PY';
+116:   for (const byte of bytes) code += CODE_ALPHABET[byte % CODE_ALPHABET.length];
+117:   return code;
+118: }
+119: 
+120: function isExpired(row: Pick<BindingRow, 'expiresAt' | 'status'>): boolean {
+121:   return row.status !== 'COMPLETED' && row.expiresAt.getTime() <= Date.now();
+122: }
+123: 
+124: function toDto(row: BindingRow): OfficialBindingDto {
+125:   return {
+126:     id: row.id,
+127:     platform: row.platform,
+128:     mode: row.mode,
+129:     connectCode: row.connectCode,
+130:     status: isExpired(row) && row.status !== 'COMPLETED' ? 'EXPIRED' : row.status,
+131:     channelRef: row.channelRef,
+132:     channelTitle: row.channelTitle,
+133:     boundChannelId: row.boundChannelId,
+134:     lastError: row.lastError,
+135:     expiresAt: row.expiresAt.toISOString(),
+136:     createdAt: row.createdAt.toISOString(),
+137:   };
+138: }
+139: 
+140: export function officialCommandFor(code: string): string {
+141:   return `${DISCOVERY_COMMAND_PREFIX} ${code}`;
+142: }
+143: 
+144: /** Start a new official-bot binding for a tenant (one active per platform). */
+145: export async function startOfficialBinding(
+146:   tenantId: string,
+147:   input: { platform: Platform; mode: 'BIND' | 'DISCOVERY' }
+148: ): Promise<OfficialBindingDto> {
+149:   assertSupportedPlatform(input.platform);
+150:   const token = await officialToken(input.platform);
+151:   if (!token) {
+152:     throw new AppError(ERR.VALIDATION('اتصال با ربات رسمی در حال حاضر فعال نیست. از مسیر ربات شخصی استفاده کنید.'));
+153:   }
+154: 
+155:   const db = getDb();
+156:   // Anti-abuse: one active binding per tenant+platform; supersede older ones.
+157:   await db
+158:     .update(officialBotBindings)
+159:     .set({ status: 'CANCELLED' })
+160:     .where(
+161:       and(
+162:         eq(officialBotBindings.tenantId, tenantId),
+163:         eq(officialBotBindings.platform, input.platform),
+164:         inArray(officialBotBindings.status, ['PENDING', 'AWAITING_CHANNEL'])
+165:       )
+166:     );
+167: 
+168:   if (input.mode === 'BIND') {
+169:     // Fail fast on exhausted channel quota; re-checked inside the bind transaction.
+170:     await assertWithinLimit(tenantId, 'channels');
+171:   }
+172: 
+173:   const now = new Date();
+174:   const id = newId();
+175:   const expiresAt = new Date(now.getTime() + BINDING_TTL_SECONDS * 1000);
+176:   await db.insert(officialBotBindings).values({
+177:     id,
+178:     platform: input.platform,
+179:     tenantId,
+180:     connectCode: generateConnectCode(),
+181:     status: 'PENDING',
+182:     mode: input.mode,
+183:     expiresAt,
+184:   });
+185:   await audit({
+186:     action: 'official_binding.started',
+187:     actorId: tenantId,
+188:     subjectType: 'official_bot_binding',
+189:     subjectId: id,
+190:     meta: { platform: input.platform, mode: input.mode },
+191:   });
+192: 
+193:   const [row] = await db.select().from(officialBotBindings).where(eq(officialBotBindings.id, id)).limit(1);
+194:   if (!row) throw new AppError(ERR.INTERNAL());
+195:   return toDto(row);
+196: }
+197: 
+198: export async function getOfficialBinding(tenantId: string, bindingId: string): Promise<OfficialBindingDto> {
+199:   const db = getDb();
+200:   const [row] = await db
+201:     .select()
+202:     .from(officialBotBindings)
+203:     .where(and(eq(officialBotBindings.id, bindingId), eq(officialBotBindings.tenantId, tenantId)))
+204:     .limit(1);
+205:   if (!row) throw new AppError(ERR.NOT_FOUND('درخواست اتصال'));
+206:   return toDto(row);
+207: }
+208: 
+209: export async function cancelOfficialBinding(tenantId: string, bindingId: string): Promise<OfficialBindingDto> {
+210:   const db = getDb();
+211:   const [row] = await db
+212:     .select()
+213:     .from(officialBotBindings)
+214:     .where(and(eq(officialBotBindings.id, bindingId), eq(officialBotBindings.tenantId, tenantId)))
+215:     .limit(1);
+216:   if (!row) throw new AppError(ERR.NOT_FOUND('درخواست اتصال'));
+217:   if (row.status === 'PENDING' || row.status === 'AWAITING_CHANNEL') {
+218:     await db
+219:       .update(officialBotBindings)
+220:       .set({ status: 'CANCELLED' })
+221:       .where(and(eq(officialBotBindings.id, bindingId), eq(officialBotBindings.tenantId, tenantId)));
+222:     await audit({
+223:       action: 'official_binding.cancelled',
+224:       actorId: tenantId,
+225:       subjectType: 'official_bot_binding',
+226:       subjectId: bindingId,
+227:       meta: { platform: row.platform },
+228:     });
+229:   }
+230:   const [fresh] = await db.select().from(officialBotBindings).where(eq(officialBotBindings.id, bindingId)).limit(1);
+231:   if (!fresh) throw new AppError(ERR.INTERNAL());
+232:   return toDto(fresh);
+233: }
+234: 
+235: // ---------------------------------------------------------------------------
+236: // Webhook ingestion (official bot events)
+237: // ---------------------------------------------------------------------------
+238: 
+239: /** Best-effort reply to the messenger user; failures never break ingestion. */
+240: async function replyToChat(platform: OfficialBotPlatform, chatRef: string, text: string): Promise<void> {
+241:   try {
+242:     const token = await officialToken(platform);
+243:     if (!token) return;
+244:     await getProvider(platform).sendText(token, { chatRef, text, parseMode: 'NONE' });
+245:   } catch (err) {
+246:     log.warn({ platform, errorName: (err as Error)?.name ?? 'Error' }, 'official_bot_reply_failed');
+247:   }
+248: }
+249: 
+250: export function extractPrivateMessage(body: unknown): {
+251:   chatId: string;
+252:   userId: string;
+253:   text: string;
+254:   forwardFromChat: { id: string; title: string | null; username: string | null } | null;
+255: } | null {
+256:   if (!body || typeof body !== 'object') return null;
+257:   const message = (body as { message?: unknown }).message;
+258:   if (!message || typeof message !== 'object') return null;
+259:   const msg = message as Record<string, unknown>;
+260:   const chat = msg.chat as Record<string, unknown> | undefined;
+261:   const from = msg.from as Record<string, unknown> | undefined;
+262:   if (!chat || String(chat.type ?? '') !== 'private') return null;
+263:   const chatId = typeof chat.id === 'string' || typeof chat.id === 'number' ? String(chat.id) : null;
+264:   const userId = from && (typeof from.id === 'string' || typeof from.id === 'number') ? String(from.id) : null;
+265:   if (!chatId || !userId) return null;
+266:   const text = typeof msg.text === 'string' ? msg.text : typeof msg.caption === 'string' ? msg.caption : '';
+267:   const originRaw = (msg.forward_origin ?? msg.forward_from_chat) as Record<string, unknown> | undefined;
+268:   let forwardFromChat: { id: string; title: string | null; username: string | null } | null = null;
+269:   const originChat = (originRaw?.chat ?? originRaw) as Record<string, unknown> | undefined;
+270:   if (originChat && originRaw && (originRaw.type === 'channel' || originChat.is_channel === true || originRaw.type === undefined)) {
+271:     const originId = typeof originChat.id === 'string' || typeof originChat.id === 'number' ? String(originChat.id) : null;
+272:     if (originId && /^-/.test(originId)) {
+273:       forwardFromChat = {
+274:         id: originId,
+275:         title: typeof originChat.title === 'string' ? originChat.title : null,
+276:         username: typeof originChat.username === 'string' ? originChat.username : null,
+277:       };
+278:     }
+279:   }
+280:   return { chatId, userId, text, forwardFromChat };
+281: }
+282: 
+283: export function extractChannelPost(body: unknown): { chatId: string; title: string | null; username: string | null; type: string | null; text: string } | null {
+284:   if (!body || typeof body !== 'object') return null;
+285:   const post = (body as { channel_post?: unknown }).channel_post;
+286:   if (!post || typeof post !== 'object') return null;
+287:   const p = post as Record<string, unknown>;
+288:   const chat = p.chat as Record<string, unknown> | undefined;
+289:   if (!chat) return null;
+290:   const chatId = typeof chat.id === 'string' || typeof chat.id === 'number' ? String(chat.id) : null;
+291:   if (!chatId) return null;
+292:   return {
+293:     chatId,
+294:     title: typeof chat.title === 'string' ? chat.title : null,
+295:     username: typeof chat.username === 'string' ? chat.username : null,
+296:     type: typeof chat.type === 'string' ? chat.type : null,
+297:     text: typeof p.text === 'string' ? p.text : '',
+298:   };
+299: }
+300: 
+301: export function extractCode(text: string): string | null {
+302:   const start = text.trim().match(/^\/start(?:@\S+)?\s+([A-Z2-9]{6,16})$/i);
+303:   if (start?.[1]) return start[1].toUpperCase();
+304:   const bare = text.trim().match(/^(PY[A-Z2-9]{8})$/);
+305:   if (bare?.[1]) return bare[1];
+306:   const command = text.trim().match(/^\/postyar-connect(?:@\S+)?\s+(PY[A-Z2-9]{8})$/i);
+307:   if (command?.[1]) return command[1].toUpperCase();
+308:   return null;
+309: }
+310: 
+311: async function markExpiredIfDue(row: BindingRow): Promise<BindingRow> {
+312:   if (row.status !== 'PENDING' && row.status !== 'AWAITING_CHANNEL') return row;
+313:   if (row.expiresAt.getTime() > Date.now()) return row;
+314:   const db = getDb();
+315:   await db
+316:     .update(officialBotBindings)
+317:     .set({ status: 'EXPIRED' })
+318:     .where(and(eq(officialBotBindings.id, row.id), inArray(officialBotBindings.status, ['PENDING', 'AWAITING_CHANNEL'])));
+319:   return { ...row, status: 'EXPIRED' };
+320: }
+321: 
+322: async function handlePrivateMessage(platform: OfficialBotPlatform, message: NonNullable<ReturnType<typeof extractPrivateMessage>>): Promise<boolean> {
+323:   const db = getDb();
+324: 
+325:   // Forward-discovery (P0-4): a forwarded channel post from the handshake user.
+326:   if (message.forwardFromChat) {
+327:     const [binding] = await db
+328:       .select()
+329:       .from(officialBotBindings)
+330:       .where(
+###F3 official-bot.service 330-545 (bind + channel_post)
+330:       .where(
+331:         and(
+332:           eq(officialBotBindings.platform, platform),
+333:           eq(officialBotBindings.platformUserId, message.userId),
+334:           eq(officialBotBindings.status, 'AWAITING_CHANNEL')
+335:         )
+336:       )
+337:       .limit(1);
+338:     if (!binding || binding.expiresAt.getTime() <= Date.now()) return true;
+339:     await db
+340:       .update(officialBotBindings)
+341:       .set({
+342:         status: 'COMPLETED',
+343:         consumedAt: new Date(),
+344:         channelRef: message.forwardFromChat.id,
+345:         channelTitle: message.forwardFromChat.title,
+346:         lastError: null,
+347:       })
+348:       .where(and(eq(officialBotBindings.id, binding.id), eq(officialBotBindings.status, 'AWAITING_CHANNEL')));
+349:     await audit({
+350:       action: 'official_binding.discovered',
+351:       actorId: binding.tenantId,
+352:       subjectType: 'official_bot_binding',
+353:       subjectId: binding.id,
+354:       meta: { platform, channelRef: message.forwardFromChat.id, discovery: true },
+355:     });
+356:     await replyToChat(
+357:       platform,
+358:       message.chatId,
+359:       'شناسهٔ کانال استخراج شد. به پنل پُست‌یار برگردید تا فرم اتصال به‌صورت خودکار پر شود.'
+360:     );
+361:     return true;
+362:   }
+363: 
+364:   const code = extractCode(message.text);
+365:   if (!code) return false;
+366:   const [row] = await db.select().from(officialBotBindings).where(eq(officialBotBindings.connectCode, code)).limit(1);
+367:   if (!row || row.platform !== platform) {
+368:     await replyToChat(platform, message.chatId, 'کد اتصال ناشناخته است. از صفحهٔ کانال‌ها در پنل پُست‌یار یک کد جدید بگیرید.');
+369:     return true;
+370:   }
+371:   const current = await markExpiredIfDue(row);
+372:   if (current.status === 'COMPLETED') {
+373:     await replyToChat(platform, message.chatId, 'این کد قبلاً استفاده شده است. برای اتصال کانال دیگر یک درخواست جدید بسازید.');
+374:     return true;
+375:   }
+376:   if (current.status !== 'PENDING') {
+377:     await replyToChat(platform, message.chatId, 'این درخواست دیگر معتبر نیست. از پنل پُست‌یار یک درخواست جدید بسازید.');
+378:     return true;
+379:   }
+380:   await db
+381:     .update(officialBotBindings)
+382:     .set({ status: 'AWAITING_CHANNEL', platformChatId: message.chatId, platformUserId: message.userId, lastError: null })
+383:     .where(and(eq(officialBotBindings.id, current.id), eq(officialBotBindings.status, 'PENDING')));
+384: 
+385:   const username = await officialUsername(platform);
+386:   const nextStep =
+387:     current.mode === 'BIND'
+388:       ? 'فقط یک قدم مونده تا اتصال: ربات رسمی پُست‌یار رو به‌عنوان مدیر (Admin) به کانالت اضافه کن، بعد همین کد رو یه بار داخل کانال بفرست تا اتصال کامل بشه.'
+389:       : 'حالا فقط یک پیام از کانالت رو روی همین گفتگو به ربات فوروارد کن تا شناسه‌ی کانالت خودکار استخراج بشه.';
+390:   await replyToChat(
+391:     platform,
+392:     message.chatId,
+393:     `سلام! کدت تأیید شد؛ خوش اومدی به پُست‌یار! ${nextStep}${username ? ` (ربات: ${username})` : ''}`
+394:   );
+395:   return true;
+396: }
+397: 
+398: async function bindOfficialChannel(
+399:   binding: BindingRow,
+400:   chat: { id: string; title: string | null; username: string | null; type: string | null },
+401:   botUsername: string | null
+402: ): Promise<void> {
+403:   const db = getDb();
+404:   const now = new Date();
+405:   const channelRef = chat.id.trim();
+406:   if (!channelRef) throw new AppError(ERR.VALIDATION('شناسهٔ کانال از پلتفرم دریافت نشد.'));
+407:   const displayTitle = (chat.title?.trim() || binding.channelTitle || chat.username?.trim() || 'کانال').slice(0, 190);
+408: 
+409:   await db.transaction(async (tx) => {
+410:     await tx.select({ id: users.id }).from(users).where(eq(users.id, binding.tenantId)).limit(1).for('update');
+411:     const [existing] = await tx
+412:       .select({ id: channels.id })
+413:       .from(channels)
+414:       .where(and(eq(channels.tenantId, binding.tenantId), eq(channels.platform, binding.platform), eq(channels.channelRef, channelRef)))
+415:       .limit(1);
+416:     if (!existing) await assertWithinLimit(binding.tenantId, 'channels');
+417: 
+418:     await tx
+419:       .insert(channelRegistry)
+420:       .values({ platform: binding.platform, channelRef, tenantId: binding.tenantId, claimedAt: now })
+421:       .onDuplicateKeyUpdate({
+422:         set: {
+423:           tenantId: sql`IF(${channelRegistry.tenantId} IS NULL OR ${channelRegistry.tenantId} = ${binding.tenantId}, ${binding.tenantId}, ${channelRegistry.tenantId})`,
+424:           claimedAt: sql`IF(${channelRegistry.tenantId} IS NULL OR ${channelRegistry.tenantId} = ${binding.tenantId}, ${now}, ${channelRegistry.claimedAt})`,
+425:           releasedAt: sql`IF(${channelRegistry.tenantId} IS NULL OR ${channelRegistry.tenantId} = ${binding.tenantId}, NULL, ${channelRegistry.releasedAt})`,
+426:         },
+427:       });
+428:     const [claim] = await tx
+429:       .select()
+430:       .from(channelRegistry)
+431:       .where(and(eq(channelRegistry.platform, binding.platform), eq(channelRegistry.channelRef, channelRef)))
+432:       .limit(1);
+433:     if (claim && claim.tenantId && claim.tenantId !== binding.tenantId) {
+434:       throw new AppError(ERR.CONFLICT('این کانال قبلاً توسط کاربر دیگری ثبت شده است.'));
+435:     }
+436: 
+437:     const health = {
+438:       ok: true,
+439:       verifiedVia: 'official_bot_binding',
+440:       botUsername,
+441:       destinationId: chat.id,
+442:       destinationType: chat.type,
+443:       destinationTitle: chat.title,
+444:       destinationUsername: chat.username,
+445:     };
+446:     if (existing) {
+447:       await tx
+448:         .update(channels)
+449:         .set({ title: displayTitle, botId: null, useOfficialBot: 1, status: 'ACTIVE', type: 'channel', mode: 'bot_admin', healthJson: health, lastVerifiedAt: now, updatedAt: now })
+450:         .where(eq(channels.id, existing.id));
+451:     } else {
+452:       await tx.insert(channels).values({
+453:         id: newId(),
+454:         tenantId: binding.tenantId,
+455:         platform: binding.platform,
+456:         channelRef,
+457:         title: displayTitle,
+458:         type: 'channel',
+459:         mode: 'bot_admin',
+460:         botId: null,
+461:         useOfficialBot: 1,
+462:         status: 'ACTIVE',
+463:         healthJson: health,
+464:         lastVerifiedAt: now,
+465:       });
+466:     }
+467:   });
+468: 
+469:   const [row] = await db
+470:     .select()
+471:     .from(channels)
+472:     .where(and(eq(channels.tenantId, binding.tenantId), eq(channels.platform, binding.platform), eq(channels.channelRef, channelRef)))
+473:     .limit(1);
+474:   if (!row) throw new AppError(ERR.INTERNAL());
+475:   await emitEvent({ name: 'channel.created', tenantId: binding.tenantId, subjectType: 'channel', subjectId: row.id, props: { platform: binding.platform, officialBot: true } });
+476:   await emitEvent({ name: 'channel.connected', tenantId: binding.tenantId, subjectType: 'channel', subjectId: row.id, props: { platform: binding.platform, officialBot: true } });
+477:   await audit({
+478:     action: 'channel.connect',
+479:     actorId: binding.tenantId,
+480:     subjectType: 'channel',
+481:     subjectId: row.id,
+482:     meta: { platform: binding.platform, officialBot: true, bindingId: binding.id },
+483:   });
+484: }
+485: 
+486: async function handleChannelPost(platform: OfficialBotPlatform, post: NonNullable<ReturnType<typeof extractChannelPost>>): Promise<boolean> {
+487:   const code = extractCode(post.text);
+488:   if (!code) return false;
+489:   const db = getDb();
+490:   const [row] = await db.select().from(officialBotBindings).where(eq(officialBotBindings.connectCode, code)).limit(1);
+491:   if (!row || row.platform !== platform || row.mode !== 'BIND') return true;
+492:   const binding = await markExpiredIfDue(row);
+493:   if (binding.status !== 'AWAITING_CHANNEL') return true;
+494: 
+495:   const lockKey = `postyar:official-binding-lock:${binding.id}`;
+496:   const redis = getRedis();
+497:   const lockValue = `${process.pid}:${Date.now()}`;
+498:   if (await redis.set(lockKey, lockValue, 'EX', LOCK_TTL_SECONDS, 'NX') !== 'OK') return true;
+499:   try {
+500:     try {
+501:       const token = await officialToken(platform);
+502:       if (!token) throw new AppError(ERR.PROVIDER_UNAUTHORIZED());
+503:       const username = await officialUsername(platform);
+504:       const chat = await getProvider(platform).getChat(token, post.chatId);
+505:       await bindOfficialChannel(binding, { ...chat, type: chat.type ?? post.type }, username);
+506:       await db
+507:         .update(officialBotBindings)
+508:         .set({
+509:           status: 'COMPLETED',
+510:           consumedAt: new Date(),
+511:           channelRef: chat.id,
+512:           channelTitle: chat.title ?? post.title,
+513:           boundChannelId: null,
+514:           lastError: null,
+515:         })
+516:         .where(and(eq(officialBotBindings.id, binding.id), eq(officialBotBindings.status, 'AWAITING_CHANNEL')));
+517:       const [fresh] = await db.select().from(channels)
+518:         .where(and(eq(channels.tenantId, binding.tenantId), eq(channels.platform, platform), eq(channels.channelRef, chat.id)))
+519:         .limit(1);
+520:       if (fresh) {
+521:         await db
+522:           .update(officialBotBindings)
+523:           .set({ boundChannelId: fresh.id })
+524:           .where(eq(officialBotBindings.id, binding.id));
+525:       }
+526:       await audit({
+527:         action: 'official_binding.completed',
+528:         actorId: binding.tenantId,
+529:         subjectType: 'official_bot_binding',
+530:         subjectId: binding.id,
+531:         meta: { platform, channelRef: chat.id },
+532:       });
+533:     } catch (err) {
+534:       const messageText = err instanceof AppError ? err.message : 'اتصال کانال انجام نشد. دسترسی ربات رسمی را بررسی کنید.';
+535:       await db
+536:         .update(officialBotBindings)
+537:         .set({ lastError: messageText.slice(0, 500) })
+538:         .where(eq(officialBotBindings.id, binding.id));
+539:       log.warn({ platform, errorName: (err as Error)?.name ?? 'Error' }, 'official_binding_failed');
+540:     }
+541:     return true;
+542:   } finally {
+543:     await redis
+544:       .eval("if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end", 1, lockKey, lockValue)
+545:       .catch(() => undefined);
+###F4 channel.routes 1-110
+1: import { FastifyInstance, FastifyRequest } from 'fastify';
+2: import { z } from 'zod';
+3: import { AppError, ERR } from '../../core/errors.js';
+4: import { parseWith } from '../../core/validation.js';
+5: import { getProvider } from '../../providers/index.js';
+6: import type { Platform } from '../../providers/types.js';
+7: import { deleteChannelButton, listSavedButtons, saveChannelButton } from './button-library.service.js';
+8: import { deleteSavedFooter, listSavedFooters, saveChannelFooter } from './footer-library.service.js';
+9: import {
+10:   listChannels, connectChannel, verifyChannel, disconnectChannel, updateChannel, ActorMeta,
+11:   startRubikaChannelDiscovery, getRubikaChannelDiscovery,
+12: } from './channel.service.js';
+13: import {
+14:   officialBotAvailability, startOfficialBinding, getOfficialBinding, cancelOfficialBinding,
+15: } from './official-bot.service.js';
+16: 
+17: const PLATFORMS: readonly Platform[] = ['telegram', 'bale', 'rubika'];
+18: 
+19: function parsePlatform(value: unknown): Platform {
+20:   if (typeof value === 'string' && (PLATFORMS as readonly string[]).includes(value)) {
+21:     return value as Platform;
+22:   }
+23:   throw new AppError(ERR.VALIDATION('پلتفرم باید یکی از موارد telegram، bale یا rubika باشد.'));
+24: }
+25: 
+26: function actor(req: FastifyRequest): ActorMeta & { tenantId: string } {
+27:   if (!req.user) throw new AppError(ERR.AUTH_REQUIRED());
+28:   return { tenantId: req.user.id, actorId: req.user.id, actorRole: req.user.role, ip: req.ip };
+29: }
+30: 
+31: const connectSchema = z.object({
+32:   platform: z.enum(['telegram', 'bale', 'rubika']),
+33:   channelRef: z.string().min(2).max(190),
+34:   title: z.string().min(1).max(190),
+35:   botId: z.string().min(10).max(26).optional(),
+36: });
+37: 
+38: const updateSchema = z.object({ title: z.string().min(1).max(190), botId: z.string().regex(/^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/).nullable().optional() }).strict();
+39: 
+40: const channelIdSchema = z.string().regex(/^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/);
+41: const savedButtonTargetSchema = z.discriminatedUnion('type', [
+42:   z.object({ type: z.literal('URL'), value: z.string().trim().min(1).max(255) }).strict(),
+43:   z.object({ type: z.literal('PHONE'), value: z.string().trim().min(1).max(32) }).strict(),
+44:   z.object({ type: z.literal('TELEGRAM_ID'), value: z.string().trim().min(1).max(190) }).strict(),
+45:   z.object({ type: z.literal('BALE_ID'), value: z.string().trim().min(1).max(190) }).strict(),
+46:   z.object({ type: z.literal('RUBIKA_ID'), value: z.string().trim().min(1).max(190) }).strict(),
+47: ]);
+48: const saveButtonSchema = z.object({
+49:   label: z.string().trim().min(1).max(64),
+50:   target: savedButtonTargetSchema,
+51: }).strict();
+52: const saveFooterSchema = z.object({
+53:   text: z.string().trim().min(1).max(500),
+54: }).strict();
+55: 
+56: function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
+57:   return parseWith(schema, body);
+58: }
+59: 
+60: export async function registerChannelRoutes(app: FastifyInstance): Promise<void> {
+61:   app.get('/channels', { preHandler: [app.requireAuth] }, async (req) => {
+62:     const { tenantId } = actor(req);
+63:     const channels = await listChannels(tenantId);
+64:     return { success: true, data: { channels } };
+65:   });
+66: 
+67:   app.post('/channels', { preHandler: [app.requireAuth] }, async (req) => {
+68:     const { tenantId, ...meta } = actor(req);
+69:     const input = parse(connectSchema, req.body);
+70:     const channel = await connectChannel(tenantId, input, meta);
+71:     return { success: true, data: { channel } };
+72:   });
+73: 
+74:   app.post('/channels/rubika/discovery', { preHandler: [app.requireAuth] }, async (req) => {
+75:     const { tenantId } = actor(req);
+76:     const input = parse(z.object({ botId: z.string().regex(/^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/), publicRef: z.string().max(190).optional(), title: z.string().max(190).optional() }).strict(), req.body);
+77:     const discovery = await startRubikaChannelDiscovery(tenantId, input);
+78:     return { success: true, data: { discovery } };
+79:   });
+80: 
+81:   app.get('/channels/rubika/discovery/:id', { preHandler: [app.requireAuth] }, async (req) => {
+82:     const { tenantId } = actor(req);
+83:     const id = parse(z.string().min(12).max(64), (req.params as Record<string, unknown>).id);
+84:     const discovery = await getRubikaChannelDiscovery(tenantId, id);
+85:     return { success: true, data: { discovery } };
+86:   });
+87: 
+88:   // ---- Official PostYar bot connection path (P0-1/P0-4) ----
+89:   // Availability is configuration-driven; token values never leave the server.
+90:   app.get('/channels/official-capabilities', { preHandler: [app.requireAuth] }, async () => {
+91:     return { success: true, data: { providers: await officialBotAvailability() } };
+92:   });
+93: 
+94:   app.post('/channels/official-bindings', { preHandler: [app.requireAuth] }, async (req) => {
+95:     const { tenantId } = actor(req);
+96:     const input = parse(z.object({
+97:       platform: z.enum(['telegram', 'bale']),
+98:       mode: z.enum(['BIND', 'DISCOVERY']).default('BIND'),
+99:     }).strict(), req.body);
+100:     const binding = await startOfficialBinding(tenantId, input);
+101:     return { success: true, data: { binding } };
+102:   });
+103: 
+104:   app.get('/channels/official-bindings/:id', { preHandler: [app.requireAuth] }, async (req) => {
+105:     const { tenantId } = actor(req);
+106:     const id = parse(z.string().min(12).max(64), (req.params as Record<string, unknown>).id);
+107:     const binding = await getOfficialBinding(tenantId, id);
+108:     return { success: true, data: { binding } };
+109:   });
+110: 
+###F5 channel.service: symbols
+15:export function normalizeChannelRef(platform: Platform, value: string): string {
+17:  if (platform !== 'rubika') return ref;
+19:  const webLink = ref.match(/^(?:https?:\/\/)?web\.rubika\.ir\/#c=([^&#\s]+)$/i);
+25:  if (ref.startsWith('@') || /^https?:\/\/(?:www\.)?rubika\.ir\//i.test(ref)) {
+27:      'برای کانال روبیکا، لینک عمومی یا @نام‌کاربری قابل استفاده نیست. لینک مستقیم web.rubika.ir/#c=… یا خود chat_id را وارد کنید.'
+34:const RUBIKA_DISCOVERY_PREFIX = 'postyar:rubika-channel-discovery:';
+35:const RUBIKA_DISCOVERY_COMMAND_PREFIX = 'postyar:rubika-channel-discovery-command:';
+36:const RUBIKA_DISCOVERY_LOCK_PREFIX = 'postyar:rubika-channel-discovery-lock:';
+38:type RubikaDiscoveryState = {
+41:  platform: 'rubika';
+42:  discoveryId: string;
+55:export interface RubikaDiscoveryStatus {
+56:  discoveryId: string;
+57:  status: RubikaDiscoveryState['status'] | 'EXPIRED';
+66:function discoveryKey(discoveryId: string): string {
+67:  return `${RUBIKA_DISCOVERY_PREFIX}${discoveryId}`;
+70:function discoveryCommandKey(tenantId: string, botId: string, marker: string): string {
+74:function discoveryLockKey(discoveryId: string): string {
+75:  return `${RUBIKA_DISCOVERY_LOCK_PREFIX}${discoveryId}`;
+78:function parseDiscovery(raw: string | null): RubikaDiscoveryState | null {
+81:    const value = JSON.parse(raw) as RubikaDiscoveryState;
+82:    if (value.platform !== 'rubika' || typeof value.tenantId !== 'string' || typeof value.botId !== 'string' || typeof value.command !== 'string') return null;
+89:async function saveDiscovery(state: RubikaDiscoveryState): Promise<void> {
+92:  await redis.set(discoveryKey(state.discoveryId), JSON.stringify(state), 'EX', ttl);
+95:function toDiscoveryStatus(state: RubikaDiscoveryState): RubikaDiscoveryStatus {
+98:    discoveryId: state.discoveryId,
+109:export async function startRubikaChannelDiscovery(
+112:): Promise<RubikaDiscoveryStatus> {
+118:  if (!bot || bot.platform !== 'rubika' || bot.status !== 'ACTIVE' || bot.mode !== 'WEBHOOK') {
+123:  const discoveryId = newToken(18);
+###F5a first rubika region 2-137
+2: import { getDb } from '../../db/client.js';
+3: import { bots, channelRegistry, channels, users } from '../../db/schema.js';
+4: import { newId } from '../../core/ids.js';
+5: import { AppError, ERR } from '../../core/errors.js';
+6: import { emitEvent } from '../../core/events.js';
+7: import { audit } from '../../core/audit.js';
+8: import { assertWithinLimit } from '../subscriptions/plan.service.js';
+9: import { getProvider } from '../../providers/index.js';
+10: import type { Platform } from '../../providers/types.js';
+11: import { decryptSecret } from '../../security/encryption.js';
+12: import { getRedis } from '../../queue/connection.js';
+13: import { newToken } from '../../core/ids.js';
+14: 
+15: export function normalizeChannelRef(platform: Platform, value: string): string {
+16:   const ref = value.trim();
+17:   if (platform !== 'rubika') return ref;
+18: 
+19:   const webLink = ref.match(/^(?:https?:\/\/)?web\.rubika\.ir\/#c=([^&#\s]+)$/i);
+20:   const fragmentRef = ref.match(/^#c=([^&#\s]+)$/i);
+21:   const extracted = webLink?.[1] ?? fragmentRef?.[1] ?? null;
+22:   if (extracted) {
+23:     try { return decodeURIComponent(extracted).trim(); } catch { return extracted.trim(); }
+24:   }
+25:   if (ref.startsWith('@') || /^https?:\/\/(?:www\.)?rubika\.ir\//i.test(ref)) {
+26:     throw new AppError(ERR.VALIDATION(
+27:       'برای کانال روبیکا، لینک عمومی یا @نام‌کاربری قابل استفاده نیست. لینک مستقیم web.rubika.ir/#c=… یا خود chat_id را وارد کنید.'
+28:     ));
+29:   }
+30:   return ref;
+31: }
+32: 
+33: const RUBIKA_DISCOVERY_TTL_SECONDS = 10 * 60;
+34: const RUBIKA_DISCOVERY_PREFIX = 'postyar:rubika-channel-discovery:';
+35: const RUBIKA_DISCOVERY_COMMAND_PREFIX = 'postyar:rubika-channel-discovery-command:';
+36: const RUBIKA_DISCOVERY_LOCK_PREFIX = 'postyar:rubika-channel-discovery-lock:';
+37: 
+38: type RubikaDiscoveryState = {
+39:   tenantId: string;
+40:   botId: string;
+41:   platform: 'rubika';
+42:   discoveryId: string;
+43:   command: string;
+44:   publicRef: string | null;
+45:   title: string | null;
+46:   createdAt: string;
+47:   expiresAt: string;
+48:   status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'ERROR';
+49:   lastError: string | null;
+50:   channelId: string | null;
+51:   channelRef: string | null;
+52:   channelTitle: string | null;
+53: };
+54: 
+55: export interface RubikaDiscoveryStatus {
+56:   discoveryId: string;
+57:   status: RubikaDiscoveryState['status'] | 'EXPIRED';
+58:   command: string;
+59:   expiresAt: string;
+60:   lastError: string | null;
+61:   channelId: string | null;
+62:   channelRef: string | null;
+63:   channelTitle: string | null;
+64: }
+65: 
+66: function discoveryKey(discoveryId: string): string {
+67:   return `${RUBIKA_DISCOVERY_PREFIX}${discoveryId}`;
+68: }
+69: 
+70: function discoveryCommandKey(tenantId: string, botId: string, marker: string): string {
+71:   return `${RUBIKA_DISCOVERY_COMMAND_PREFIX}${tenantId}:${botId}:${marker}`;
+72: }
+73: 
+74: function discoveryLockKey(discoveryId: string): string {
+75:   return `${RUBIKA_DISCOVERY_LOCK_PREFIX}${discoveryId}`;
+76: }
+77: 
+78: function parseDiscovery(raw: string | null): RubikaDiscoveryState | null {
+79:   if (!raw) return null;
+80:   try {
+81:     const value = JSON.parse(raw) as RubikaDiscoveryState;
+82:     if (value.platform !== 'rubika' || typeof value.tenantId !== 'string' || typeof value.botId !== 'string' || typeof value.command !== 'string') return null;
+83:     return value;
+84:   } catch {
+85:     return null;
+86:   }
+87: }
+88: 
+89: async function saveDiscovery(state: RubikaDiscoveryState): Promise<void> {
+90:   const redis = getRedis();
+91:   const ttl = Math.max(1, Math.ceil((Date.parse(state.expiresAt) - Date.now()) / 1000));
+92:   await redis.set(discoveryKey(state.discoveryId), JSON.stringify(state), 'EX', ttl);
+93: }
+94: 
+95: function toDiscoveryStatus(state: RubikaDiscoveryState): RubikaDiscoveryStatus {
+96:   const expired = Date.parse(state.expiresAt) <= Date.now() && state.status !== 'COMPLETED';
+97:   return {
+98:     discoveryId: state.discoveryId,
+99:     status: expired ? 'EXPIRED' : state.status,
+100:     command: state.command,
+101:     expiresAt: state.expiresAt,
+102:     lastError: state.lastError,
+103:     channelId: state.channelId,
+104:     channelRef: state.channelRef,
+105:     channelTitle: state.channelTitle,
+106:   };
+107: }
+108: 
+109: export async function startRubikaChannelDiscovery(
+110:   tenantId: string,
+111:   input: { botId: string; publicRef?: string; title?: string },
+112: ): Promise<RubikaDiscoveryStatus> {
+113:   const db = getDb();
+114:   const [bot] = await db.select({ id: bots.id, status: bots.status, platform: bots.platform, mode: bots.mode })
+115:     .from(bots)
+116:     .where(and(eq(bots.id, input.botId), eq(bots.tenantId, tenantId)))
+117:     .limit(1);
+118:   if (!bot || bot.platform !== 'rubika' || bot.status !== 'ACTIVE' || bot.mode !== 'WEBHOOK') {
+119:     throw new AppError(ERR.VALIDATION('برای شناسایی کانال، یک ربات فعال روبیکا با وبهوک معتبر انتخاب کنید.'));
+120:   }
+121: 
+122:   const marker = newToken(9);
+123:   const discoveryId = newToken(18);
+124:   const command = `/postyar-connect ${marker}`;
+125:   const createdAt = new Date();
+126:   const expiresAt = new Date(createdAt.getTime() + RUBIKA_DISCOVERY_TTL_SECONDS * 1000);
+127:   const state: RubikaDiscoveryState = {
+128:     tenantId,
+129:     botId: input.botId,
+130:     platform: 'rubika',
+131:     discoveryId,
+132:     command,
+133:     publicRef: input.publicRef?.trim() || null,
+134:     title: input.title?.trim() || null,
+135:     createdAt: createdAt.toISOString(),
+136:     expiresAt: expiresAt.toISOString(),
+137:     status: 'PENDING',
+###F5b normalizeChannelRef region
+12: import { getRedis } from '../../queue/connection.js';
+13: import { newToken } from '../../core/ids.js';
+14: 
+15: export function normalizeChannelRef(platform: Platform, value: string): string {
+16:   const ref = value.trim();
+17:   if (platform !== 'rubika') return ref;
+18: 
+19:   const webLink = ref.match(/^(?:https?:\/\/)?web\.rubika\.ir\/#c=([^&#\s]+)$/i);
+20:   const fragmentRef = ref.match(/^#c=([^&#\s]+)$/i);
+21:   const extracted = webLink?.[1] ?? fragmentRef?.[1] ?? null;
+22:   if (extracted) {
+23:     try { return decodeURIComponent(extracted).trim(); } catch { return extracted.trim(); }
+24:   }
+25:   if (ref.startsWith('@') || /^https?:\/\/(?:www\.)?rubika\.ir\//i.test(ref)) {
+26:     throw new AppError(ERR.VALIDATION(
+27:       'برای کانال روبیکا، لینک عمومی یا @نام‌کاربری قابل استفاده نیست. لینک مستقیم web.rubika.ir/#c=… یا خود chat_id را وارد کنید.'
+28:     ));
+29:   }
+30:   return ref;
+31: }
+32: 
+33: const RUBIKA_DISCOVERY_TTL_SECONDS = 10 * 60;
+34: const RUBIKA_DISCOVERY_PREFIX = 'postyar:rubika-channel-discovery:';
+35: const RUBIKA_DISCOVERY_COMMAND_PREFIX = 'postyar:rubika-channel-discovery-command:';
+36: const RUBIKA_DISCOVERY_LOCK_PREFIX = 'postyar:rubika-channel-discovery-lock:';
+37: 
+38: type RubikaDiscoveryState = {
+39:   tenantId: string;
+40:   botId: string;
+41:   platform: 'rubika';
+42:   discoveryId: string;
+43:   command: string;
+44:   publicRef: string | null;
+45:   title: string | null;
+46:   createdAt: string;
+47:   expiresAt: string;
+48:   status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'ERROR';
+49:   lastError: string | null;
+50:   channelId: string | null;
+###F6 admin.routes 455-530 (current register routes post-faz3d)
+455:   const settingsManage = { preHandler: [app.requirePermission('admin.settings.manage')] };
+456: 
+457:   // ==== ITEM2: register official-bot webhook with provider ====
+458:   app.post('/admin/settings/official-bots' + '/rubika-register', settingsManage, async (req, reply) => {
+459:     const body = (req.body && typeof req.body === 'object' ? req.body : {}) as { token?: string };
+460:     const token = String(body.token || '').trim();
+461:     if (!token || !/^[A-Za-z0-9_-]{20,256}$/.test(token)) {
+462:       return reply.code(400).send({ success: false, message: 'توکن روبیکا را وارد کنید', error: { code: 'INVALID_TOKEN', message: 'توکن روبیکا را وارد کنید (فقط حروف لاتین، رقم، خط تیره و زیرخط).' } });
+463:     }
+464:     const webhookUrl = 'https://postyarhub.ir/api/v1/webhooks/official-bots/rubika';
+465:     try {
+466:       const getMeRes = await fetch('https://botapi.rubika.ir/v3/' + encodeURIComponent(token) + '/getMe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+467:       const getMeRaw = await getMeRes.text();
+468:       if (!getMeRes.ok) {
+469:         return reply.code(400).send({ success: false, message: 'توکن روبیکا رد شد', error: { code: 'RUBIKA_GETME_FAILED', message: 'توکن روبیکا رد شد (getMe): ' + getMeRaw.slice(0, 200) } });
+470:       }
+471:       const res = await fetch('https://botapi.rubika.ir/v3/' + encodeURIComponent(token) + '/updateBotEndpoints', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: webhookUrl, type: 'ReceiveUpdate' }) });
+472:       const raw = await res.text();
+473:       let payload: { status?: string } | null = null;
+474:       try { payload = JSON.parse(raw) as { status?: string }; } catch (e) { payload = null; }
+475:       if (payload && payload.status && String(payload.status).toUpperCase() !== 'OK') {
+476:         return reply.code(400).send({ success: false, message: 'ثبت وب‌هوک روبیکا ناموفق بود', error: { code: 'RUBIKA_REGISTER_FAILED', message: 'پاسخ روبیکا: ' + raw.slice(0, 300) } });
+477:       }
+478:       if (!res.ok) {
+479:         return reply.code(400).send({ success: false, message: 'ثبت وب‌هوک روبیکا ناموفق بود', error: { code: 'RUBIKA_HTTP_FAILED', message: 'HTTP ' + String(res.status) + ': ' + raw.slice(0, 300) } });
+480:       }
+481:       return reply.send({ success: true, data: { ok: true, platform: 'rubika', url: webhookUrl, detail: raw.slice(0, 300) } });
+482:     } catch (err) {
+483:       return reply.code(502).send({ success: false, message: 'خطای ارتباط با سرور روبیکا', error: { code: 'RUBIKA_UNREACHABLE', message: 'خطای ارتباط با سرور روبیکا: ' + String((err as Error).message || err) } });
+484:     }
+485:   });
+486: 
+487:   app.post('/admin/settings/official-bots' + '/eita-test', settingsManage, async (req, reply) => {
+488:     const body = (req.body && typeof req.body === 'object' ? req.body : {}) as { token?: string; chat_id?: string; text?: string };
+489:     const token = String(body.token || '').trim();
+490:     const chatId = String(body.chat_id || '').trim();
+491:     const text = String(body.text || '').trim() || 'پیام آزمایشی از پُست‌یار';
+492:     if (!token) {
+493:       return reply.code(400).send({ success: false, message: 'توکن ایتایار را وارد کنید', error: { code: 'INVALID_TOKEN', message: 'توکن ایتایار را وارد کنید.' } });
+494:     }
+495:     if (!/^[0-9]{4,20}$/.test(chatId)) {
+496:       return reply.code(400).send({ success: false, message: 'chat_id نامعتبر است', error: { code: 'INVALID_CHAT_ID', message: 'chat_id باید عددی باشد (مطابق مستند ایتایار).' } });
+497:     }
+498:     try {
+499:       const res = await fetch('https://eitaayar.ir/api/app/sendMessage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: token, chat_id: Number(chatId), text: text }) });
+500:       const raw = await res.text();
+501:       let sendOk = res.ok;
+502:       try {
+503:         const j = JSON.parse(raw) as { ok?: boolean };
+504:         if (j && j.ok === false) sendOk = false;
+505:       } catch (e) { /* پاسخ غیر JSON: طبق مستند، موفقیت فقط ok:true است */ }
+506:       if (!sendOk) {
+507:         return reply.code(400).send({ success: false, message: 'ارسال آزمایشی ایتا ناموفق بود', error: { code: 'EITA_SEND_FAILED', message: 'پاسخ ایتایار: ' + raw.slice(0, 300) } });
+508:       }
+509:       return reply.send({ success: true, data: { ok: true, platform: 'eita', detail: raw.slice(0, 300) } });
+510:     } catch (err) {
+511:       return reply.code(502).send({ success: false, message: 'خطای ارتباط با ایتایار', error: { code: 'EITA_UNREACHABLE', message: 'خطای ارتباط با ایتایار: ' + String((err as Error).message || err) } });
+512:     }
+513:   });
+514: 
+515:   app.post('/admin/settings/official-bots/webhook-register', settingsManage, async (req, reply) => {
+516:     const body = (req.body ?? {}) as { platform?: unknown };
+517:     const p = body.platform;
+518:     const platform = p === 'telegram' || p === 'bale' ? p : null;
+519:     if (!platform) {
+520:       return reply.code(400).send({ success: false, message: 'پلتفرم نامعتبر است', error: { code: 'INVALID_PLATFORM', message: 'پلتفرم نامعتبر است' } });
+521:     }
+522:     try {
+523:       const result = await registerOfficialBotWebhook(platform);
+524:       req.log.info({ platform, ok: result.ok }, 'admin official bot webhook registered');
+525:       return { success: true, data: result };
+526:     } catch (err) {
+527:       const message = err instanceof Error ? err.message : 'خطای نامشخص';
+528:       return reply.code(400).send({ success: false, message: message, error: { code: 'WEBHOOK_REGISTER_FAILED', message: message } });
+529:     }
+530:   });
+###F7 admin.routes imports 30-90
+30:   getPaymentState,
+31:   broadcast,
+32:   getBroadcastTargets,
+33:   type BroadcastTarget,
+34:   releaseChannel,
+35:   listChannels,
+36:   listBots,
+37:   type AdminPlatform,
+38: } from './admin.service.js';
+39: import { getAdminBellSnapshot, markAdminBellSeen } from './admin-bell.service.js';
+40: import {
+41:   adminListTickets,
+42:   adminGetTicket,
+43:   adminAddTicketMessage,
+44:   adminCloseTicket,
+45:   adminCreateTicket,
+46:   getTicketCategories,
+47:   putTicketCategories,
+48:   listSupportTeam,
+49:   createSupporter,
+50:   setSupporterRole,
+51: } from '../support/support.service.js';
+52: import { uploadMedia } from '../media/media.service.js';
+53: import {
+54:   getPaymentSettings,
+55:   putPaymentSettings,
+56:   PAYMENT_SETTING_KEYS,
+57:   type PaymentSettingsPatch,
+58:   type GatewayPatch,
+59: } from '../payments/payment-settings.service.js';
+60: import {
+61:   getSmsSettings,
+62:   putSmsSettings,
+63:   getPublicEmailSettings,
+64:   putEmailSettings,
+65:   sendTestEmail,
+66:   getEmailTemplateSettings,
+67:   putEmailTemplateSettings,
+68:   getGeneralSettings,
+69:   putGeneralSettings,
+70:   getAiSettings,
+71:   putAiSettings,
+72:   upsertAiProvider,
+73:   deleteAiProvider,
+74:   getReferralSettings,
+75:   putReferralSettings,
+76:   getSecuritySettings,
+77:   putSecuritySettings,
+78:   getGoldSettings,
+79:   putGoldSettings,
+80:   getOfficialBotsSettings,
+81:   putOfficialBotsSettings,
+82: } from './system-settings.service.js';
+83: import {
+84:   getOnboardingNotificationConfig,
+85:   updateOnboardingNotificationConfig,
+86: } from '../notifications/onboarding.service.js';
+87: import { getBroadcastHistory } from './broadcast-history.service.js';
+88: import { registerOfficialBotWebhook } from '../channels/official-bot.service.js';
+89: 
+90: 
+###F8 AdminSettingsOfficialBots.tsx FULL
+1: import { useEffect, useState } from 'react';
+2: import { api } from '../../lib/api';
+3: import { Button, Card, PageLoading } from '../../components/ui';
+4: import { useToast } from '../../lib/toast';
+5: import { errText, Toggle } from './shared';
+6: 
+7: /* ------------------------------------------------------------------ */
+8: /* ربات رسمی — تلگرام، بله، روبیکا، ایتا (ایتایار) و وضعیت واتس‌اپ.     */
+9: /* روبیکا: botapi.rubika.ir/v3 — ثبت با updateBotEndpoints (گام ۱).    */
+10: /* ایتا: eitaayar.ir — فقط ارسال یک‌طرفه، بدون وب‌هوک (مستند رسمی).    */
+11: /* واتس‌اپ: مسیر رسمی برای ایران ineligible — فقط با تصمیم صریح ریسک. */
+12: /* ------------------------------------------------------------------ */
+13: 
+14: interface PlatformSettingsDto {
+15:   enabled: boolean;
+16:   username: string | null;
+17:   tokenSet: boolean;
+18: }
+19: 
+20: interface OfficialBotsSettingsDto {
+21:   telegram: PlatformSettingsDto;
+22:   bale: PlatformSettingsDto;
+23:   webhookSecretSet: boolean;
+24: }
+25: 
+26: const fieldStyle = {
+27:   width: '100%',
+28:   padding: '10px 12px',
+29:   border: '1px solid #d9dfeb',
+30:   borderRadius: 8,
+31:   fontSize: 14,
+32:   background: '#ffffff',
+33:   color: '#1f2937',
+34:   fontFamily: 'monospace',
+35: };
+36: 
+37: const WEBHOOK_SECRET_RE = /^[A-Za-z0-9_-]{16,128}$/;
+38: 
+39: const generateSecret = () => {
+40:   const bytes = new Uint8Array(16);
+41:   crypto.getRandomValues(bytes);
+42:   let out = '';
+43:   bytes.forEach((b) => {
+44:     out += b.toString(16).padStart(2, '0');
+45:   });
+46:   return out;
+47: };
+48: 
+49: export default function AdminSettingsOfficialBots() {
+50:   const toast = useToast();
+51: 
+52:   const [loading, setLoading] = useState(true);
+53:   const [saving, setSaving] = useState(false);
+54:   const [savedNote, setSavedNote] = useState(false);
+55: 
+56:   const [telegramEnabled, setTelegramEnabled] = useState(false);
+57:   const [telegramUsername, setTelegramUsername] = useState('');
+58:   const [telegramToken, setTelegramToken] = useState('');
+59:   const [telegramTokenSet, setTelegramTokenSet] = useState(false);
+60:   const [baleEnabled, setBaleEnabled] = useState(false);
+61:   const [baleUsername, setBaleUsername] = useState('');
+62:   const [baleToken, setBaleToken] = useState('');
+63:   const [baleTokenSet, setBaleTokenSet] = useState(false);
+64:   const [webhookSecret, setWebhookSecret] = useState('');
+65:   const [webhookSecretSet, setWebhookSecretSet] = useState(false);
+66: 
+67:   const [rubikaToken, setRubikaToken] = useState('');
+68:   const [eitaToken, setEitaToken] = useState('');
+69:   const [eitaChatId, setEitaChatId] = useState('');
+70: 
+71:   const [registering, setRegistering] = useState<'telegram' | 'bale' | 'rubika' | null>(null);
+72:   const [testingEita, setTestingEita] = useState(false);
+73:   const [hookNote, setHookNote] = useState<Record<string, string>>({});
+74: 
+75:   const applyData = (d: OfficialBotsSettingsDto | null) => {
+76:     if (!d) return;
+77:     setTelegramEnabled(d.telegram?.enabled === true);
+78:     setTelegramUsername(d.telegram?.username ?? '');
+79:     setTelegramTokenSet(d.telegram?.tokenSet === true);
+80:     setBaleEnabled(d.bale?.enabled === true);
+81:     setBaleUsername(d.bale?.username ?? '');
+82:     setBaleTokenSet(d.bale?.tokenSet === true);
+83:     setWebhookSecretSet(d.webhookSecretSet === true);
+84:   };
+85: 
+86:   useEffect(() => {
+87:     let alive = true;
+88:     void (async () => {
+89:       try {
+90:         const d = await api.get<OfficialBotsSettingsDto>('/api/v1/admin/settings/official-bots');
+91:         if (!alive) return;
+92:         applyData(d);
+93:       } catch (err) {
+94:         if (alive) toast.error(errText(err, 'دریافت تنظیمات ربات رسمی ناموفق بود.'));
+95:       } finally {
+96:         if (alive) setLoading(false);
+97:       }
+98:     })();
+99:     return () => {
+100:       alive = false;
+101:     };
+102:     // eslint-disable-next-line react-hooks/exhaustive-deps
+103:   }, []);
+104: 
+105:   const save = async () => {
+106:     const secretValue = webhookSecret.trim();
+107:     if (secretValue !== '' && !WEBHOOK_SECRET_RE.test(secretValue)) {
+108:       toast.error('کلید وب‌هوک فقط می‌تواند شامل حروف انگلیسی، رقم، خط تیره (-) و زیرخط (_) باشد و طول آن باید ۱۶ تا ۱۲۸ کاراکتر باشد.');
+109:       return;
+110:     }
+111:     setSaving(true);
+112:     try {
+113:       const telegram: Record<string, unknown> = {
+114:         enabled: telegramEnabled,
+115:         username: telegramUsername.trim() === '' ? null : telegramUsername.trim(),
+116:       };
+117:       if (telegramToken.trim() !== '') telegram.token = telegramToken.trim();
+118:       const bale: Record<string, unknown> = {
+119:         enabled: baleEnabled,
+120:         username: baleUsername.trim() === '' ? null : baleUsername.trim(),
+121:       };
+122:       if (baleToken.trim() !== '') bale.token = baleToken.trim();
+123:       const payload: Record<string, unknown> = { telegram, bale };
+124:       if (secretValue !== '') payload.webhookSecret = secretValue;
+125:       await api.put('/api/v1/admin/settings/official-bots', payload);
+126:       toast.success('تنظیمات ربات رسمی ذخیره شد.');
+127:       setSavedNote(true);
+128:       setTelegramToken('');
+129:       setBaleToken('');
+130:       setWebhookSecret('');
+131:       const fresh = await api.get<OfficialBotsSettingsDto>('/api/v1/admin/settings/official-bots');
+132:       applyData(fresh);
+133:     } catch (err) {
+134:       toast.error(errText(err, 'ذخیرهٔ تنظیمات ربات رسمی ناموفق بود.'));
+135:     } finally {
+136:       setSaving(false);
+137:     }
+138:   };
+139: 
+140:   const registerStored = async (platform: 'telegram' | 'bale') => {
+141:     if (registering !== null) return;
+142:     const ready = platform === 'telegram' ? telegramTokenSet : baleTokenSet;
+143:     if (!ready || !webhookSecretSet) {
+144:       toast.error('ابتدا توکن ربات و کلید وب‌هوک را ذخیره کنید، سپس وب‌هوک را ثبت کنید.');
+145:       return;
+146:     }
+147:     setRegistering(platform);
+148:     try {
+149:       const res = await api.post<{ platform: string; ok: boolean; detail: string }>(
+150:         '/api/v1/admin/settings/official-bots/webhook-register',
+151:         { platform },
+152:       );
+153:       const note = res.detail || 'وب‌هوک با موفقیت ثبت شد.';
+154:       toast.success(note);
+155:       setHookNote((prev) => ({ ...prev, [platform]: note }));
+156:     } catch (err) {
+157:       const note = errText(err, 'ثبت وب‌هوک ناموفق بود.');
+158:       toast.error(note);
+159:       setHookNote((prev) => ({ ...prev, [platform]: note }));
+160:     } finally {
+161:       setRegistering(null);
+162:     }
+163:   };
+164: 
+165:   const registerRubika = async () => {
+166:     if (registering !== null) return;
+167:     const tokenValue = rubikaToken.trim();
+168:     if (tokenValue === '') {
+169:       toast.error('ابتدا توکن ربات روبیکا را در فیلد وارد کنید (از BotFather روبیکا).');
+170:       return;
+171:     }
+172:     setRegistering('rubika');
+173:     try {
+174:       const res = await api.post<{ ok: boolean; url?: string; detail?: string }>(
+175:         '/api/v1/admin/settings/official-bots/rubika-register',
+176:         { token: tokenValue },
+177:       );
+178:       const note = (res.url ? 'وب‌هوک: ' + res.url + ' — ' : '') + (res.detail ? res.detail : 'ثبت انجام شد.');
+179:       toast.success('وب‌هوک روبیکا ثبت شد.');
+180:       setHookNote((prev) => ({ ...prev, rubika: note }));
+181:       setRubikaToken('');
+182:     } catch (err) {
+183:       const note = errText(err, 'ثبت وب‌هوک روبیکا ناموفق بود.');
+184:       toast.error(note);
+185:       setHookNote((prev) => ({ ...prev, rubika: note }));
+186:     } finally {
+187:       setRegistering(null);
+188:     }
+189:   };
+190: 
+191:   const eitaTest = async () => {
+192:     if (testingEita) return;
+193:     const tokenValue = eitaToken.trim();
+194:     const chatId = eitaChatId.trim();
+195:     if (tokenValue === '') {
+196:       toast.error('ابتدا توکن ایتایار را وارد کنید (از developer.eitaa.com).');
+197:       return;
+198:     }
+199:     if (!/^[0-9]{4,20}$/.test(chatId)) {
+200:       toast.error('chat_id باید عددی باشد (مطابق مستند ایتایار).');
+201:       return;
+202:     }
+203:     setTestingEita(true);
+204:     try {
+205:       const res = await api.post<{ ok: boolean; detail?: string }>(
+206:         '/api/v1/admin/settings/official-bots/eita-test',
+207:         { token: tokenValue, chat_id: chatId },
+208:       );
+209:       const note = res.detail || 'پیام آزمایشی ارسال شد.';
+210:       toast.success('پیام آزمایشی ایتا ارسال شد.');
+211:       setHookNote((prev) => ({ ...prev, eita: note }));
+212:     } catch (err) {
+213:       const note = errText(err, 'ارسال آزمایشی ایتا ناموفق بود.');
+214:       toast.error(note);
+215:       setHookNote((prev) => ({ ...prev, eita: note }));
+216:     } finally {
+217:       setTestingEita(false);
+218:     }
+219:   };
+220: 
+221:   if (loading) return <PageLoading />;
+222: 
+223:   return (
+224:     <>
+225:       <div className="adm-page-head">
+226:         <h2>ربات رسمی</h2>
+227:         <p>اتصال کانال با ربات رسمی پُست‌یار: تلگرام، بله، روبیکا و ایتا</p>
+228:       </div>
+229: 
+230:       {savedNote && (
+231:         <div className="adm-note adm-note--success" role="status">
+232:           <span aria-hidden="true">✅</span>
+233:           <span>تنظیمات ربات رسمی با موفقیت ذخیره شد.</span>
+234:         </div>
+235:       )}
+236: 
+237:       {!webhookSecretSet && (telegramEnabled || baleEnabled) && (
+238:         <div className="adm-note adm-note--warning" role="alert">
+239:           <span aria-hidden="true">⚠️</span>
+240:           <span>کلید وب‌هوک هنوز ذخیره نشده است؛ بدون آن، رویدادهای ربات رسمی پردازش نمی‌شوند.</span>
+241:         </div>
+242:       )}
+243: 
+244:       <Card>
+245:         <fieldset className="adm-fset">
+246:           <legend>کلید وب‌هوک</legend>
+247:           <div className="adm-inline-row">
+248:             <div>
+249:               <div className="adm-inline-row__title">کلید تأیید وب‌هوک (مشترک بین تلگرام و بله)</div>
+250:               <div className="adm-inline-row__desc">
+251:                 این کلید را خودتان می‌سازید و از هیچ پلتفرمی دریافت نمی‌شود؛ فقط حروف انگلیسی، رقم، خط تیره (-) و زیرخط (_) مجاز است و طولش باید ۱۶ تا ۱۲۸ کاراکتر باشد (قاعدهٔ تلگرام). دکمهٔ «ساخت کلید تصادفی» کلیدی کاملاً سازگار می‌سازد. پس از هر تغییر کلید، «ثبت وب‌هوک» هر دو پلتفرم را دوباره بزنید، وگرنه رویدادهای آن پلتفرم پردازش نمی‌شوند.
+252:                 {' '}
+253:                 {webhookSecretSet ? 'کلید ذخیره شده است.' : 'هنوز کلیدی ذخیره نشده است.'}
+254:               </div>
+255:             </div>
+256:           </div>
+257:           <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+258:             <input
+259:               dir="ltr"
+260:               style={{ ...fieldStyle, flex: '1 1 240px' }}
+261:               type="password"
+262:               placeholder="webhook secret"
+263:               value={webhookSecret}
+264:               onChange={(e) => setWebhookSecret(e.target.value)}
+265:               autoComplete="new-password"
+266:             />
+267:             <Button onClick={() => setWebhookSecret(generateSecret())}>ساخت کلید تصادفی</Button>
+268:           </div>
+269:         </fieldset>
+270:       </Card>
+271: 
+272:       <Card>
+273:         <fieldset className="adm-fset">
+274:           <legend>ربات رسمی تلگرام</legend>
+275:           <div className="adm-inline-row">
+276:             <div>
+277:               <div className="adm-inline-row__title">اتصال سریع با ربات رسمی تلگرام</div>
+278:               <div className="adm-inline-row__desc">
+279:                 توکن را از BotFather بگیرید و یوزرنیم ربات را بدون @ وارد کنید.
+280:                 {' '}
+281:                 {telegramTokenSet ? 'توکن ذخیره شده است.' : 'هنوز توکنی ذخیره نشده است.'}
+282:               </div>
+283:             </div>
+284:             <Toggle checked={telegramEnabled} onChange={setTelegramEnabled} label="ربات رسمی تلگرام" />
+285:           </div>
+286:           <div style={{ marginTop: 12, display: 'grid', gap: 10 }}>
+287:             <input dir="ltr" style={fieldStyle} placeholder="@bot_username" value={telegramUsername} onChange={(e) => setTelegramUsername(e.target.value)} />
+288:             <input dir="ltr" style={fieldStyle} type="password" placeholder="bot token" value={telegramToken} onChange={(e) => setTelegramToken(e.target.value)} autoComplete="new-password" />
+289:           </div>
+290:           <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+291:             <Button onClick={() => void registerStored('telegram')} loading={registering === 'telegram'}>
+292:               ثبت وب‌هوک تلگرام
+293:             </Button>
+294:             {!telegramTokenSet && <span style={{ fontSize: 12, color: '#64748b' }}>برای ثبت وب‌هوک، اول توکن را ذخیره کنید.</span>}
+295:           </div>
+296:           {hookNote.telegram && (
+297:             <div dir="ltr" style={{ marginTop: 8, fontSize: 12.5, color: '#475569', wordBreak: 'break-all' }}>{hookNote.telegram}</div>
+298:           )}
+299:         </fieldset>
+300: 
+301:         <fieldset className="adm-fset">
+302:           <legend>ربات رسمی بله (Bale)</legend>
+303:           <div className="adm-inline-row">
+304:             <div>
+305:               <div className="adm-inline-row__title">اتصال سریع با ربات رسمی بله</div>
+306:               <div className="adm-inline-row__desc">
+307:                 همان رفتار تلگرام، برای کاربرانی که کانالشان در بله است.
+308:                 {' '}
+309:                 {baleTokenSet ? 'توکن ذخیره شده است.' : 'هنوز توکنی ذخیره نشده است.'}
+310:               </div>
+311:             </div>
+312:             <Toggle checked={baleEnabled} onChange={setBaleEnabled} label="ربات رسمی بله" />
+313:           </div>
+314:           <div style={{ marginTop: 12, display: 'grid', gap: 10 }}>
+315:             <input dir="ltr" style={fieldStyle} placeholder="@bot_username" value={baleUsername} onChange={(e) => setBaleUsername(e.target.value)} />
+316:             <input dir="ltr" style={fieldStyle} type="password" placeholder="bot token" value={baleToken} onChange={(e) => setBaleToken(e.target.value)} autoComplete="new-password" />
+317:           </div>
+318:           <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+319:             <Button onClick={() => void registerStored('bale')} loading={registering === 'bale'}>
+320:               ثبت وب‌هوک بله
+321:             </Button>
+322:             {!baleTokenSet && <span style={{ fontSize: 12, color: '#64748b' }}>برای ثبت وب‌هوک، اول توکن را ذخیره کنید.</span>}
+323:           </div>
+324:           {hookNote.bale && (
+325:             <div dir="ltr" style={{ marginTop: 8, fontSize: 12.5, color: '#475569', wordBreak: 'break-all' }}>{hookNote.bale}</div>
+326:           )}
+327:         </fieldset>
+328:       </Card>
+329: 
+330:       <Card>
+331:         <fieldset className="adm-fset">
+332:           <legend>ربات رسمی روبیکا</legend>
+333:           <div className="adm-inline-row">
+334:             <div>
+335:               <div className="adm-inline-row__title">ثبت وب‌هوک نزد روبیکا (updateBotEndpoints)</div>
+336:               <div className="adm-inline-row__desc">
+337:                 توکن را از BotFather روبیکا (جست‌وجوی @BotFather داخل روبیکا) برای @Postyar_Bot بگیرید و اینجا وارد کنید. در این گام توکن فقط برای عملیات ثبت استفاده می‌شود و ذخیرهٔ دائمی آن در گام بعدی اضافه می‌شود؛ پردازش رویدادهای ورودی روبیکا هم در گام بعدی فعال می‌شود. همین حالا می‌توانید اعتبار توکن (getMe) و ثبت وب‌هوک را بسنجید.
+338:               </div>
+339:             </div>
+340:           </div>
+341:           <div style={{ marginTop: 12 }}>
+342:             <input dir="ltr" style={fieldStyle} type="password" placeholder="rubika bot token" value={rubikaToken} onChange={(e) => setRubikaToken(e.target.value)} autoComplete="new-password" />
+343:           </div>
+344:           <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+345:             <Button onClick={() => void registerRubika()} loading={registering === 'rubika'}>
+346:               ثبت وب‌هوک روبیکا
+347:             </Button>
+348:           </div>
+349:           {hookNote.rubika && (
+350:             <div dir="ltr" style={{ marginTop: 8, fontSize: 12.5, color: '#475569', wordBreak: 'break-all' }}>{hookNote.rubika}</div>
+351:           )}
+352:         </fieldset>
+353: 
+354:         <fieldset className="adm-fset">
+355:           <legend>ایتا (ایتایار — ارسال یک‌طرفه)</legend>
+356:           <div className="adm-inline-row">
+357:             <div>
+358:               <div className="adm-inline-row__title">ارسال پیام آزمایشی با API ایتایار</div>
+359:               <div className="adm-inline-row__desc">
+360:                 ایتا برخلاف تلگرام/بله وب‌هوک ندارد؛ ایتایار فقط ارسال یک‌طرفه به کاربرانِ رضایت‌داده با سهمیهٔ روزانه را پشتیبانی می‌کند. توکن را از developer.eitaa.com (بخش ثبت و مدیریت برنامه) بگیرید و با یک chat_id عددی ارسال را آزمایش کنید تا شکل واقعی پاسخ را ببینیم؛ در گام بعد به اعلان‌های سیستم وصل می‌شود.
+361:               </div>
+362:             </div>
+363:           </div>
+364:           <div style={{ marginTop: 12, display: 'grid', gap: 10 }}>
+365:             <input dir="ltr" style={fieldStyle} type="password" placeholder="eitaayar app token" value={eitaToken} onChange={(e) => setEitaToken(e.target.value)} autoComplete="new-password" />
+366:             <input dir="ltr" style={fieldStyle} placeholder="chat_id (numeric, e.g. 279058397)" value={eitaChatId} onChange={(e) => setEitaChatId(e.target.value)} />
+367:           </div>
+368:           <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+369:             <Button onClick={() => void eitaTest()} loading={testingEita}>
+370:               ارسال پیام آزمایشی
+371:             </Button>
+372:           </div>
+373:           {hookNote.eita && (
+374:             <div dir="ltr" style={{ marginTop: 8, fontSize: 12.5, color: '#475569', wordBreak: 'break-all' }}>{hookNote.eita}</div>
+375:           )}
+376:         </fieldset>
+377:       </Card>
+378: 
+379:       <Card>
+380:         <fieldset className="adm-fset">
+381:           <legend>واتس‌اپ (غیرفعال — نیاز به تصمیم شما)</legend>
+382:           <div className="adm-inline-row">
+383:             <div>
+384:               <div className="adm-inline-row__title">دو مسیر ممکن، هیچ‌کدام بی‌ریسک</div>
+385:               <div className="adm-inline-row__desc">
+386:                 ۱) WhatsApp Business Cloud API رسمی متا: طبق مستند رسمی متا، کسب‌وکارهای مستقر در ایران واجد شرایط استفاده نیستند؛ فقط با شماره و کسب‌وکار ثبت‌شده در کشورهای مجاز. ۲) مسیر غیررسمی (اتوماسیون وب): نقض شرایط استفادهٔ واتس‌اپ است و ریسک بن سنگین شماره دارد؛ فقط با تأیید صریح شما پیاده‌سازی می‌شود. تا آن زمان این بخش فعال نمی‌شود.
+387:               </div>
+388:             </div>
+389:           </div>
+390:         </fieldset>
+391:       </Card>
+392: 
+393:       <Card className="adm-savebar">
+394:         <p className="adm-savebar__hint">
+395:           توکن‌ها و کلید وب‌هوک رمزنگاری‌شده ذخیره می‌شوند و هرگز نمایش داده نمی‌شوند؛ برای تغییر، مقدار جدید را وارد کنید. خالی گذاشتن فیلدها یعنی بدون تغییر. پس از ذخیره، برای هر پلتفرم دکمهٔ مربوطه را بزنید.
+396:         </p>
+397:         <Button onClick={() => void save()} loading={saving}>ذخیرهٔ تنظیمات</Button>
+398:       </Card>
+399:     </>
+400:   );
+401: }
+###F9 Channels.tsx: symbols
+10:interface OfficialProviderDto { platform: 'telegram' | 'bale'; available: boolean; botUsername: string | null }
+13:  platform: 'telegram' | 'bale';
+31:const PLATFORM_LABEL: Record<Platform, string> = { telegram: 'تلگرام', bale: 'بله', rubika: 'روبیکا' };
+77:  const [rubikaBots, setRubikaBots] = useState<Array<{ id: string; title: string; username: string | null }>>([]);
+78:  const [rubikaBotId, setRubikaBotId] = useState('');
+84:  const [discovery, setDiscovery] = useState<{ discoveryId: string; status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'ERROR' | 'EXPIRED'; command: string; expiresAt: string; lastError: string | null; channelId: string | null; channelRef: string | null; channelTitle: string | null } | null>(null);
+85:  const [discoveryNotified, setDiscoveryNotified] = useState(false);
+86:  // P0-1: official PostYar bot quick-connect state (telegram / bale)
+87:  const [officialProviders, setOfficialProviders] = useState<OfficialProviderDto[]>([]);
+88:  const [officialBinding, setOfficialBinding] = useState<OfficialBindingDto | null>(null);
+89:  const [officialBusy, setOfficialBusy] = useState(false);
+90:  const [officialNotified, setOfficialNotified] = useState(false);
+133:    if (platform === 'rubika') {
+140:          const items = (d.items ?? []).filter((bot) => bot.platform === 'rubika' && bot.status === 'ACTIVE' && bot.mode === 'WEBHOOK');
+172:    if (!discovery?.discoveryId || discovery.status === 'COMPLETED' || discovery.status === 'EXPIRED') return;
+176:        const d = await api.get<{ discovery: typeof discovery }>(`/api/v1/channels/rubika/discovery/${discovery.discoveryId}`);
+178:        setDiscovery(d.discovery);
+179:        if (d.discovery.status === 'COMPLETED' && !discoveryNotified) {
+181:          toast.success(`کانال «${d.discovery.channelTitle ?? 'روبیکا'}» با موفقیت متصل شد.`);
+194:  }, [discovery?.discoveryId, discovery?.status, discoveryNotified, load, toast]);
+196:  // P0-1: availability of the official bot for the selected platform.
+201:      .get<{ providers: OfficialProviderDto[] }>('/api/v1/channels/official-capabilities')
+209:  const officialProvider = officialProviders.find((p) => p.platform === platform) ?? null;
+210:  const officialAvailable = platform !== 'rubika' && Boolean(officialProvider?.available);
+219:  // P0-1: poll the active official binding until it completes or expires.
+221:    if (!officialBinding || officialBinding.status === 'COMPLETED' || officialBinding.status === 'EXPIRED' || officialBinding.status === 'CANCELLED') return;
+225:        const d = await api.get<{ binding: OfficialBindingDto }>(`/api/v1/channels/official-bindings/${officialBinding.id}`);
+228:        if (d.binding.status === 'COMPLETED' && !officialNotified) {
+247:  }, [officialBinding, officialNotified, load, toast, completeOfficialDiscovery]);
+254:      const d = await api.post<{ binding: OfficialBindingDto }>('/api/v1/channels/official-bindings', { platform, mode });
+264:    if (!officialBinding) return;
+267:      const d = await api.post<{ binding: OfficialBindingDto }>(`/api/v1/channels/official-bindings/${officialBinding.id}/cancel`, {});
+276:  const officialStatusText = officialBinding?.status === 'AWAITING_CHANNEL'
+277:    ? (officialBinding.mode === 'BIND'
+280:    : officialBinding?.status === 'COMPLETED'
+###F9a Channels rubika card region -9-101
+1: import { useCallback, useEffect, useState } from 'react';
+2: import { api, ApiRequestError, type BotDto, type ChannelDto } from '../../lib/api';
+3: import { Button, Card, ConfirmDialog, EmptyState, Field, Input, Modal, PageLoading, Select, StatusBadge } from '../../components/ui';
+4: import { PLATFORM_ICONS } from '../../components/PlatformIcons';
+5: import { useToast } from '../../lib/toast';
+6: import { faDate, faNumber, PLATFORM_FA } from '../../lib/format';
+7: 
+8: type Platform = ChannelDto['platform'];
+9: 
+10: interface OfficialProviderDto { platform: 'telegram' | 'bale'; available: boolean; botUsername: string | null }
+11: interface OfficialBindingDto {
+12:   id: string;
+13:   platform: 'telegram' | 'bale';
+14:   mode: 'BIND' | 'DISCOVERY';
+15:   connectCode: string;
+16:   status: 'PENDING' | 'AWAITING_CHANNEL' | 'COMPLETED' | 'EXPIRED' | 'CANCELLED';
+17:   channelRef: string | null;
+18:   channelTitle: string | null;
+19:   boundChannelId: string | null;
+20:   lastError: string | null;
+21:   expiresAt: string;
+22: }
+23: 
+24: const CHANNEL_STATE_FA: Record<string, string> = {
+25:   PENDING_VERIFY: 'در انتظار تأیید',
+26:   ACTIVE: 'فعال',
+27:   DISABLED: 'غیرفعال',
+28:   ERROR: 'خطا',
+29: };
+30: 
+31: const PLATFORM_LABEL: Record<Platform, string> = { telegram: 'تلگرام', bale: 'بله', rubika: 'روبیکا' };
+32: 
+33: /** Shape returned by GET /api/v1/channels/capabilities?platform=X */
+34: interface CapabilitiesDto {
+35:   sendText: boolean;
+36:   sendMedia: boolean;
+37:   editMessage: boolean;
+38:   deleteMessage: boolean;
+39:   inlineButtons: boolean;
+40:   htmlParseMode: boolean;
+41: }
+42: 
+43: function errText(e: unknown): string {
+44:   if (e instanceof ApiRequestError) return e.message;
+45:   return 'خطای غیرمنتظره رخ داد. دوباره تلاش کنید.';
+46: }
+47: 
+48: /** Persian capability hints shown in the connect modal (negatives matter most). */
+49: function capabilityHints(c: CapabilitiesDto): string[] {
+50:   const hints: string[] = [];
+51:   hints.push(c.sendText ? 'ارسال متن پشتیبانی می‌شود.' : 'ارسال متن پشتیبانی نمی‌شود.');
+52:   hints.push(c.sendMedia ? 'ارسال تصویر و ویدیو پشتیبانی می‌شود.' : 'ارسال تصویر و ویدیو پشتیبانی نمی‌شود.');
+53:   if (!c.inlineButtons) hints.push('دکمه شیشه‌ای (لینک) پشتیبانی نمی‌شود.');
+54:   if (!c.deleteMessage) hints.push('حذف پیام پشتیبانی نمی‌شود.');
+55:   if (!c.editMessage) hints.push('ویرایش پیام پس از ارسال پشتیبانی نمی‌شود.');
+56:   if (!c.htmlParseMode) hints.push('قالب‌بندی پیشرفتهٔ متن (اچ‌تی‌ام‌ال) پشتیبانی نمی‌شود.');
+57:   return hints;
+58: }
+59: 
+60: 
+61: function PlatformIcon({ platform, size = 24 }: { platform: Platform; size?: number }) {
+62:   const Icon = PLATFORM_ICONS[platform];
+63:   return <Icon size={size} />;
+64: }
+65: 
+66: export default function Channels() {
+67:   const toast = useToast();
+68:   const [channels, setChannels] = useState<ChannelDto[]>([]);
+69:   const [loading, setLoading] = useState(true);
+70: 
+71:   // connect modal state
+72:   const [modalOpen, setModalOpen] = useState(false);
+73:   const [platform, setPlatform] = useState<Platform>('telegram');
+74:   const [channelRef, setChannelRef] = useState('');
+75:   const [manualChatId, setManualChatId] = useState('');
+76:   const [manualOpen, setManualOpen] = useState(false);
+77:   const [rubikaBots, setRubikaBots] = useState<Array<{ id: string; title: string; username: string | null }>>([]);
+78:   const [rubikaBotId, setRubikaBotId] = useState('');
+79:   const [channelBots, setChannelBots] = useState<BotDto[]>([]);
+80:   const [channelBotId, setChannelBotId] = useState('');
+81:   const [channelBotsLoading, setChannelBotsLoading] = useState(false);
+82:   const [channelBotsError, setChannelBotsError] = useState('');
+83:   const [channelBotsReload, setChannelBotsReload] = useState(0);
+84:   const [discovery, setDiscovery] = useState<{ discoveryId: string; status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'ERROR' | 'EXPIRED'; command: string; expiresAt: string; lastError: string | null; channelId: string | null; channelRef: string | null; channelTitle: string | null } | null>(null);
+85:   const [discoveryNotified, setDiscoveryNotified] = useState(false);
+86:   // P0-1: official PostYar bot quick-connect state (telegram / bale)
+87:   const [officialProviders, setOfficialProviders] = useState<OfficialProviderDto[]>([]);
+88:   const [officialBinding, setOfficialBinding] = useState<OfficialBindingDto | null>(null);
+89:   const [officialBusy, setOfficialBusy] = useState(false);
+90:   const [officialNotified, setOfficialNotified] = useState(false);
+91:   const [title, setTitle] = useState('');
+92:   const [editTarget, setEditTarget] = useState<ChannelDto | null>(null);
+93:   const [editTitle, setEditTitle] = useState('');
+94:   const [editBusy, setEditBusy] = useState(false);
+95:   const [caps, setCaps] = useState<CapabilitiesDto | null>(null);
+96:   const [saving, setSaving] = useState(false);
+97:   const [formError, setFormError] = useState('');
+98: 
+99:   // action state
+100:   const [busyId, setBusyId] = useState('');
+101:   const [confirmTarget, setConfirmTarget] = useState<ChannelDto | null>(null);
+###F9b Channels availability region
+1: import { useCallback, useEffect, useState } from 'react';
+2: import { api, ApiRequestError, type BotDto, type ChannelDto } from '../../lib/api';
+3: import { Button, Card, ConfirmDialog, EmptyState, Field, Input, Modal, PageLoading, Select, StatusBadge } from '../../components/ui';
+4: import { PLATFORM_ICONS } from '../../components/PlatformIcons';
+5: import { useToast } from '../../lib/toast';
+6: import { faDate, faNumber, PLATFORM_FA } from '../../lib/format';
+7: 
+8: type Platform = ChannelDto['platform'];
+9: 
+10: interface OfficialProviderDto { platform: 'telegram' | 'bale'; available: boolean; botUsername: string | null }
+11: interface OfficialBindingDto {
+12:   id: string;
+13:   platform: 'telegram' | 'bale';
+14:   mode: 'BIND' | 'DISCOVERY';
+15:   connectCode: string;
+16:   status: 'PENDING' | 'AWAITING_CHANNEL' | 'COMPLETED' | 'EXPIRED' | 'CANCELLED';
+17:   channelRef: string | null;
+18:   channelTitle: string | null;
+19:   boundChannelId: string | null;
+20:   lastError: string | null;
+21:   expiresAt: string;
+22: }
+23: 
+24: const CHANNEL_STATE_FA: Record<string, string> = {
+25:   PENDING_VERIFY: 'در انتظار تأیید',
+26:   ACTIVE: 'فعال',
+27:   DISABLED: 'غیرفعال',
+28:   ERROR: 'خطا',
+29: };
+30: 
+31: const PLATFORM_LABEL: Record<Platform, string> = { telegram: 'تلگرام', bale: 'بله', rubika: 'روبیکا' };
+32: 
+33: /** Shape returned by GET /api/v1/channels/capabilities?platform=X */
+34: interface CapabilitiesDto {
+35:   sendText: boolean;
+36:   sendMedia: boolean;
+37:   editMessage: boolean;
+38:   deleteMessage: boolean;
+39:   inlineButtons: boolean;
+40:   htmlParseMode: boolean;
+41: }
+42: 
+43: function errText(e: unknown): string {
+44:   if (e instanceof ApiRequestError) return e.message;
+45:   return 'خطای غیرمنتظره رخ داد. دوباره تلاش کنید.';
+46: }
+47: 
+48: /** Persian capability hints shown in the connect modal (negatives matter most). */
+49: function capabilityHints(c: CapabilitiesDto): string[] {
+50:   const hints: string[] = [];
+51:   hints.push(c.sendText ? 'ارسال متن پشتیبانی می‌شود.' : 'ارسال متن پشتیبانی نمی‌شود.');
+52:   hints.push(c.sendMedia ? 'ارسال تصویر و ویدیو پشتیبانی می‌شود.' : 'ارسال تصویر و ویدیو پشتیبانی نمی‌شود.');
+53:   if (!c.inlineButtons) hints.push('دکمه شیشه‌ای (لینک) پشتیبانی نمی‌شود.');
+54:   if (!c.deleteMessage) hints.push('حذف پیام پشتیبانی نمی‌شود.');
+55:   if (!c.editMessage) hints.push('ویرایش پیام پس از ارسال پشتیبانی نمی‌شود.');
+56:   if (!c.htmlParseMode) hints.push('قالب‌بندی پیشرفتهٔ متن (اچ‌تی‌ام‌ال) پشتیبانی نمی‌شود.');
+57:   return hints;
+58: }
+59: 
+60: 
+61: function PlatformIcon({ platform, size = 24 }: { platform: Platform; size?: number }) {
+62:   const Icon = PLATFORM_ICONS[platform];
+63:   return <Icon size={size} />;
+64: }
+65: 
+66: export default function Channels() {
+67:   const toast = useToast();
+68:   const [channels, setChannels] = useState<ChannelDto[]>([]);
+69:   const [loading, setLoading] = useState(true);
+70: 
+###F10 WooCommerce.tsx (up to 180)
+1: import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+2: import { api, ApiRequestError, type ChannelDto } from '../../lib/api';
+3: import { Badge, Button, Card, EmptyState, Field, Input, Modal, PageLoading, Pagination, Select, StatusBadge } from '../../components/ui';
+4: import { faMoney, faNumber, PLATFORM_FA } from '../../lib/format';
+5: import { useToast } from '../../lib/toast';
+6: 
+7: const STATUS_FA: Record<string,string> = { ACTIVE:'فعال', PENDING:'در انتظار اتصال', DISABLED:'غیرفعال', ERROR:'دارای خطا' };
+8: type SiteRow={id:string;siteUrl:string;siteKey:string;status:string;autoPublish:number|boolean;sendImage:number|boolean;channelIdsJson?:string[]|null;automationJson?:Record<string,unknown>|null;messageStyle?:string;lastError?:string|null;lastSyncAt?:string|null};
+9: type CatalogCategory={id:number;name:string;slug:string};
+10: type Product={id:string;siteId:string;siteUrl?:string|null;wcProductId:number;title:string;body?:string|null;excerpt?:string|null;priceRial?:number|null;regularPriceRial?:number|null;salePriceRial?:number|null;stockStatus?:string|null;sku?:string|null;isFeatured?:boolean;categories?:CatalogCategory[]|null;imageUrl?:string|null;customImageUrl?:string|null;permalink?:string|null;lastSyncedAt?:string|null;lastPublishedAt?:string|null};
+11: type Content={id:string;siteId:string;siteUrl?:string|null;contentId:number;title:string;body?:string|null;excerpt?:string|null;contentType?:string;categories?:CatalogCategory[]|null;imageUrl?:string|null;customImageUrl?:string|null;permalink?:string|null;lastPublishedAt?:string|null;createdAt:string};
+12: const styleLabels:Record<string,string>={shop:'فروشگاهی',minimal:'مینیمال',sale:'فروش ویژه'};
+13: const platformColor=(p:string)=>p==='telegram'?'var(--brand)':p==='bale'?'var(--info)':'var(--danger)';
+14: const apiErrorText=(error:unknown,fallback:string)=>error instanceof ApiRequestError?`${error.message}${error.requestId?` (شناسهٔ پیگیری: ${error.requestId})`:''}`:fallback;
+15: 
+16: 
+17: function catalogImageUrl(rawValue: string, siteUrl: string): string {
+18:  const raw=String(rawValue??'').trim(); if(!raw)return '';
+19:  try {
+20:   const baseRaw=String(siteUrl??'').trim();
+21:   const base=baseRaw?new URL(/^https?:\/\//i.test(baseRaw)?baseRaw:`https://${baseRaw}`):null;
+22:   const resolved=/^https?:\/\//i.test(raw)?new URL(raw):(base?new URL(raw,`${base.origin}/`):null);
+23:   if(!resolved)return '';
+24:   if(base?.protocol==='https:'&&resolved.protocol==='http:'&&resolved.hostname.toLowerCase()===base.hostname.toLowerCase())resolved.protocol='https:';
+25:   return resolved.protocol==='http:'||resolved.protocol==='https:'?resolved.href:'';
+26:  }catch{return '';}
+27: }
+28: 
+29: function catalogImageProxy(siteId: string, itemType: 'product'|'content', sourceId: number): string {
+30:  if(!siteId||!Number.isSafeInteger(sourceId)||sourceId<1)return '';
+31:  const params=new URLSearchParams({siteId,itemType,sourceId:String(sourceId)});
+32:  return `/api/v1/wordpress/featured-image-preview?${params.toString()}`;
+33: }
+34: 
+35: function CatalogImage({src,siteUrl,label='تصویر',large=false,proxySrc=''}:{src?:string|null;siteUrl?:string|null;label?:string;large?:boolean;proxySrc?:string}) {
+36:  const url=catalogImageUrl(String(src??''),String(siteUrl??''));
+37:  const [failed,setFailed]=useState(!url&&!proxySrc);
+38:  const [useProxy,setUseProxy]=useState(!url&&Boolean(proxySrc));
+39:  useEffect(()=>{setFailed(!url&&!proxySrc);setUseProxy(!url&&Boolean(proxySrc))},[url,proxySrc]);
+40:  const style:CSSProperties=large?{width:'100%',maxHeight:330,minHeight:120,objectFit:'contain',borderRadius:12,background:'var(--surface-2)',display:'block'}:{width:56,height:56,objectFit:'cover',borderRadius:9,background:'var(--surface-2)',display:'block',flex:'0 0 56px'};
+41:  if(failed)return <span role="img" aria-label={label} title={label} style={{...style,display:'grid',placeItems:'center',color:'var(--text-2)',fontSize:11,textAlign:'center',padding:4,boxSizing:'border-box'}}>{label}</span>;
+42:  return <img src={useProxy?proxySrc:url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={()=>{if(!useProxy&&proxySrc)setUseProxy(true);else setFailed(true)}} style={style}/>;
+43: }
+44: 
+45: 
+46: type LocalToggleProps = {
+47:   checked: boolean;
+48:   onChange: (value: boolean) => void;
+49:   label: string;
+50: };
+51: 
+52: const Toggle = ({ checked, onChange, label }: LocalToggleProps) => (
+53:   <label
+54:     style={{
+55:       display: 'inline-flex',
+56:       alignItems: 'center',
+57:       gap: 8,
+58:       cursor: 'pointer',
+59:       whiteSpace: 'nowrap',
+60:       fontSize: 12,
+61:     }}
+62:   >
+63:     <input
+64:       type="checkbox"
+65:       checked={checked}
+66:       onChange={(e) => onChange(e.target.checked)}
+67:     />
+68:     <span>{label}</span>
+69:   </label>
+70: );
+71: 
+72: export default function WooCommerce(){
+73:  const toast=useToast(); const [loading,setLoading]=useState(true); const [sites,setSites]=useState<SiteRow[]>([]); const [channels,setChannels]=useState<ChannelDto[]>([]); const [selectedId,setSelectedId]=useState(''); const [tab,setTab]=useState<'wordpress'|'woocommerce'>('woocommerce'); const [locked,setLocked]=useState(false); const [sitesLoadError,setSitesLoadError]=useState<string|null>(null);
+74:  const [products,setProducts]=useState<Product[]>([]); const [productsTotal,setProductsTotal]=useState(0); const [productsPage,setProductsPage]=useState(1); const [contents,setContents]=useState<Content[]>([]); const [contentsTotal,setContentsTotal]=useState(0); const [contentsPage,setContentsPage]=useState(1); const [catalogCategories,setCatalogCategories]=useState<CatalogCategory[]>([]); const [catalogCategory,setCatalogCategory]=useState(''); const [contentTypeFilter,setContentTypeFilter]=useState<'all'|'post'|'page'>('post'); const [catalogQuery,setCatalogQuery]=useState(''); const [appliedCatalogQuery,setAppliedCatalogQuery]=useState(''); const [detailItem,setDetailItem]=useState<Product|Content|null>(null); const [detailType,setDetailType]=useState<'product'|'content'>('product');
+75:  const [siteUrl,setSiteUrl]=useState(''); const [connectOpen,setConnectOpen]=useState(false); const [connecting,setConnecting]=useState(false); const [credentials,setCredentials]=useState<{siteUrl:string;siteKey:string;secret:string;connectionCode:string}|null>(null); const [busy,setBusy]=useState(false);
+76:  const selected=sites.find(s=>s.id===selectedId)??sites[0];
+77:  const selectedChannels=useMemo(()=>new Set(selected?.channelIdsJson??[]),[selected]);
+78:  const loadSites=async()=>{try{const d=await api.get<{sites?:SiteRow[]}>('/api/v1/wordpress/sites');const next=d.sites??[];setSites(next);setSitesLoadError(null);setLocked(false);setSelectedId(cur=>next.some(s=>s.id===cur)?cur:(next[0]?.id??''));return next;}catch(e){if(e instanceof ApiRequestError&&e.code==='PLAN_FEATURE_REQUIRED'){setLocked(true);return []}throw e}};
+79:  const loadChannels=async()=>{try{const d=await api.get<{items?:ChannelDto[];channels?:ChannelDto[]}>('/api/v1/channels');setChannels(d.items??d.channels??[])}catch(e){toast.error(apiErrorText(e,'دریافت کانال‌های مقصد ناموفق بود.'))} };
+80:  const queryParams=(page:number,siteId:string,contentType?:'all'|'post'|'page')=>{const params=new URLSearchParams({page:String(page),pageSize:'20',siteId});if(appliedCatalogQuery.trim())params.set('q',appliedCatalogQuery.trim());if(catalogCategory)params.set('categoryId',catalogCategory);if(contentType&&contentType!=='all')params.set('contentType',contentType);return params.toString()};
+81:  const loadProducts=async(page=1,siteId=selectedId)=>{if(!siteId){setProducts([]);setProductsTotal(0);return}try{const d=await api.get<{items?:Product[];total?:number;page?:number}>(`/api/v1/wordpress/products?${queryParams(page,siteId)}`);setProducts(d.items??[]);setProductsTotal(Number(d.total??0));setProductsPage(Number(d.page??page))}catch(e){if(e instanceof ApiRequestError&&e.code==='PLAN_FEATURE_REQUIRED'){setLocked(true);return}toast.error(apiErrorText(e,'دریافت محصولات ناموفق بود.'))}};
+82:  const loadContents=async(page=1,siteId=selectedId)=>{if(!siteId){setContents([]);setContentsTotal(0);return}try{const d=await api.get<{items?:Content[];total?:number;page?:number}>(`/api/v1/wordpress/contents?${queryParams(page,siteId,contentTypeFilter)}`);setContents(d.items??[]);setContentsTotal(Number(d.total??0));setContentsPage(Number(d.page??page))}catch(e){toast.error(apiErrorText(e,'دریافت مقالات ناموفق بود.'))}};
+83:  const loadCatalogCategories=async(siteId:string,contentType:'product'|'content')=>{if(!siteId){setCatalogCategories([]);return}try{const endpoint=contentType==='product'?'/api/v1/wordpress/products/categories':'/api/v1/wordpress/contents/categories';const params=new URLSearchParams({siteId});if(contentType==='content'&&contentTypeFilter!=='all')params.set('contentType',contentTypeFilter);const d=await api.get<{items?:CatalogCategory[]}>(`${endpoint}?${params.toString()}`);setCatalogCategories(d.items??[])}catch(e){setCatalogCategories([]);toast.error(apiErrorText(e,'دریافت دسته‌بندی‌ها ناموفق بود.'))}};
+84:  useEffect(()=>{let live=true;(async()=>{try{await loadSites()}catch(e){if(live){const message=apiErrorText(e,'دریافت اتصال‌های وب‌سایت ناموفق بود.');setSitesLoadError(message);toast.error(message)}}await loadChannels();if(live)setLoading(false)})().catch(e=>{if(live){toast.error(apiErrorText(e,'بارگذاری اطلاعات این بخش ناموفق بود.'));setLoading(false)}});return()=>{live=false}},[]);
+85:  useEffect(()=>{if(loading||!selectedId)return;void Promise.all([loadProducts(1,selectedId),loadContents(1,selectedId)])},[selectedId,loading,appliedCatalogQuery,catalogCategory,contentTypeFilter]);
+86:  useEffect(()=>{if(!loading&&selectedId)void loadCatalogCategories(selectedId,tab==='woocommerce'?'product':'content')},[selectedId,tab,loading,contentTypeFilter]);
+87:  const save=async(patch:Partial<SiteRow>)=>{if(!selected)return;setBusy(true);try{await api.put(`/api/v1/wordpress/sites/${selected.id}`,{autoPublish:patch.autoPublish===undefined?Boolean(selected.autoPublish):Boolean(patch.autoPublish),sendImage:patch.sendImage===undefined?Boolean(selected.sendImage):Boolean(patch.sendImage),channelIds:patch.channelIdsJson===undefined?(selected.channelIdsJson??[]):patch.channelIdsJson,automation:patch.automationJson===undefined?(selected.automationJson??{}):patch.automationJson,messageStyle:patch.messageStyle===undefined?(selected.messageStyle??'shop'):patch.messageStyle});toast.success('تنظیمات ذخیره شد.');await loadSites()}catch(e){toast.error(apiErrorText(e,'ذخیره تنظیمات ناموفق بود.'))}finally{setBusy(false)}};
+88:  const toggleChannel=(id:string)=>{if(!selected)return;const set=new Set(selected.channelIdsJson??[]);if(set.has(id))set.delete(id);else if(set.size<5)set.add(id);else {toast.error('حداکثر ۵ کانال قابل انتخاب است.');return}void save({channelIdsJson:Array.from(set)})};
+89: 
+90: 
+91:  const connect=async()=>{if(!siteUrl.trim())return toast.error('نشانی سایت را وارد کنید.');setConnecting(true);try{const d=await api.post<{site?:{siteUrl?:string;siteKey?:string;connectionCode?:string};secret?:string;connectionCode?:string}>('/api/v1/wordpress/sites',{siteUrl:siteUrl.trim()});setCredentials({siteUrl:d.site?.siteUrl??siteUrl.trim(),siteKey:d.site?.siteKey??'',secret:d.secret??'',connectionCode:d.connectionCode??d.site?.connectionCode??''});setConnectOpen(false);setSiteUrl('');await loadSites();}catch(e){toast.error(apiErrorText(e,'اتصال سایت ناموفق بود.'))}finally{setConnecting(false)}};
+92:  if(loading)return <PageLoading/>;
+93:  if(locked)return <Card pad="lg"><div style={{maxWidth:620,margin:'0 auto',textAlign:'center'}}><div style={{fontSize:42}}>🧩</div><h2>اتصال وب‌سایت در پلن فعلی فعال نیست</h2><p style={{color:'var(--text-2)'}}>برای فعال‌سازی اتصال فروشگاه، اشتراک خود را ارتقا دهید.</p><Button onClick={()=>window.location.assign('/dashboard/subscription')}>ارتقای اشتراک</Button></div></Card>;
+94:  return <div className="woocommerce-center" style={{display:'grid',gap:16}}>
+95:   <div className="woo-management-head" style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:12,flexWrap:'wrap'}}><div><h1 style={{fontSize:22,fontWeight:900,margin:0}}>مدیریت وب‌سایت</h1><p style={{color:'var(--text-2)',margin:'6px 0 0'}}>اتصال سایت، همگام‌سازی مستقل نوشته‌ها و برگه‌ها و مدیریت محصولات فروشگاه.</p></div><Button onClick={()=>setConnectOpen(true)}>+ اتصال سایت</Button></div>
+96:   <div className="woo-management-tabs" style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:10}}>{(['wordpress','woocommerce'] as const).map(t=><button key={t} type="button" onClick={()=>{setTab(t);setCatalogCategory('')}} style={{padding:'13px 16px',borderRadius:14,border:`1px solid ${tab===t?'var(--brand)':'var(--border)'}`,background:tab===t?'var(--brand-soft)':'var(--surface)',color:'var(--text)',fontWeight:850,cursor:'pointer'}}>{t==='wordpress'?'🌐 وردپرس — مقالات و محتوا':'🛒 فروشگاه — محصولات و فروش'}</button>)}</div>
+97:   {credentials?<Card style={{borderColor:'var(--warning)',background:'var(--warning-soft)'}}><strong>اطلاعات اتصال یک‌بار مصرف</strong><div style={{display:'grid',gap:8,marginTop:10}}>{[['آدرس',credentials.siteUrl],['کلید سایت',credentials.siteKey],['اطلاعات محرمانه',credentials.secret],['کد اتصال',credentials.connectionCode]].map(([l,v])=><div key={String(l)} style={{display:'grid',gridTemplateColumns:'90px minmax(0,1fr)',gap:8,alignItems:'center'}}><span style={{color:'var(--text-2)',fontSize:12}}>{l}</span><code dir="ltr" style={{padding:7,borderRadius:9,border:'1px solid var(--border)',background:'var(--surface)',wordBreak:'break-all'}}>{v}</code></div>)}</div></Card>:null}
+98:   {sites.length===0?(sitesLoadError?<Card style={{borderColor:'var(--danger)',background:'var(--surface)'}}><strong>دریافت فهرست وب‌سایت ناموفق بود.</strong><p style={{lineHeight:1.8}}>{sitesLoadError}</p><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><Button onClick={()=>{void loadSites().catch(e=>{const message=apiErrorText(e,'دریافت اتصال‌های وب‌سایت ناموفق بود.');setSitesLoadError(message);toast.error(message)})}}>تلاش دوباره</Button><Button variant="ghost" onClick={()=>setConnectOpen(true)}>اتصال سایت</Button></div></Card>:<EmptyState icon="🔌" title="سایتی متصل نیست" description="یک سایت وردپرسی را متصل کنید تا محتوای وردپرس و محصولات فروشگاه در همین داشبورد قابل مدیریت باشند." action={<Button onClick={()=>setConnectOpen(true)}>اتصال سایت</Button>}/>):<>
+99:    <Card className="woo-active-site"><div className="woo-active-site__controls" style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}><label style={{fontWeight:800}}>سایت فعال</label><Select value={selected?.id??''} onChange={e=>{setCatalogCategory('');setCatalogQuery('');setAppliedCatalogQuery('');setSelectedId(e.target.value)}}>{sites.map(s=><option key={s.id} value={s.id}>{s.siteUrl}</option>)}</Select>{selected?<StatusBadge state={selected.status} labels={STATUS_FA}/>:null}{selected?.lastError?<Badge tone="danger">{selected.lastError}</Badge>:null}</div></Card>
+100:    <section className="woo-site-settings-grid" style={{display:'grid',gap:14}}>
+101:     <Card><div style={{display:'flex',justifyContent:'space-between',gap:10,alignItems:'center',marginBottom:14}}><div><h2 style={{margin:0,fontSize:16}}>{tab==='wordpress'?'تنظیمات انتشار وردپرس':'تنظیمات انتشار فروشگاه'}</h2><div style={{color:'var(--text-2)',fontSize:12,marginTop:4}}>تمام تنظیمات این سایت از همین‌جا ذخیره می‌شود.</div></div><Button size="sm" loading={busy} onClick={()=>void save({})}>ذخیره</Button></div>
+102:       <div style={{display:'grid',gap:12}}><div className="woo-setting-row" style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:11,border:'1px solid var(--border)',borderRadius:12}}><div><strong>انتشار خودکار</strong><div style={{fontSize:11.5,color:'var(--text-2)'}}>انتشار خودکار آیتم‌های جدید</div></div><Toggle checked={Boolean(selected?.autoPublish)} onChange={v=>void save({autoPublish:v})} label="انتشار خودکار"/></div><div className="woo-setting-row" style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:11,border:'1px solid var(--border)',borderRadius:12}}><div><strong>{tab==='wordpress'?'همگام‌سازی محتوای وردپرس':'همگام‌سازی محصولات فروشگاه'}</strong><div style={{fontSize:11.5,color:'var(--text-2)'}}>{tab==='wordpress'?'دریافت و نگهداری مقالات و صفحات':'دریافت قیمت، موجودی و مشخصات محصول'}</div></div><Toggle checked={Boolean((selected?.automationJson??{})[tab==='wordpress'?'syncContents':'syncProducts'])} onChange={v=>void save({automationJson:{...(selected?.automationJson??{}),[tab==='wordpress'?'syncContents':'syncProducts']:v}})} label={tab==='wordpress'?'همگام‌سازی محتوا':'همگام‌سازی محصولات'}/></div><div className="woo-setting-row" style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:11,border:'1px solid var(--border)',borderRadius:12}}><div><strong>انتشار خودکار تغییرات</strong><div style={{fontSize:11.5,color:'var(--text-2)'}}>بعد از دریافت داده جدید، چرخه انتشار اجرا شود</div></div><Toggle checked={Boolean((selected?.automationJson??{}).publishUpdates)} onChange={v=>void save({automationJson:{...(selected?.automationJson??{}),publishUpdates:v}})} label="انتشار خودکار تغییرات"/></div><div className="woo-setting-row" style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:11,border:'1px solid var(--border)',borderRadius:12}}><div><strong>ارسال تصویر</strong><div style={{fontSize:11.5,color:'var(--text-2)'}}>تصاویر محصول یا محتوای دارای تصویر</div></div><Toggle checked={Boolean(selected?.sendImage)} onChange={v=>void save({sendImage:v})} label="ارسال تصویر"/></div><Field label="سبک پیام"><Select value={selected?.messageStyle??'shop'} onChange={e=>void save({messageStyle:e.target.value})}>{Object.entries(styleLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</Select></Field></div>
+103:     </Card>
+104:     <Card><h2 style={{margin:'0 0 12px',fontSize:16}}>کانال‌های مقصد</h2><div style={{display:'grid',gap:8}}>{channels.length===0?<p style={{color:'var(--text-2)',fontSize:12.5}}>هنوز کانالی متصل نشده است.</p>:channels.filter(c=>c.status==='ACTIVE').map(c=><label key={c.id} style={{display:'flex',alignItems:'center',gap:9,padding:9,border:'1px solid var(--border)',borderRadius:11}}><input type="checkbox" checked={selectedChannels.has(c.id)} onChange={()=>toggleChannel(c.id)}/><span style={{width:8,height:8,borderRadius:'50%',background:platformColor(c.platform)}}/><span style={{flex:1}}>{c.title}</span><Badge tone="muted">{PLATFORM_FA[c.platform]}</Badge></label>)}</div></Card>
+105:    </section>
+106:       {tab==='wordpress'?<><div className="woo-content-filters"><div style={{display:'grid',gap:6,minWidth:190}}><span style={{fontSize:12,fontWeight:750,color:'var(--text-2)'}}>نوع محتوا</span><div role="group" aria-label="انتخاب نوع محتوای وردپرس" style={{display:'flex',gap:6,flexWrap:'wrap'}}>{([{value:'post',label:'نوشته‌ها و مقالات'},{value:'page',label:'برگه‌ها'}] as const).map(option=><button key={option.value} type="button" aria-pressed={contentTypeFilter===option.value} onClick={()=>{setContentTypeFilter(option.value);setContentsPage(1);setCatalogCategory('')}} style={{border:`1px solid ${contentTypeFilter===option.value?'var(--brand)':'var(--border)'}`,background:contentTypeFilter===option.value?'var(--brand-soft)':'var(--surface)',color:'var(--text)',padding:'9px 11px',borderRadius:10,fontFamily:'inherit',fontSize:12,cursor:'pointer',fontWeight:contentTypeFilter===option.value?800:600}}>{option.label}</button>)}</div></div><Field label="دسته‌بندی"><Select value={catalogCategory} onChange={e=>setCatalogCategory(e.target.value)}><option value="">همه دسته‌ها</option>{catalogCategories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field><Field label="جستجوی محتوا"><Input value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')setAppliedCatalogQuery(catalogQuery.trim())}} placeholder="عنوان نوشته یا برگه…"/></Field><Button size="sm" onClick={()=>setAppliedCatalogQuery(catalogQuery.trim())}>جستجو</Button></div><Panel title={contentTypeFilter==='page'?'برگه‌های وردپرس':'نوشته‌ها و مقالات وردپرس'} meta="فقط نوع محتوای انتخاب‌شده از وب‌سایت فعال نمایش داده می‌شود"><div style={{display:'grid',gap:9}}>{contents.length===0?<EmptyState icon="📰" title={contentTypeFilter==='page'?'هنوز برگه‌ای همگام نشده':'هنوز نوشته یا مقاله‌ای همگام نشده'} description={contentTypeFilter==='page'?'در افزونهٔ وردپرس، «همگام‌سازی برگه‌ها» را اجرا کنید.':'در افزونهٔ وردپرس، «همگام‌سازی نوشته‌ها» را اجرا کنید؛ این نوع محتوا مستقل از برگه‌ها منتقل می‌شود.'}/>:contents.map(c=><div key={c.id} className="woo-catalog-row woo-catalog-row--content" style={{display:'grid',gap:10,alignItems:'center',padding:11,border:'1px solid var(--border)',borderRadius:12}}><CatalogImage src={c.customImageUrl||c.imageUrl} siteUrl={c.siteUrl??selected?.siteUrl} proxySrc={catalogImageProxy(c.siteId,'content',c.contentId)} label={c.contentType==='page'?'تصویر برگه':'تصویر نوشته'}/><div style={{minWidth:0}}><strong>{c.title}</strong><div style={{fontSize:11.5,color:'var(--text-2)',marginTop:4}}>{c.siteUrl??selected?.siteUrl} · {c.contentType==='page'?'برگه':'نوشته / مقاله'} · {c.permalink??'بدون لینک'}</div></div><Badge tone="brand">شناسهٔ {faNumber(c.contentId)}</Badge><Button size="sm" variant="ghost" onClick={()=>{setDetailType('content');setDetailItem(c)}}>مشاهده</Button></div>)}</div><Pagination page={contentsPage} pageSize={20} total={contentsTotal} onPage={p=>void loadContents(p,selectedId)}/></Panel></>:<><div className="woo-product-filters" style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr) auto',gap:8,alignItems:'end'}}><Field label="دسته‌بندی محصولات"><Select value={catalogCategory} onChange={e=>setCatalogCategory(e.target.value)}><option value="">همه دسته‌ها</option>{catalogCategories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field><Field label="جستجوی محصولات"><Input value={catalogQuery} onChange={e=>setCatalogQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')setAppliedCatalogQuery(catalogQuery.trim())}} placeholder="نام محصول یا SKU…"/></Field><Button size="sm" onClick={()=>setAppliedCatalogQuery(catalogQuery.trim())}>جستجو</Button></div><Panel title="محصولات فروشگاه" meta="فقط محصولات سایت انتخاب‌شده نمایش داده می‌شوند"><div style={{display:'grid',gap:9}}>{products.length===0?<EmptyState icon="📦" title="محصولی همگام نشده" description="پس از دریافت همگام‌سازی از افزونه، محصولات اینجا نمایش داده می‌شوند."/>:products.map(p=><div key={p.id} className="woo-catalog-row woo-catalog-row--product" style={{display:'grid',gap:10,alignItems:'center',padding:11,border:'1px solid var(--border)',borderRadius:12}}><CatalogImage src={p.customImageUrl||p.imageUrl} siteUrl={p.siteUrl??selected?.siteUrl} proxySrc={catalogImageProxy(p.siteId,'product',p.wcProductId)} label="تصویر محصول"/><div style={{minWidth:0}}><strong>{p.title}</strong><div style={{fontSize:11.5,color:'var(--text-2)',marginTop:4}}>{p.stockStatus??'وضعیت موجودی نامشخص'} · {(p.categories??[]).map(c=>c.name).join('، ')||'بدون دسته'} · {p.lastPublishedAt?'منتشر شده':'منتشر نشده'}</div></div><span style={{fontWeight:800}}>{p.priceRial==null?'—':faMoney(p.priceRial)}</span><Badge tone={p.lastPublishedAt?'success':'muted'}>{p.lastPublishedAt?'منتشرشده':'در انتظار'}</Badge><Button size="sm" variant="ghost" onClick={()=>{setDetailType('product');setDetailItem(p)}}>مشاهده</Button></div>)}</div><Pagination page={productsPage} pageSize={20} total={productsTotal} onPage={p=>void loadProducts(p,selectedId)}/></Panel></>}
+107:   </>}
+108:   <Modal open={Boolean(detailItem)} onClose={()=>setDetailItem(null)} title={detailItem?.title ?? 'جزئیات محتوا'} large>{detailItem?<div style={{display:'grid',gap:12}}>{(detailItem.customImageUrl||detailItem.imageUrl)?<CatalogImage src={detailItem.customImageUrl||detailItem.imageUrl} siteUrl={detailItem.siteUrl??selected?.siteUrl} proxySrc={detailType==='product'?catalogImageProxy(detailItem.siteId,'product',(detailItem as Product).wcProductId):catalogImageProxy(detailItem.siteId,'content',(detailItem as Content).contentId)} label="تصویر محتوا" large/>:null}<div style={{display:'flex',gap:8,flexWrap:'wrap'}}><Badge tone="brand">{detailType==='product'?'محصول':((detailItem as Content).contentType==='page'?'برگه':'مقاله')}</Badge><Badge tone="muted">{detailItem.siteUrl??selected?.siteUrl??''}</Badge></div>{detailType==='product'?<div style={{display:'grid',gap:6,fontSize:13}}><div>قیمت فعلی: {(detailItem as Product).priceRial==null?'ثبت نشده':faMoney((detailItem as Product).priceRial!)}</div><div>قیمت عادی: {(detailItem as Product).regularPriceRial==null?'ثبت نشده':faMoney((detailItem as Product).regularPriceRial!)}</div><div>قیمت تخفیف: {(detailItem as Product).salePriceRial==null?'ثبت نشده':faMoney((detailItem as Product).salePriceRial!)}</div><div>موجودی: {(detailItem as Product).stockStatus??'نامشخص'}</div><div>SKU: {(detailItem as Product).sku||'ثبت نشده'}</div><div>شناسه ووکامرس: {faNumber((detailItem as Product).wcProductId)}</div></div>:null}<div style={{whiteSpace:'pre-wrap',lineHeight:2,maxHeight:300,overflow:'auto'}}>{detailItem.body||detailItem.excerpt||'متن محتوایی ثبت نشده است.'}</div>{detailItem.categories?.length?<div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{detailItem.categories.map(c=><Badge key={c.id} tone="muted">{c.name}</Badge>)}</div>:null}{detailItem.permalink?<a href={detailItem.permalink} target="_blank" rel="noreferrer">مشاهده در سایت اصلی</a>:null}</div>:null}</Modal>
+109:   <Modal open={connectOpen} onClose={()=>setConnectOpen(false)} title="اتصال سایت وردپرسی" large><Field label="نشانی سایت" required><Input dir="ltr" value={siteUrl} onChange={e=>setSiteUrl(e.target.value)} placeholder="https://example.ir"/></Field><div style={{display:'flex',gap:10}}><Button loading={connecting} onClick={()=>void connect()}>اتصال</Button><Button variant="ghost" onClick={()=>setConnectOpen(false)}>انصراف</Button></div></Modal>
+110:  </div>
+111: }
+112: 
+113: function Panel({title,meta,children}:{title:string;meta?:string;children:ReactNode}){return <Card><div style={{marginBottom:12}}><h2 style={{fontSize:16,margin:0,fontWeight:850}}>{title}</h2>{meta?<div style={{fontSize:12,color:'var(--text-2)',marginTop:4}}>{meta}</div>:null}</div>{children}</Card>}
+###F11 Layout.tsx (up to 230)
+1: import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+2: import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+3: import { useAuth } from '../lib/auth';
+4: import { AuthModal } from '../components/AuthModal';
+5: import { faDigits, faRelative } from '../lib/format';
+6: import { api, ApiRequestError } from '../lib/api';
+7: import { useToast } from '../lib/toast';
+8: import { toLatinDigits } from '../lib/format';
+9: import { Button, Card, Field, Input } from '../components/ui';
+10: import type { NotificationDto } from '../lib/api';
+11: import { Logo } from '../components/Logo';
+12: import { NavIcon, type NavIconName } from '../components/icons';
+13: import { BaleIcon, RubikaIcon, TelegramIcon } from '../components/PlatformIcons';
+14: import { Avatar } from '../components/Avatar';
+15: import { avatarPhotoUrl } from '../lib/api';
+16: import { ClockChip } from '../components/ClockChip';
+17: import HomeSurvey from '../components/HomeSurvey';
+18: import HomeFeedback from '../components/HomeFeedback';
+19: import { EnamadSeal } from '../components/EnamadSeal';
+20: 
+21: /* ------------------------------------------------------------------ */
+22: /* Landing shell — floating glass header + footer (Task 14-a)          */
+23: /* ------------------------------------------------------------------ */
+24: 
+25: export function LandingLayout() {
+26:   const { me, logout } = useAuth();
+27:   const location = useLocation();
+28:   const navigate = useNavigate();
+29:   const [authOpen, setAuthOpen] = useState(false);
+30:   const [authMode, setAuthMode] = useState<'login' | 'register' | 'forgot'>('login');
+31:   const [menuOpen, setMenuOpen] = useState(false);
+32: 
+33:   useEffect(() => {
+34:     if (me && (location.pathname === '/' || location.search.includes('auth='))) {
+35:       const isStaff = me.user.role === 'SUPER_ADMIN' || me.user.role === 'SUPPORT';
+36:       navigate(isStaff ? '/dashboard/admin' : '/dashboard', { replace: true });
+37:     }
+38:   }, [me, location, navigate]);
+39: 
+40:   useEffect(() => {
+41:     if (location.search.includes('auth=login')) setAuthOpen(true);
+42:     if (location.search.includes('auth=register')) { setAuthMode('register'); setAuthOpen(true); }
+43:   }, [location.search]);
+44: 
+45:   // Close the mobile menu on navigation.
+46:   useEffect(() => { setMenuOpen(false); }, [location.pathname, location.search]);
+47: 
+48:   // Outside click + Escape close the mobile menu.
+49:   useEffect(() => {
+50:     if (!menuOpen) return;
+51:     const onDown = (e: MouseEvent) => {
+52:       const target = e.target as HTMLElement | null;
+53:       if (target && !target.closest('.glass-header')) setMenuOpen(false);
+54:     };
+55:     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+56:     document.addEventListener('mousedown', onDown);
+57:     document.addEventListener('keydown', onKey);
+58:     return () => {
+59:       document.removeEventListener('mousedown', onDown);
+60:       document.removeEventListener('keydown', onKey);
+61:     };
+62:   }, [menuOpen]);
+63: 
+64:   const openRegister = useCallback(() => { navigate('/register'); }, [navigate]);
+65:   const openLogin = useCallback(() => { navigate('/login'); }, [navigate]);
+66: 
+67:   return (
+68:     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+69:       <header className="glass-header">
+70:         <div className="glass-header__bar">
+71:           <Link to="/" className="glass-header__brand" aria-label="پُست‌یار — صفحهٔ اصلی">
+72:             <Logo size={38} />
+73:           </Link>
+74: 
+75:           <nav className="glass-header__nav" aria-label="منوی اصلی">
+76:             <a href="/" className={`glass-header__link${location.pathname === '/' ? ' is-active' : ''}`}>خانه</a>
+77:             <a href="/features/" className={`glass-header__link${location.pathname.startsWith('/features') ? ' is-active' : ''}`}>قابلیت‌ها</a>
+78:             <a href="/pricing/" className={`glass-header__link${location.pathname.startsWith('/pricing') ? ' is-active' : ''}`}>تعرفه‌ها</a>
+79:             <a href="/platforms/" className={`glass-header__link${location.pathname.startsWith('/platforms') ? ' is-active' : ''}`}>پیام‌رسان‌ها</a>
+80:             <a href="/integrations/" className={`glass-header__link${location.pathname.startsWith('/integrations') ? ' is-active' : ''}`}>یکپارچه‌سازی‌ها</a>
+81:             <a href="/guides/" className={`glass-header__link${location.pathname.startsWith('/guides') ? ' is-active' : ''}`}>راهنماها</a>
+82:             <a href="/about/" className={`glass-header__link${location.pathname.startsWith('/about') ? ' is-active' : ''}`}>درباره ما</a>
+83:             <a href="/contact/" className={`glass-header__link${location.pathname.startsWith('/contact') ? ' is-active' : ''}`}>تماس</a>
+84:           </nav>
+85: 
+86:           <div className="glass-header__actions">
+87:             {me ? (
+88:               <>
+89:                 <Link to="/dashboard" className="btn btn-primary btn-sm">ورود به داشبورد</Link>
+90:                 <button className="btn btn-ghost btn-sm" onClick={() => void logout().then(() => navigate('/'))}>خروج</button>
+91:               </>
+92:             ) : (
+93:               <>
+94:                 <button className="glass-header__login btn btn-ghost btn-sm" onClick={openLogin}>ورود</button>
+95:                 <button className="btn btn-primary btn-sm" onClick={openRegister}>ثبت‌نام رایگان</button>
+96:               </>
+97:             )}
+98:             <button
+99:               type="button"
+100:               className="glass-header__burger"
+101:               aria-label={menuOpen ? 'بستن منو' : 'باز کردن منو'}
+102:               aria-expanded={menuOpen}
+103:               onClick={() => setMenuOpen((v) => !v)}
+104:             >
+105:               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+106:                 {menuOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h10" />}
+107:               </svg>
+108:             </button>
+109:           </div>
+110:         </div>
+111: 
+112:         {menuOpen && (
+113:           <div className="glass-header__sheet" role="dialog" aria-label="منوی موبایل">
+114:             <nav className="glass-header__sheet-nav" aria-label="منوی اصلی موبایل">
+115:               <a href="/" className="glass-header__sheet-link">خانه</a>
+116:               <a href="/features/" className="glass-header__sheet-link">قابلیت‌ها</a>
+117:               <a href="/pricing/" className="glass-header__sheet-link">تعرفه‌ها</a>
+118:               <a href="/platforms/" className="glass-header__sheet-link">پیام‌رسان‌ها</a>
+119:               <a href="/integrations/" className="glass-header__sheet-link">یکپارچه‌سازی‌ها</a>
+120:               <a href="/guides/" className="glass-header__sheet-link">راهنماها</a>
+121:               <a href="/about/" className="glass-header__sheet-link">درباره ما</a>
+122:               <a href="/contact/" className="glass-header__sheet-link">تماس و پشتیبانی</a>
+123:             </nav>
+124:             <div className="glass-header__sheet-actions">
+125:               {me ? (
+126:                 <Link to="/dashboard" className="btn btn-primary btn-block">ورود به داشبورد</Link>
+127:               ) : (
+128:                 <>
+129:                   <button className="btn btn-ghost btn-block" onClick={() => { setMenuOpen(false); openLogin(); }}>ورود</button>
+130:                   <button className="btn btn-primary btn-block" onClick={() => { setMenuOpen(false); openRegister(); }}>ثبت‌نام رایگان</button>
+131:                 </>
+132:               )}
+133:             </div>
+134:           </div>
+135:         )}
+136:       </header>
+137: 
+138:       <main style={{ flex: 1 }}>
+139:         <Outlet />
+140:         {location.pathname === '/' && <HomeSurvey />}
+141:         {location.pathname === '/' && <HomeFeedback />}
+142:       </main>
+143: 
+144:       <footer className="ln-footer">
+145:         <div className="ln-footer__inner">
+146:           <section className="ln-footer__cta-panel" aria-label="شروع کار با پُست‌یار">
+147:             <div className="ln-footer__cta-copy">
+148:               <span className="ln-footer__eyebrow">پُست‌یار · فضای کاری محتوای شما</span>
+149:               <h2>از ایده تا انتشار، منظم و یکپارچه</h2>
+150:               <p>ابزارهای مدیریت محتوا را در یک پنل فارسی کنار هم داشته باشید.</p>
+151:             </div>
+152:             <div className="ln-footer__cta-actions">
+153:               <button className="btn btn-primary btn-lg" onClick={openRegister}>شروع رایگان <span aria-hidden="true">←</span></button>
+154:               <a href="/contact/" className="btn btn-ghost btn-lg">ارتباط با پشتیبانی</a>
+155:             </div>
+156:             <span className="ln-footer__orbit ln-footer__orbit--one" aria-hidden="true" />
+157:             <span className="ln-footer__orbit ln-footer__orbit--two" aria-hidden="true" />
+158:           </section>
+159:           <div className="ln-footer__grid">
+160:             <div className="ln-footer__about">
+161:               <a href="/" aria-label="پُست‌یار، صفحهٔ اصلی" className="ln-footer__brand"><Logo variant="light" size={40} /><span>پُست‌یار</span></a>
+162:               <p>مدیریت، برنامه‌ریزی و پیگیری انتشار محتوا در یک فضای کاری فارسی.</p>
+163:               <div className="ln-footer__platforms" aria-label="صفحه‌های پیام‌رسان‌ها">
+164:                 <a className="ln-footer__platform" href="/platforms/telegram/" aria-label="تلگرام"><TelegramIcon size={22} /></a>
+165:                 <a className="ln-footer__platform" href="/platforms/bale/" aria-label="بله"><BaleIcon size={22} /></a>
+166:                 <a className="ln-footer__platform" href="/platforms/" aria-label="روبیکا"><RubikaIcon size={22} /></a>
+167:               </div>
+168:               <div className="ln-footer__trust">
+169:                 <EnamadSeal />
+170:               </div>
+171:             </div>
+172:             <div className="ln-footer__column">
+173:               <h3 className="ln-footer__title">محصول</h3>
+174:               <ul className="ln-footer__list"><li><a href="/features/">همهٔ قابلیت‌ها</a></li><li><a href="/features/multi-channel-publishing/">انتشار چندکاناله</a></li><li><a href="/features/scheduled-publishing/">زمان‌بندی انتشار</a></li><li><a href="/features/ai-content-tools/">ابزارهای محتوا</a></li><li><a href="/pricing/">تعرفه‌ها</a></li></ul>
+175:             </div>
+176:             <div className="ln-footer__column">
+177:               <h3 className="ln-footer__title">اتصال‌ها</h3>
+178:               <ul className="ln-footer__list"><li><a href="/platforms/telegram/">تلگرام</a></li><li><a href="/platforms/bale/">بله</a></li><li><a href="/platforms/">همهٔ پیام‌رسان‌ها</a></li><li><a href="/integrations/wordpress-woocommerce/">وردپرس و ووکامرس</a></li><li><a href="/integrations/">یکپارچه‌سازی‌ها</a></li></ul>
+179:             </div>
+180:             <div className="ln-footer__column">
+181:               <h3 className="ln-footer__title">دانش و پشتیبانی</h3>
+182:               <ul className="ln-footer__list"><li><a href="/guides/">مرکز آموزش</a></li><li><a href="/guides/content-calendar/">تقویم محتوایی</a></li><li><a href="/contact/">تماس و پشتیبانی</a></li><li><a href="/about/">دربارهٔ پُست‌یار</a></li></ul>
+183:             </div>
+184:             <div className="ln-footer__column ln-footer__legal">
+185:               <h3 className="ln-footer__title">اطلاعات حقوقی</h3>
+186:               <ul className="ln-footer__list"><li><a href="/privacy/">حریم خصوصی</a></li><li><a href="/terms/">قوانین و مقررات</a></li><li><a href="/login/">ورود به حساب</a></li><li><a href="/register/">ساخت حساب</a></li></ul>
+187:             </div>
+188:           </div>
+189:           <div className="ln-footer__bottom"><span>© پُست‌یار — تمامی حقوق محفوظ است.</span><a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }}>بازگشت به بالا <span aria-hidden="true">↑</span></a></div>
+190:         </div>
+191:       </footer>
+192: 
+193:       <AuthModal open={authOpen} mode={authMode} onModeChange={setAuthMode} onClose={() => setAuthOpen(false)} />
+194:     </div>
+195:   );
+196: }
+197: 
+198: /* ------------------------------------------------------------------ */
+199: /* Dashboard shell — fixed sidebar (desktop) + bottom nav & glass      */
+200: /* more-sheet (mobile, ≤768px). Single NAV_ITEMS source of truth.      */
+201: /* ------------------------------------------------------------------ */
+202: 
+203: const NAV_ITEMS: Array<{ to: string; icon: NavIconName; label: string; short?: string; adminOnly?: boolean }> = [
+204:   { to: '/dashboard', icon: 'home', label: 'وضعیت کلی', short: 'داشبورد' },
+205:   { to: '/dashboard/channels', icon: 'channels', label: 'مدیریت کانال‌ها', short: 'کانال‌ها' },
+206:   { to: '/dashboard/posts', icon: 'posts', label: 'انتشار پست', short: 'انتشار پست' },
+207:   { to: '/dashboard/bots', icon: 'bots', label: 'ربات‌ها' },
+208:   { to: '/dashboard/workflows', icon: 'workflows', label: 'گردش‌کارها' },
+209:   { to: '/dashboard/ai', icon: 'ai', label: 'هوش مصنوعی' },
+210:   { to: '/dashboard/woocommerce', icon: 'woocommerce', label: 'مدیریت وب‌سایت' },
+211:   { to: '/dashboard/campaigns', icon: 'analytics', label: 'کمپین‌ها' },
+212:   { to: '/dashboard/feedback', icon: 'support', label: 'نظرات و پیشنهادات', short: 'نظرات' },
+213:   { to: '/dashboard/gold', icon: 'gold', label: 'ربات نرخ لحظه‌ای طلا و سکه', short: 'نرخ طلا' },
+214:   { to: '/dashboard/analytics', icon: 'analytics', label: 'تحلیل آمار' },
+215:   { to: '/dashboard/subscription', icon: 'subscription', label: 'اشتراک و پلن‌ها' },
+216:   { to: '/dashboard/wallet', icon: 'wallet', label: 'کیف پول', short: 'کیف پول' },
+217:   { to: '/dashboard/referrals', icon: 'referrals', label: 'زیرمجموعه‌گیری' },
+218:   { to: '/dashboard/notifications', icon: 'notifications', label: 'اعلان‌ها' },
+219:   { to: '/dashboard/support', icon: 'support', label: 'پشتیبانی و تیکت‌ها', short: 'پشتیبانی' },
+220:   { to: '/dashboard/help', icon: 'help', label: 'آموزش و راهنما', short: 'آموزش' },
+221:   { to: '/dashboard/settings', icon: 'settings', label: 'تنظیمات حساب', short: 'تنظیمات' },
+222:   { to: '/dashboard/admin', icon: 'admin', label: 'پنل مدیریت', adminOnly: true },
+223: ];
+224: 
+225: /** The 4 most-used destinations pinned to the mobile bottom nav (Task 14-a). */
+226: const BOTTOM_NAV_ROUTES = ['/dashboard', '/dashboard/posts', '/dashboard/channels', '/dashboard/wallet'];
+227: 
+228: function navMatch(pathname: string, to: string): boolean {
+229:   return to === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(to);
+230: }
+###F12 Help.tsx head 90
+1: import { useMemo, useState, type ReactNode } from 'react';
+2: import { Link } from 'react-router-dom';
+3: import '../../styles/help.css';
+4: 
+5: type Lesson = {
+6:   id: string;
+7:   title: string;
+8:   what: string;
+9:   steps: string[];
+10:   example?: string;
+11:   warning?: string;
+12:   error?: string;
+13:   image?: keyof typeof IMAGES;
+14: };
+15: 
+16: type Section = {
+17:   id: string;
+18:   number: string;
+19:   title: string;
+20:   route: string;
+21:   intro: string;
+22:   lessons: Lesson[];
+23: };
+24: 
+25: const IMAGES = {
+26:   dashboard: '/images/help/dashboard.webp',
+27:   channels: '/images/help/channels-list.webp',
+28:   channelsModal: '/images/help/channels-connect-modal.webp',
+29:   posts: '/images/help/posts.webp',
+30:   post: '/images/help/post-create.webp',
+31:   schedule: '/images/help/post-create-schedule.webp',
+32:   postDetail: '/images/help/post-detail.webp',
+33:   bots: '/images/help/bots.webp',
+34:   botsModal: '/images/help/bots-connect-modal.webp',
+35:   botCommands: '/images/help/bot-detail-commands.webp',
+36:   botCommandModal: '/images/help/bot-command-modal.webp',
+37:   botAi: '/images/help/bot-detail-ai.webp',
+38:   workflows: '/images/help/workflows.webp',
+39:   workflow: '/images/help/workflow-builder.webp',
+40:   workflowCondition: '/images/help/workflow-builder-condition.webp',
+41:   ai: '/images/help/ai.webp',
+42:   woo: '/images/help/woocommerce.webp',
+43:   wooCredentials: '/images/help/woocommerce-credentials.webp',
+44:   gold: '/images/help/gold.webp',
+45:   analytics: '/images/help/analytics.webp',
+46:   subscription: '/images/help/subscription.webp',
+47:   subscriptionCheckout: '/images/help/subscription-checkout.webp',
+48:   wallet: '/images/help/wallet.webp',
+49:   walletReceipt: '/images/help/wallet-receipt.webp',
+50:   referrals: '/images/help/referrals.webp',
+51:   notifications: '/images/help/notifications.webp',
+52:   support: '/images/help/support.webp',
+53:   supportConversation: '/images/help/support-conversation.webp',
+54:   settings: '/images/help/settings-profile.webp',
+55:   settingsPassword: '/images/help/settings-account-password.webp',
+56:   admin: '/images/help/admin-overview.webp',
+57: } as const;
+58: 
+59: type ImageKey = keyof typeof IMAGES;
+60: 
+61: const GUIDE_TERMS: Array<[RegExp, string]> = [
+62:   [/Source-faithful/gi, 'همخوان با کد فعلی'],
+63:   [/Telegram BotFather/gi, 'مرجع ساخت ربات تلگرام'],
+64:   [/راهنمای رسمی ساخت Bot در Telegram/gi, 'راهنمای رسمی ساخت ربات در تلگرام'],
+65:   [/مستندات Telegram Bot API/gi, 'مستندات رابط ربات تلگرام'],
+66:   [/ویژگی‌های رسمی Botهای Telegram/gi, 'ویژگی‌های رسمی ربات‌های تلگرام'],
+67:   [/مستندات رسمی Bot API بله/gi, 'مستندات رسمی رابط ربات بله'],
+68:   [/Bot API روبیکا/gi, 'رابط ربات روبیکا'],
+69:   [/Telegram\/Bale\/Rubika/gi, 'تلگرام، بله و روبیکا'],
+70:   [/Reply Keyboard/gi, 'صفحه‌کلید پاسخ'],
+71:   [/Inline Buttons?/gi, 'دکمهٔ درون‌پیامی'],
+72:   [/Workflow Builder/gi, 'سازندهٔ گردش‌کار'],
+73:   [/PENDING_VERIFY/gi, 'در انتظار تأیید'],
+74:   [/\bCHANNEL_[A-Z_]+\b/g, 'وضعیت کانال'],
+75:   [/DISABLED/gi, 'غیرفعال'],
+76:   [/\bACTIVE\b/gi, 'فعال'],
+77:   [/\bERROR\b/gi, 'خطا'],
+78:   [/\bWorkflows\b/gi, 'گردش‌کارها'],
+79:   [/\bWorkflow\b/gi, 'گردش‌کار'],
+80:   [/\bBuilder\b/gi, 'سازنده'],
+81:   [/\bBotFather\b/gi, 'بات‌فادر'],
+82:   [/\bBots\b/gi, 'ربات‌ها'],
+83:   [/\bBot\b/gi, 'ربات'],
+84:   [/\bChannel Ref\b/gi, 'شناسهٔ کانال'],
+85:   [/\bchannelRef\b/gi, 'شناسهٔ کانال'],
+86:   [/\bChannels\b/gi, 'کانال‌ها'],
+87:   [/\bChannel\b/gi, 'کانال'],
+88:   [/\bToken\b/gi, 'کلید اتصال'],
+89:   [/\bVerify\b/gi, 'بررسی اتصال'],
+90:   [/\bVerification\b/gi, 'تأیید اتصال'],
+###F13 App.tsx 55-150 (dashboard routes)
+55: const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+56: 
+57: const AuthEntryPage = lazy(() => import('./pages/AuthEntryPage'));
+58: 
+59: export function App() {
+60:   return (
+61:     <Suspense fallback={<PageLoading />}>
+62:       <Routes>
+63:         <Route path="/login" element={<AuthEntryPage initialMode="login" />} />
+64:         <Route path="/register" element={<AuthEntryPage initialMode="register" />} />
+65:         <Route path="/reset-password" element={<ResetPasswordPage />} />
+66:         <Route element={<LandingLayout />}>
+67:           <Route path="/" element={<Landing />} />
+68:           <Route path="/terms" element={<Terms />} />
+69:           <Route path="/payment/result" element={<PaymentResult />} />
+70:           <Route path="*" element={<NotFound />} />
+71:         </Route>
+72:         <Route path="/dashboard" element={<DashboardLayout />}>
+73:           <Route index element={<Dashboard />} />
+74:           <Route path="channels" element={<Channels />} />
+75:           <Route path="posts" element={<Posts />} />
+76:           <Route path="posts/new" element={<PostNew />} />
+77:           <Route path="posts/:id/edit" element={<PostNew />} />
+78:           <Route path="posts/:id" element={<PostDetail />} />
+79:           <Route path="bots" element={<Bots />} />
+80:           <Route path="bots/:id" element={<BotDetail />} />
+81:           <Route path="workflows" element={<Workflows />} />
+82:           <Route path="workflows/new" element={<WorkflowBuilder />} />
+83:           <Route path="ai" element={<Ai />} />
+84:           <Route path="woocommerce" element={<WooCommerce />} />
+85:           <Route path="campaigns" element={<Campaigns />} />
+86:           <Route path="surveys" element={<Navigate to="/dashboard/feedback" replace />} />
+87:           <Route path="feedback" element={<Feedback />} />
+88:           <Route path="gold" element={<Gold />} />
+89:           <Route path="analytics" element={<Analytics />} />
+90:           <Route path="subscription" element={<Subscription />} />
+91:           <Route path="wallet" element={<Wallet />} />
+92:           <Route path="referrals" element={<Referrals />} />
+93:           <Route path="notifications" element={<Notifications />} />
+94:           <Route path="settings" element={<Settings />} />
+95:           <Route path="support" element={<Support />} />
+96:           <Route path="help" element={<Help />} />
+97:         </Route>
+98:         {/* Admin shell is a COMPLETE standalone layout (Task 17-b): mounted
+99:             top-level so the user-dashboard chrome never renders around it.
+100:             URLs unchanged (/dashboard/admin/…) — bookmarks keep working. */}
+101:         <Route path="/dashboard/admin" element={<AdminLayout />}>
+102:           <Route index element={<AdminHome />} />
+103:           <Route path="users" element={<AdminUsers />} />
+104:           <Route path="plans" element={<AdminPlans />} />
+105:           <Route path="payments" element={<AdminPayments />} />
+106:           <Route path="gateways" element={<AdminGateways />} />
+107:           <Route path="sms" element={<AdminSms />} />
+108:           <Route path="email" element={<AdminEmail />} />
+109:           <Route path="channels" element={<AdminChannels />} />
+110:           <Route path="bots" element={<AdminBots />} />
+111:           <Route path="broadcast" element={<AdminBroadcast />} />
+112:           <Route path="tickets" element={<AdminTickets />} />
+113:           <Route path="support-team" element={<AdminSupportTeam />} />
+114:           <Route path="surveys" element={<AdminSurveys />} />
+115:           <Route path="logs" element={<AdminLogs />} />
+116:           <Route path="settings" element={<AdminSettings />} />
+117:           <Route path="settings/general" element={<AdminSettingsGeneral />} />
+118:           <Route path="settings/ai" element={<AdminSettingsAi />} />
+119:           <Route path="settings/gold" element={<AdminSettingsGold />} />
+120:           <Route path="settings/referral" element={<AdminSettingsReferral />} />
+121:           <Route path="settings/security" element={<AdminSettingsSecurity />} />
+122:           <Route path="settings/official-bots" element={<AdminSettingsOfficialBots />} />
+123:         </Route>
+124:       </Routes>
+125:     </Suspense>
+126:   );
+127: }
+###F14 FE package.json
+{
+  "name": "@postyar/frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.64.1",
+    "react": "^18.3.1",
+    "react-date-object": "^2.1.9",
+    "react-dom": "^18.3.1",
+    "react-multi-date-picker": "^4.5.2",
+    "react-router-dom": "^6.28.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7"
+  }
+}
+###F15 FE greps
+--- generic error message source ---
+/home/postyarh/postelrobbal/frontend/src/lib/api.ts:102:      'پاسخ دریافتی از سرور معتبر نیست. دوباره تلاش کنید؛ در صورت تکرار، موضوع را به پشتیبانی اطلاع دهید.',
+--- rubika link patterns in FE ---
+/home/postyarh/postelrobbal/frontend/src/components/PlatformIcons.tsx:7: * - Rubika:   official cube logo from rubika.ir/logo
+/home/postyarh/postelrobbal/frontend/src/lib/channelButtons.ts:56:    case 'RUBIKA_ID': return `https://rubika.ir/${normalized}`;
+/home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettingsOfficialBots.tsx:9:/* روبیکا: botapi.rubika.ir/v3 — ثبت با updateBotEndpoints (گام ۱).    */
+/home/postyarh/postelrobbal/frontend/src/pages/dashboard/Channels.tsx:563:                  Rubika در API عمومی راهی برای تبدیل نام‌کاربری کانال به chat_id تعریف نکرده است. در پیام وبهوک، شناسهٔ کانال در <code dir="ltr">update.chat_id</code> قرار می‌گیرد. لینک عمومی <code dir="ltr">rubika.ir/…</code> یا <code dir="ltr">@نام‌کاربری</code> خود chat_id نیست. اگر لینک مستقیم <code dir="ltr">web.rubika.ir/#c=…</code> را دارید، می‌توانید همان را وارد کنید؛ پُست‌یار بخش شناسه را استخراج و سپس با <code dir="ltr">getChat</code> تأیید می‌کند.
+/home/postyarh/postelrobbal/frontend/src/pages/dashboard/Channels.tsx:566:                  <Input dir="ltr" value={manualChatId} error={Boolean(formError)} onChange={(e) => setManualChatId(e.target.value)} placeholder="c0… یا https://web.rubika.ir/#c=…" />
+/home/postyarh/postelrobbal/frontend/src/pages/dashboard/Help.tsx:264:  ['رابط ربات روبیکا', 'https://rubika.ir/botapi'],
+/home/postyarh/postelrobbal/frontend/src/pages/dashboard/Help.tsx:286:      { id: 'guide-rubika', title: 'اتصال کانال روبیکا', what: 'در روبیکا، لینک عمومی rubika.ir/… یا @نام‌کاربری خودِ chat_id نیست؛ برای همین پُست‌یار شناسایی خودکار دارد: ربات شما را داخل کانال می‌گذارید و دستور شناسایی را در همان کانال می‌فرستید.', steps: ['ابتدا یک ربات روبیکا با وبهوک بسازید و در صفحهٔ «ربات‌ها» ثبت و فعال کنید.', 'روی «+ اتصال کانال جدید» بزنید و پلتفرم «روبیکا» را انتخاب کنید.', 'ربات فعال روبیکا را انتخاب و «شناسایی و اتصال کانال» را بزنید.', 'دستور ساخته‌شده (مثلاً /postyar-connect ABC123) را کپی و داخل همان کانال روبیکا بفرستید؛ ربات باید در کانال ادمین باشد.', 'وضعیت را در همین پنجره دنبال کنید تا پیام موفقیت نشان داده شود.', 'روش دستی (در صورت نیاز): لینک مستقیم web.rubika.ir/#c=… یا خود chat_id را در بخش «اتصال با chat_id» وارد کنید.'], warning: 'اگر رباتِ داخل کانال ادمین نباشد، پیام دستور شناسایی هرگز به پُست‌یار نمی‌رسد و درخواست بعد از ۱۰ دقیقه منقضی می‌شود؛ قبل از ارسال دستور، ادمین‌کردن را چک کنید.', image: 'channelsModal' },
+/home/postyarh/postelrobbal/frontend/src/pages/dashboard/Help.tsx:335:      { id: 'bots-rubika', title: 'ساخت Bot در Rubika؛ گام‌به‌گام', what: 'مستندات رسمی Rubika مسیر ساخت را با BotFather معرفی می‌کند و API اصلی آن `https://botapi.rubika.ir/v3/{token}/{method}` است. پروژهٔ پُست‌یار برای Provider روبیکا از getMe برای بررسی هویت Bot استفاده می‌کند.', steps: ['Rubika را باز کنید.', 'BotFather روبیکا را باز کنید.', 'فرآیند ساخت Bot را طبق منوی جاری انجام دهید.', 'Token دریافت‌شده را امن نگه دارید.', 'اگر Bot برای دریافت پیام‌های لازم به تنظیمات اضافی نیاز دارد، آن تنظیمات را در BotFather انجام دهید.', 'در پُست‌یار پلتفرم Rubika را انتخاب و Token را ثبت کنید.', 'Verify را اجرا کنید.'], warning: 'مستندات Rubika صراحتاً Token را پیش‌نیاز فراخوانی API می‌داند؛ Token را داخل آموزش عمومی یا Screenshot واقعی قرار ندهید.' , image: 'botsModal' },
+/home/postyarh/postelrobbal/frontend/src/pages/dashboard/Help.tsx:517:  ['Rubika', 'ساخت Bot در روبیکا از BotFather انجام می‌شود؛ مستندات Bot API روبیکا مرجع فنی است.', 'https://rubika.ir/botapi'],
+###F16 wordpress/woocommerce backend modules
+/home/postyarh/postelrobbal/app/src/app/routes.ts
+/home/postyarh/postelrobbal/app/src/workers/dispatcher.ts
+/home/postyarh/postelrobbal/app/src/workers/scheduler.tick.ts
+/home/postyarh/postelrobbal/app/src/workers/delivery.worker.ts
+/home/postyarh/postelrobbal/app/src/modules/wordpress/campaign.service.ts
+/home/postyarh/postelrobbal/app/src/modules/wordpress/wordpress.routes.ts
+/home/postyarh/postelrobbal/app/src/modules/wordpress/wordpress.service.ts
+/home/postyarh/postelrobbal/app/src/modules/analytics/analytics.routes.ts
+###F16a module head 130: /home/postyarh/postelrobbal/app/src/workers/scheduler.tick.ts
+1: import { and, eq, gt, inArray, isNull, lt, lte, ne, or, sql } from 'drizzle-orm';
+2: import { getDb } from '../db/client.js';
+3: import { goldConfigs, outboxEvents, plans, postTargets, posts, subscriptions } from '../db/schema.js';
+4: import { outboxRow } from '../core/outbox.js';
+5: import { enqueue } from '../queue/queues.js';
+6: import { emitEvent } from '../core/events.js';
+7: import { createLogger } from '../core/logger.js';
+8: import { createExpiryWarning } from '../modules/notifications/delivery.js';
+9: import { refreshPostAggregate } from '../core/post-aggregate.js';
+10: import { runGoldCheck } from '../modules/gold/gold.service.js';
+11: import { runDueCampaigns } from '../modules/wordpress/campaign.service.js';
+12: import { sweepExpiredSessions } from '../security/sessions.js';
+13: import { materializeNextRecurrenceInstance } from '../modules/publishing/post.service.js';
+14: 
+15: /**
+16:  * Scheduler tick (§126-127): claim due work into queues, then exit. Every
+17:  * section is bounded (LIMIT 500) and idempotent — state flips are guarded by
+18:  * a WHERE clause so a re-run tick can never double-claim.
+19:  */
+20: 
+21: const log = createLogger('scheduler-tick');
+22: const SECTION_LIMIT = 500;
+23: 
+24: function affectedRowsOf(result: unknown): number {
+25:   if (Array.isArray(result)) {
+26:     const head = result[0] as { affectedRows?: number } | undefined;
+27:     return typeof head?.affectedRows === 'number' ? head.affectedRows : 0;
+28:   }
+29:   const head = result as { affectedRows?: number } | undefined;
+30:   return typeof head?.affectedRows === 'number' ? head.affectedRows : 0;
+31: }
+32: 
+33: export interface SchedulerTickResult {
+34:   scheduledPosts: number;
+35:   retries: number;
+36:   goldRuns: number;
+37:   expiryChecks: number;
+38:   campaignRuns: number;
+39: }
+40: 
+41: export interface DeliveryRecoveryTickResult {
+42:   scheduledPosts: number;
+43:   retries: number;
+44:   pendingRecoveries: number;
+45: }
+46: 
+47: /**
+48:  * Delivery-lane recovery is independent from maintenance-heavy scheduler work.
+49:  * The worker runs it every 30 seconds as a safety net; the scheduler runs it
+50:  * once per minute as the normal clock. Every state transition is conditional
+51:  * so overlapping ticks converge without double-claiming.
+52:  */
+53: export async function runDeliveryRecoveryTick(now = new Date()): Promise<DeliveryRecoveryTickResult> {
+54:   const db = getDb();
+55:   let scheduledPosts = 0;
+56:   let retries = 0;
+57:   let pendingRecoveries = 0;
+58: 
+59:   // Due scheduled posts → QUEUED + outbox row (relayed to per-target jobs).
+60:   // For recurring posts (P1-2) the next occurrence is materialized inside the
+61:   // SAME transaction as the state flip, so a crash/restart can neither
+62:   // duplicate nor lose the series; the unique (source, index) key makes any
+63:   // concurrent attempt a no-op.
+64:   const duePosts = await db
+65:     .select({ id: posts.id })
+66:     .from(posts)
+67:     .where(and(eq(posts.state, 'SCHEDULED'), lte(posts.scheduledAt, now)))
+68:     .limit(SECTION_LIMIT);
+69:   for (const due of duePosts) {
+70:     await db.transaction(async (tx) => {
+71:       const [dueRow] = await tx
+72:         .select({
+73:           id: posts.id,
+74:           tenantId: posts.tenantId,
+75:           title: posts.title,
+76:           body: posts.body,
+77:           parseMode: posts.parseMode,
+78:           mediaId: posts.mediaId,
+79:           mediaIds: posts.mediaIds,
+80:           buttonsJson: posts.buttonsJson,
+81:           source: posts.source,
+82:           scheduledAt: posts.scheduledAt,
+83:           recurrenceJson: posts.recurrenceJson,
+84:           recurrenceSourceId: posts.recurrenceSourceId,
+85:           recurrenceIndex: posts.recurrenceIndex,
+86:         })
+87:         .from(posts)
+88:         .where(eq(posts.id, due.id))
+89:         .limit(1)
+90:         .for('update');
+91:       if (!dueRow) return false;
+92:       const flipped = await tx
+93:         .update(posts)
+94:         .set({ state: 'QUEUED' })
+95:         .where(and(eq(posts.id, due.id), eq(posts.state, 'SCHEDULED')));
+96:       if (affectedRowsOf(flipped) === 0) return false;
+97:       await tx.insert(outboxEvents).values(
+98:         outboxRow({ aggregateType: 'post', aggregateId: due.id, eventType: 'post.publish', payload: {} })
+99:       );
+100:       // Atomic series advance: any materialization failure rolls the whole
+101:       // claim back, the instance stays SCHEDULED and the next tick retries —
+102:       // the series can never be half-advanced.
+103:       if (dueRow.recurrenceJson && dueRow.scheduledAt) {
+104:         await materializeNextRecurrenceInstance(tx, { ...dueRow, scheduledAt: dueRow.scheduledAt });
+105:       }
+106:       return true;
+107:     }).then(async (claimed) => {
+108:       if (claimed) {
+109:         scheduledPosts++;
+110:         // If every scheduled destination was already SENT, there is no delivery
+111:         // work to queue; restore the aggregate instead of leaving QUEUED forever.
+112:         const [pendingTarget] = await db
+113:           .select({ id: postTargets.id })
+114:           .from(postTargets)
+115:           .where(and(eq(postTargets.postId, due.id), eq(postTargets.state, 'PENDING')))
+116:           .limit(1);
+117:         if (!pendingTarget) await refreshPostAggregate(due.id);
+118:       }
+119:     });
+120:   }
+121: 
+122: 
+123:   // Recovery lane: every tick re-enqueues undelivered targets of queued or
+124:   // partially-started posts. This is deliberately DB-driven, so an interrupted
+125:   // Redis enqueue/outbox relay cannot strand a post in «در انتظار ارسال».
+126:   const queuedTargets = await db
+127:     .select({ id: postTargets.id, updatedAt: postTargets.updatedAt })
+128:     .from(postTargets)
+129:     .innerJoin(posts, eq(posts.id, postTargets.postId))
+130:     .where(
+###F17 .htaccess + deep-link check
+# Postyar static SPA + public SEO pages (cPanel/LiteSpeed compatible).
+# Canonical origin: HTTPS apex. Keep this before any app-path exceptions.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Normalize www/other hosts to the canonical apex over HTTPS.
+  RewriteCond %{HTTP_HOST} !^postyarhub\.ir(?::443)?$ [NC]
+  RewriteRule ^ https://postyarhub.ir%{REQUEST_URI} [R=301,L,NE]
+
+  # Normalize plaintext HTTP. Honor a trusted HTTPS forwarding header if present.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+  RewriteRule ^ https://postyarhub.ir%{REQUEST_URI} [R=301,L,NE]
+
+  # API and health endpoints are handled by the Node app; never route them to SPA.
+  RewriteCond %{REQUEST_URI} ^/(api|health)(/|$)
+  RewriteRule . - [L]
+
+  # Serve the root entry directly.
+# POSTYAR_AUTH_REACT_ROUTES_R12
+  RewriteRule ^login/?$ /index.html [L]
+  RewriteRule ^register/?$ /index.html [L]
+  RewriteRule ^reset-password/?$ /index.html [L]
+  RewriteRule ^index\.html$ - [L]
+
+  # Existing React SPA routes only. Static SEO directories/files bypass these rules.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(terms|payment/result|dashboard|dashboard/(channels|posts|posts/new|posts/[A-Za-z0-9_-]+(/edit)?|bots|bots/[A-Za-z0-9_-]+|workflows|workflows/new|ai|woocommerce|campaigns|gold|analytics|subscription|wallet|referrals|notifications|settings|support|help|surveys))/?$ /index.html [L]
+
+  # Admin routes are registered as a separate top-level React route group.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^dashboard/admin(/(users|plans|payments|gateways|sms|email|channels|bots|broadcast|tickets|support-team|surveys|logs|settings(/(general|ai|gold|referral|security))?))?/?$ /index.html [L]
+
+  # Unknown non-file/non-directory routes must not silently return the homepage with HTTP 200.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ - [R=404,L]
+</IfModule>
+
+ErrorDocument 404 /404.html
+
+# Never list or expose hidden files.
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+# Long-cache hashed build assets.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# Browser-side hardening.
+<IfModule mod_setenvif.c>
+  SetEnvIf Request_URI "^/(dashboard|payment/result)(/|$)" POSTYAR_NOINDEX=1
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Robots-Tag "noindex, nofollow" env=POSTYAR_NOINDEX
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set X-Frame-Options "DENY"
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data: blob: https://trustseal.enamad.ir; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self' blob:;"
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+  </FilesMatch>
+</IfModule>
+
+Options -Indexes
+DirectoryIndex index.html index.php
+
+# POSTYAR_AUTH_NOINDEX_R12_ADDITIVE_POLICY
+<IfModule mod_setenvif.c>
+deep-link / -> 200
+deep-link /dashboard -> 200
+deep-link /dashboard/channels -> 200
+deep-link /dashboard/admin/settings/official-bots -> 404
+deep-link /login -> 200
+###F18 AdminLayout.tsx head 70
+1: import { useCallback, useEffect, useRef, useState } from 'react';
+2: import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+3: import { useAuth } from '../lib/auth';
+4: import { PageLoading } from '../components/ui';
+5: import { NavIcon } from '../components/icons';
+6: import { ADMIN_SECTIONS } from '../pages/admin/shared';
+7: import { useToast } from '../lib/toast';
+8: import { ClockChip } from '../components/ClockChip';
+9: import { AdminBell } from '../components/AdminBell';
+10: import '../styles/admin.css';
+11: 
+12: /* ------------------------------------------------------------------ */
+13: /* Admin shell (Tasks 16-b + 17-b): a COMPLETE standalone RTL app      */
+14: /* shell mounted at /dashboard/admin (top-level route — no longer      */
+15: /* nested inside DashboardLayout, so the user sidebar never renders    */
+16: /* alongside it). Own topbar, own grouped sidebar (≥1024px), own       */
+17: /* off-canvas drawer (<1024px), own footer.                            */
+18: /* ------------------------------------------------------------------ */
+19: 
+20: function AdminNav({ collapsed = false }: { collapsed?: boolean }) {
+21:   return (
+22:     <>
+23:       {ADMIN_SECTIONS.map((g) => (
+24:         <div className="adm-group" key={g.group}>
+25:           <div className="adm-group__title">{g.group}</div>
+26:           {g.items.map((s) => (
+27:             <NavLink
+28:               key={s.to}
+29:               to={s.to}
+30:               end={s.end}
+31:               className={({ isActive }) => `adm-nav__item${isActive ? ' is-active' : ''}`}
+32:               data-tooltip={collapsed ? s.label : undefined}
+33:               title={collapsed ? s.label : undefined}
+34:               aria-label={s.label}
+35:             >
+36:               <span className="adm-nav__icon-box" data-nav-icon={s.icon}>
+37:                 <NavIcon name={s.icon} size={19} />
+38:               </span>
+39:               <span className="adm-nav__label">{s.label}</span>
+40:               <span className="adm-nav__short">{s.short}</span>
+41:             </NavLink>
+42:           ))}
+43:         </div>
+44:       ))}
+45:     </>
+46:   );
+47: }
+48: 
+49: export default function AdminLayout() {
+50:   const { loading, me, logout } = useAuth();
+51:   const location = useLocation();
+52:   const navigate = useNavigate();
+53:   const toast = useToast();
+54: 
+55:   const [drawerOpen, setDrawerOpen] = useState(false);
+56:   const [drawerClosing, setDrawerClosing] = useState(false);
+57:   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+58:     if (typeof window === 'undefined') return false;
+59:     try { return window.localStorage.getItem('postyar-admin-sidebar-collapsed') === '1'; }
+60:     catch { return false; }
+61:   });
+62:   const panelRef = useRef<HTMLDivElement>(null);
+63: 
+64:   useEffect(() => {
+65:     try {
+66:       window.localStorage.setItem('postyar-admin-sidebar-collapsed', sidebarCollapsed ? '1' : '0');
+67:     } catch {
+68:       // Collapse still works for the current session when storage is unavailable.
+69:     }
+70:   }, [sidebarCollapsed]);
+###F19 api client locate + head
+api client file: /home/postyarh/postelrobbal/frontend/src/lib/api.ts
+1: /**
+2:  * Typed API client. Session = HttpOnly cookie (never localStorage, §40).
+3:  * CSRF token (not auth material) held in memory/sessionStorage.
+4:  */
+5: export interface ApiError {
+6:   code: string;
+7:   message: string;
+8:   requestId?: string;
+9: }
+10: 
+11: export class ApiRequestError extends Error {
+12:   readonly code: string;
+13:   readonly status: number;
+14:   readonly requestId?: string;
+15:   constructor(code: string, message: string, status: number, requestId?: string | null) {
+16:     super(message);
+17:     this.name = 'ApiRequestError';
+18:     this.code = code;
+19:     this.status = status;
+20:     this.requestId = requestId ?? undefined;
+21:   }
+22: }
+23: 
+24: let csrfToken: string | null = sessionStorage.getItem('py_csrf');
+25: 
+26: export function setCsrfToken(token: string | null | undefined): void {
+27:   csrfToken = token ?? null;
+28:   if (token) sessionStorage.setItem('py_csrf', token);
+29:   else sessionStorage.removeItem('py_csrf');
+30: }
+31: 
+32: export function getCsrfToken(): string | null {
+33:   return csrfToken;
+34: }
+35: 
+36: interface RequestOptions {
+37:   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+38:   body?: unknown;
+39:   formData?: FormData;
+40: }
+41: 
+42: function isRecord(value: unknown): value is Record<string, unknown> {
+43:   return value !== null && typeof value === 'object' && !Array.isArray(value);
+44: }
+45: 
+46: async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+47:   const headers: Record<string, string> = { accept: 'application/json' };
+48:   if (options.body !== undefined) headers['content-type'] = 'application/json';
+49:   if (csrfToken && options.method && options.method !== 'GET') {
+50:     headers['x-csrf-token'] = csrfToken;
+51:   }
+52: 
+53:   let res: Response;
+54:   try {
+55:     res = await fetch(path, {
+56:       method: options.method ?? 'GET',
+57:       headers,
+58:       credentials: 'include',
+59:       body: options.formData
+60:         ? options.formData
+61:         : options.body !== undefined
+62:           ? JSON.stringify(options.body)
+63:           : undefined,
+64:     });
+65:   } catch {
+66:     // Browser fetch rejects with a native TypeError for connectivity, DNS,
+67:     // TLS and browser-level request failures. Normalize it so callers never
+68:     // collapse these failures into an unrelated generic runtime error.
+69:     throw new ApiRequestError(
+70:       'NETWORK_ERROR',
+71:       'ارتباط با سرور برقرار نشد. اتصال را بررسی کنید و دوباره تلاش کنید.',
+72:       0,
+73:     );
+74:   }
+75: 
+76:   let payload: unknown = null;
+77:   let invalidJson = false;
+78:   try {
+79:     payload = await res.json();
+80:   } catch {
+81:     invalidJson = true;
+82:   }
+83: 
+84:   const envelope = isRecord(payload) ? payload : null;
+85:   const rawError = envelope && isRecord(envelope.error) ? envelope.error : null;
+86:   const apiError = rawError as Partial<ApiError> | null;
+87: 
+88:   if (!res.ok) {
+89:     const code = apiError?.code ?? (res.status === 401 ? 'AUTH_REQUIRED' : res.status === 403 ? 'FORBIDDEN' : res.status === 404 ? 'NOT_FOUND' : res.status === 429 ? 'RATE_LIMITED' : 'SERVER_ERROR');
+90:     const message = apiError?.code === 'INTERNAL_ERROR'
+91:       ? 'این عملیات در سرور کامل نشد؛ دوباره از همین بخش تلاش کنید و در صورت تکرار شناسه پیگیری را به پشتیبانی بدهید.'
+92:       : (apiError?.message ?? (res.status === 401 ? 'نشست شما منقضی شده است؛ دوباره وارد شوید.' : res.status === 403 ? 'دسترسی به این بخش مجاز نیست.' : res.status === 404 ? 'منبع موردنظر یافت نشد.' : res.status === 429 ? 'تعداد درخواست‌ها زیاد است؛ چند لحظه بعد دوباره تلاش کنید.' : 'عملیات در سرور کامل نشد؛ دوباره تلاش کنید.'));
+93:     throw new ApiRequestError(code, message, res.status, apiError?.requestId);
+94:   }
+95: 
+96:   // A 2xx response is not necessarily a valid API response (for example,
+97:   // an HTML fallback page can be served with status 200). Do not return
+98:   // undefined and let a page crash later while dereferencing `data`.
+99:   if (invalidJson || !envelope || !Object.prototype.hasOwnProperty.call(envelope, 'data')) {
+100:     throw new ApiRequestError(
+101:       'INVALID_API_RESPONSE',
+102:       'پاسخ دریافتی از سرور معتبر نیست. دوباره تلاش کنید؛ در صورت تکرار، موضوع را به پشتیبانی اطلاع دهید.',
+103:       res.status,
+104:     );
+105:   }
+106: 
+107:   if (envelope.success === false) {
+108:     throw new ApiRequestError(
+109:       typeof apiError?.code === 'string' ? apiError.code : 'API_OPERATION_FAILED',
+110:       typeof apiError?.message === 'string' ? apiError.message : 'عملیات در سرور کامل نشد؛ دوباره تلاش کنید.',
+111:       res.status,
+112:       apiError?.requestId,
+113:     );
+114:   }
+115: 
+116:   return envelope.data as T;
+117: }
+118: 
+119: export const api = {
+120:   get: <T>(path: string) => request<T>(path),
