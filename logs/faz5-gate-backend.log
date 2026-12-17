@@ -1,0 +1,36 @@
+
+> @postyar/app@1.0.0 build
+> tsc -p tsconfig.build.json
+
+src/modules/admin/system-settings.service.ts(988,5): error TS2353: Object literal may only specify known properties, and 'rubika' does not exist in type 'OfficialBotsSettingsDto'.
+src/modules/admin/system-settings.service.ts(999,15): error TS7053: Element implicitly has an 'any' type because expression of type '"telegram" | "bale" | "rubika"' can't be used to index type 'OfficialBotsSettingsPatch'.
+  Property 'rubika' does not exist on type 'OfficialBotsSettingsPatch'.
+src/modules/channels/official-bot.service.ts(163,9): error TS2769: No overload matches this call.
+  Overload 1 of 3, '(left: MySqlColumn<{ name: "platform"; tableName: "official_bot_bindings"; dataType: "string"; columnType: "MySqlEnumColumn"; data: "telegram" | "bale"; driverParam: string; notNull: true; hasDefault: false; ... 6 more ...; generated: undefined; }, {}, {}>, right: SQLWrapper | ... 1 more ... | "bale"): SQL<...>', gave the following error.
+    Argument of type 'OfficialBotPlatform' is not assignable to parameter of type 'SQLWrapper | "telegram" | "bale"'.
+      Type '"rubika"' is not assignable to type 'SQLWrapper | "telegram" | "bale"'.
+  Overload 2 of 3, '(left: Aliased<"telegram" | "bale" | "rubika">, right: SQLWrapper | "telegram" | "bale" | "rubika"): SQL<unknown>', gave the following error.
+    Argument of type 'MySqlColumn<{ name: "platform"; tableName: "official_bot_bindings"; dataType: "string"; columnType: "MySqlEnumColumn"; data: "telegram" | "bale"; driverParam: string; notNull: true; hasDefault: false; ... 6 more ...; generated: undefined; }, {}, {}>' is not assignable to parameter of type 'Aliased<"telegram" | "bale" | "rubika">'.
+      Type 'MySqlColumn<{ name: "platform"; tableName: "official_bot_bindings"; dataType: "string"; columnType: "MySqlEnumColumn"; data: "telegram" | "bale"; driverParam: string; notNull: true; hasDefault: false; ... 6 more ...; generated: undefined; }, {}, {}>' is missing the following properties from type 'Aliased<"telegram" | "bale" | "rubika">': sql, fieldAlias
+  Overload 3 of 3, '(left: never, right: unknown): SQL<unknown>', gave the following error.
+    Argument of type 'MySqlColumn<{ name: "platform"; tableName: "official_bot_bindings"; dataType: "string"; columnType: "MySqlEnumColumn"; data: "telegram" | "bale"; driverParam: string; notNull: true; hasDefault: false; ... 6 more ...; generated: undefined; }, {}, {}>' is not assignable to parameter of type 'never'.
+src/modules/channels/official-bot.service.ts(176,40): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(value: { id: string | SQL<unknown> | Placeholder<string, any>; expiresAt: Date | SQL<unknown> | Placeholder<string, any>; tenantId: string | SQL<unknown> | Placeholder<...>; ... 12 more ...; consumedAt?: Date | ... 3 more ... | undefined; }): MySqlInsertBase<...>', gave the following error.
+    Type 'Platform' is not assignable to type 'SQL<unknown> | "telegram" | "bale" | Placeholder<string, any>'.
+      Type '"rubika"' is not assignable to type 'SQL<unknown> | "telegram" | "bale" | Placeholder<string, any>'.
+  Overload 2 of 2, '(values: { id: string | SQL<unknown> | Placeholder<string, any>; expiresAt: Date | SQL<unknown> | Placeholder<string, any>; tenantId: string | SQL<unknown> | Placeholder<...>; ... 12 more ...; consumedAt?: Date | ... 3 more ... | undefined; }[]): MySqlInsertBase<...>', gave the following error.
+    Object literal may only specify known properties, and 'id' does not exist in type '{ id: string | SQL<unknown> | Placeholder<string, any>; expiresAt: Date | SQL<unknown> | Placeholder<string, any>; tenantId: string | SQL<unknown> | Placeholder<...>; ... 12 more ...; consumedAt?: Date | ... 3 more ... | undefined; }[]'.
+src/modules/channels/official-bot.service.ts(371,11): error TS2769: No overload matches this call.
+  Overload 1 of 3, '(left: MySqlColumn<{ name: "platform"; tableName: "official_bot_bindings"; dataType: "string"; columnType: "MySqlEnumColumn"; data: "telegram" | "bale"; driverParam: string; notNull: true; hasDefault: false; ... 6 more ...; generated: undefined; }, {}, {}>, right: SQLWrapper | ... 1 more ... | "bale"): SQL<...>', gave the following error.
+    Argument of type 'OfficialBotPlatform' is not assignable to parameter of type 'SQLWrapper | "telegram" | "bale"'.
+      Type '"rubika"' is not assignable to type 'SQLWrapper | "telegram" | "bale"'.
+  Overload 2 of 3, '(left: Aliased<"telegram" | "bale" | "rubika">, right: SQLWrapper | "telegram" | "bale" | "rubika"): SQL<unknown>', gave the following error.
+    Argument of type 'MySqlColumn<{ name: "platform"; tableName: "official_bot_bindings"; dataType: "string"; columnType: "MySqlEnumColumn"; data: "telegram" | "bale"; driverParam: string; notNull: true; hasDefault: false; ... 6 more ...; generated: undefined; }, {}, {}>' is not assignable to parameter of type 'Aliased<"telegram" | "bale" | "rubika">'.
+      Type 'MySqlColumn<{ name: "platform"; tableName: "official_bot_bindings"; dataType: "string"; columnType: "MySqlEnumColumn"; data: "telegram" | "bale"; driverParam: string; notNull: true; hasDefault: false; ... 6 more ...; generated: undefined; }, {}, {}>' is missing the following properties from type 'Aliased<"telegram" | "bale" | "rubika">': sql, fieldAlias
+  Overload 3 of 3, '(left: never, right: unknown): SQL<unknown>', gave the following error.
+    Argument of type 'MySqlColumn<{ name: "platform"; tableName: "official_bot_bindings"; dataType: "string"; columnType: "MySqlEnumColumn"; data: "telegram" | "bale"; driverParam: string; notNull: true; hasDefault: false; ... 6 more ...; generated: undefined; }, {}, {}>' is not assignable to parameter of type 'never'.
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -1,0 +1,17 @@
+anchor[sys:const]=1  (/home/postyarh/postelrobbal/app/src/modules/admin/system-settings.service.ts)
+anchor[sys:shim]=2  (/home/postyarh/postelrobbal/app/src/modules/admin/system-settings.service.ts)
+anchor[sys:get-bale]=1  (/home/postyarh/postelrobbal/app/src/modules/admin/system-settings.service.ts)
+anchor[obs:ptype]=1  (/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts)
+anchor[obs:extract-anchor]=1  (/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts)
+anchor[obs:handle-anchor]=1  (/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts)
+anchor[obs:wtype]=1  (/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts)
+anchor[obs:register-anchor]=1  (/home/postyarh/postelrobbal/app/src/modules/channels/official-bot.service.ts)
+anchor[crt:enum]=1  (/home/postyarh/postelrobbal/app/src/modules/channels/channel.routes.ts)
+anchor[adr:whitelist]=1  (/home/postyarh/postelrobbal/app/src/modules/admin/admin.routes.ts)
+--- schema files containing official_bot_bindings ---
+/home/postyarh/postelrobbal/app/src/db/schema.ts
+--- FE target files ---
+OK  /home/postyarh/postelrobbal/frontend/src/pages/admin/AdminSettingsOfficialBots.tsx
+OK  /home/postyarh/postelrobbal/frontend/src/pages/dashboard/WooCommerce.tsx
+OK  /home/postyarh/postelrobbal/frontend/src/pages/dashboard/Channels.tsx
+OK  /home/postyarh/postelrobbal/frontend/src/layouts/AdminLayout.tsx

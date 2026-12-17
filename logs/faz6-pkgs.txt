@@ -1,0 +1,4 @@
+/home/postyarh/postelrobbal/api/package.json
+/home/postyarh/postelrobbal/app/package.json
+/home/postyarh/postelrobbal/frontend/.frontend-deps/package.json
+/home/postyarh/postelrobbal/frontend/package.json

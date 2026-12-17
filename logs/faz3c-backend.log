@@ -1,0 +1,7 @@
+
+> @postyar/app@1.0.0 build
+> tsc -p tsconfig.build.json
+
+src/modules/admin/admin.routes.ts(487,3): error TS1005: ',' expected.
+src/modules/admin/admin.routes.ts(515,3): error TS1005: ',' expected.
+src/modules/admin/admin.routes.ts(530,5): error TS1005: ')' expected.

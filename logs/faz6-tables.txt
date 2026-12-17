@@ -1,0 +1,17 @@
+users
+sessions
+password_reset_tokens
+plans
+subscriptions
+channel_registry
+channels
+official_bot_bindings
+bots
+bot_users
+bot_conversations
+bot_messages
+bot_commands
+bot_keywords
+workflows
+workflow_runs
+bot_events

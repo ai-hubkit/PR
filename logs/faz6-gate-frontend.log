@@ -1,0 +1,6 @@
+
+> @postyar/frontend@1.0.0 build
+> tsc --noEmit && vite build
+
+src/pages/dashboard/Channels.tsx(462,31): error TS2322: Type '"telegram" | "bale" | "rubika" | "eitaa" | "whatsapp"' is not assignable to type '"telegram" | "bale" | "rubika"'.
+  Type '"eitaa"' is not assignable to type '"telegram" | "bale" | "rubika"'.

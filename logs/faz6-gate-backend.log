@@ -1,0 +1,5 @@
+
+> @postyar/app@1.0.0 build
+> tsc -p tsconfig.build.json
+
+src/modules/admin/system-settings.service.ts(989,5): error TS2353: Object literal may only specify known properties, and 'rubika' does not exist in type 'OfficialBotsSettingsDto'.

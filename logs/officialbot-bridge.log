@@ -1,0 +1,1729 @@
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v22.23.5
+2026-12-11T13:48:52.706Z cycle done offset=953997949 delivered=0
+2026-12-11T13:49:15.749Z delivered update 953997949 HTTP 200
+2026-12-11T13:49:41.105Z cycle done offset=953997950 delivered=1
+2026-12-11T13:50:04.263Z delivered update 953997950 HTTP 200
+2026-12-11T13:50:29.387Z cycle done offset=953997951 delivered=1
+2026-12-11T13:51:53.649Z cycle done offset=953997951 delivered=0
+2026-12-11T13:52:53.368Z cycle done offset=953997951 delivered=0
+2026-12-11T13:53:53.178Z cycle done offset=953997951 delivered=0
+2026-12-11T13:54:53.383Z cycle done offset=953997951 delivered=0
+2026-12-11T13:55:53.444Z cycle done offset=953997951 delivered=0
+2026-12-11T13:56:53.189Z cycle done offset=953997951 delivered=0
+2026-12-11T13:57:53.289Z cycle done offset=953997951 delivered=0
+2026-12-11T13:58:53.145Z cycle done offset=953997951 delivered=0
+2026-12-11T13:59:52.962Z cycle done offset=953997951 delivered=0
+2026-12-11T14:00:54.106Z cycle done offset=953997951 delivered=0
+2026-12-11T14:01:52.702Z cycle done offset=953997951 delivered=0
+2026-12-11T14:02:52.900Z cycle done offset=953997951 delivered=0
+2026-12-11T14:03:53.804Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.telegram.org:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:2825:28)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:2806:11)
+      at process.processImmediate (node:internal/timers:484:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT',
+    [Symbol(undici.error.UND_ERR)]: true,
+    [Symbol(undici.error.UND_ERR_CONNECT_TIMEOUT)]: true
+  }
+}
+
+Node.js v22.23.5
+2026-12-11T14:05:53.684Z cycle done offset=953997951 delivered=0
+2026-12-11T14:06:53.540Z cycle done offset=953997951 delivered=0
+2026-12-11T14:07:53.818Z cycle done offset=953997951 delivered=0
+2026-12-11T14:09:01.018Z cycle done offset=953997951 delivered=0
+2026-12-11T14:09:52.892Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.telegram.org:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:2825:28)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:2806:11)
+      at process.processImmediate (node:internal/timers:484:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT',
+    [Symbol(undici.error.UND_ERR)]: true,
+    [Symbol(undici.error.UND_ERR_CONNECT_TIMEOUT)]: true
+  }
+}
+
+Node.js v22.23.5
+2026-12-11T14:11:53.685Z cycle done offset=953997951 delivered=0
+2026-12-11T14:12:53.639Z cycle done offset=953997951 delivered=0
+2026-12-11T14:13:53.592Z cycle done offset=953997951 delivered=0
+2026-12-11T14:14:29.734Z getUpdates network error: TypeError: fetch failed
+2026-12-11T14:14:29.736Z cycle done offset=953997951 delivered=0
+2026-12-11T14:15:53.848Z cycle done offset=953997951 delivered=0
+2026-12-11T14:16:53.121Z cycle done offset=953997951 delivered=0
+2026-12-11T14:17:52.865Z cycle done offset=953997951 delivered=0
+2026-12-11T14:18:53.666Z cycle done offset=953997951 delivered=0
+2026-12-11T14:19:53.450Z cycle done offset=953997951 delivered=0
+2026-12-11T14:20:53.525Z cycle done offset=953997951 delivered=0
+2026-12-11T14:21:53.517Z cycle done offset=953997951 delivered=0
+2026-12-11T14:22:53.421Z cycle done offset=953997951 delivered=0
+2026-12-11T14:23:53.143Z cycle done offset=953997951 delivered=0
+2026-12-11T14:24:52.977Z cycle done offset=953997951 delivered=0
+2026-12-11T14:25:53.197Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v22.23.5
+2026-12-11T14:27:56.532Z cycle done offset=953997951 delivered=0
+2026-12-11T14:28:53.511Z cycle done offset=953997951 delivered=0
+2026-12-11T14:29:53.460Z cycle done offset=953997951 delivered=0
+2026-12-11T14:30:54.018Z cycle done offset=953997951 delivered=0
+2026-12-11T14:31:53.416Z cycle done offset=953997951 delivered=0
+2026-12-11T14:32:53.196Z cycle done offset=953997951 delivered=0
+2026-12-11T14:33:53.135Z cycle done offset=953997951 delivered=0
+2026-12-11T14:34:52.874Z cycle done offset=953997951 delivered=0
+2026-12-11T14:35:53.639Z cycle done offset=953997951 delivered=0
+2026-12-11T14:36:03.415Z getUpdates network error: TypeError: fetch failed
+2026-12-11T14:36:03.417Z cycle done offset=953997951 delivered=0
+2026-12-11T14:37:53.545Z cycle done offset=953997951 delivered=0
+2026-12-11T14:38:53.428Z cycle done offset=953997951 delivered=0
+2026-12-11T14:39:38.500Z getUpdates network error: TypeError: fetch failed
+2026-12-11T14:39:38.502Z cycle done offset=953997951 delivered=0
+2026-12-11T14:40:53.869Z cycle done offset=953997951 delivered=0
+2026-12-11T14:41:53.703Z cycle done offset=953997951 delivered=0
+2026-12-11T14:42:53.426Z cycle done offset=953997951 delivered=0
+2026-12-11T14:43:53.173Z cycle done offset=953997951 delivered=0
+2026-12-11T14:44:52.978Z cycle done offset=953997951 delivered=0
+2026-12-11T14:45:53.048Z cycle done offset=953997951 delivered=0
+2026-12-11T14:46:52.955Z cycle done offset=953997951 delivered=0
+2026-12-11T14:47:53.848Z cycle done offset=953997951 delivered=0
+2026-12-11T14:48:53.673Z cycle done offset=953997951 delivered=0
+2026-12-11T14:49:53.404Z cycle done offset=953997951 delivered=0
+2026-12-11T14:50:53.565Z cycle done offset=953997951 delivered=0
+2026-12-11T14:51:53.463Z cycle done offset=953997951 delivered=0
+2026-12-11T14:52:53.860Z cycle done offset=953997951 delivered=0
+2026-12-11T14:53:53.697Z cycle done offset=953997951 delivered=0
+2026-12-11T14:54:53.704Z cycle done offset=953997951 delivered=0
+2026-12-11T14:55:54.027Z cycle done offset=953997951 delivered=0
+2026-12-11T14:56:53.065Z cycle done offset=953997951 delivered=0
+2026-12-11T14:57:53.172Z cycle done offset=953997951 delivered=0
+2026-12-11T14:58:53.041Z cycle done offset=953997951 delivered=0
+2026-12-11T14:59:53.134Z cycle done offset=953997951 delivered=0
+2026-12-11T15:00:53.827Z cycle done offset=953997951 delivered=0
+2026-12-11T15:01:53.789Z cycle done offset=953997951 delivered=0
+2026-12-11T15:02:54.055Z cycle done offset=953997951 delivered=0
+2026-12-11T15:03:52.749Z cycle done offset=953997951 delivered=0
+2026-12-11T15:04:53.484Z cycle done offset=953997951 delivered=0
+2026-12-11T15:05:13.154Z getUpdates network error: TypeError: fetch failed
+2026-12-11T15:05:13.156Z cycle done offset=953997951 delivered=0
+2026-12-11T15:06:53.771Z cycle done offset=953997951 delivered=0
+2026-12-11T15:07:53.674Z cycle done offset=953997951 delivered=0
+2026-12-11T15:08:53.844Z cycle done offset=953997951 delivered=0
+2026-12-11T15:09:54.000Z cycle done offset=953997951 delivered=0
+2026-12-11T15:10:53.129Z cycle done offset=953997951 delivered=0
+2026-12-11T15:11:53.187Z cycle done offset=953997951 delivered=0
+2026-12-11T15:12:53.453Z cycle done offset=953997951 delivered=0
+2026-12-11T15:13:53.957Z cycle done offset=953997951 delivered=0
+2026-12-11T15:14:54.328Z cycle done offset=953997951 delivered=0
+2026-12-11T15:15:53.695Z cycle done offset=953997951 delivered=0
+2026-12-11T15:16:54.983Z cycle done offset=953997951 delivered=0
+2026-12-11T15:17:53.079Z cycle done offset=953997951 delivered=0
+2026-12-11T15:18:52.997Z cycle done offset=953997951 delivered=0
+2026-12-11T15:19:54.122Z cycle done offset=953997951 delivered=0
+2026-12-11T15:20:53.431Z cycle done offset=953997951 delivered=0
+2026-12-11T15:21:53.396Z cycle done offset=953997951 delivered=0
+2026-12-11T15:22:53.364Z cycle done offset=953997951 delivered=0
+2026-12-11T15:23:53.230Z cycle done offset=953997951 delivered=0
+2026-12-11T15:24:53.228Z cycle done offset=953997951 delivered=0
+2026-12-11T15:25:53.908Z cycle done offset=953997951 delivered=0
+2026-12-11T15:26:53.187Z cycle done offset=953997951 delivered=0
+2026-12-11T15:27:53.080Z cycle done offset=953997951 delivered=0
+2026-12-11T15:28:56.114Z cycle done offset=953997951 delivered=0
+2026-12-11T15:29:52.999Z cycle done offset=953997951 delivered=0
+2026-12-11T15:30:53.496Z cycle done offset=953997951 delivered=0
+2026-12-11T15:31:53.389Z cycle done offset=953997951 delivered=0
+2026-12-11T15:32:53.282Z cycle done offset=953997951 delivered=0
+2026-12-11T15:33:56.757Z cycle done offset=953997951 delivered=0
+2026-12-11T15:34:03.477Z getUpdates network error: TypeError: fetch failed
+2026-12-11T15:34:03.478Z cycle done offset=953997951 delivered=0
+2026-12-11T15:35:53.703Z cycle done offset=953997951 delivered=0
+2026-12-11T15:36:53.802Z cycle done offset=953997951 delivered=0
+2026-12-11T15:37:53.750Z cycle done offset=953997951 delivered=0
+2026-12-11T15:38:53.704Z cycle done offset=953997951 delivered=0
+2026-12-11T15:39:52.920Z cycle done offset=953997951 delivered=0
+2026-12-11T15:40:53.467Z cycle done offset=953997951 delivered=0
+2026-12-11T15:41:53.245Z cycle done offset=953997951 delivered=0
+2026-12-11T15:42:53.684Z cycle done offset=953997951 delivered=0
+2026-12-11T15:43:53.898Z cycle done offset=953997951 delivered=0
+2026-12-11T15:44:53.068Z cycle done offset=953997951 delivered=0
+2026-12-11T15:45:53.215Z cycle done offset=953997951 delivered=0
+2026-12-11T15:46:53.446Z cycle done offset=953997951 delivered=0
+2026-12-11T15:47:53.353Z cycle done offset=953997951 delivered=0
+2026-12-11T15:48:53.518Z cycle done offset=953997951 delivered=0
+2026-12-11T15:49:53.608Z cycle done offset=953997951 delivered=0
+2026-12-11T15:50:53.561Z cycle done offset=953997951 delivered=0
+2026-12-11T15:51:53.632Z cycle done offset=953997951 delivered=0
+2026-12-11T15:52:53.097Z cycle done offset=953997951 delivered=0
+2026-12-11T15:53:53.182Z cycle done offset=953997951 delivered=0
+2026-12-11T15:54:56.257Z cycle done offset=953997951 delivered=0
+2026-12-11T15:55:53.384Z cycle done offset=953997951 delivered=0
+2026-12-11T15:56:53.224Z cycle done offset=953997951 delivered=0
+2026-12-11T15:57:53.189Z cycle done offset=953997951 delivered=0
+2026-12-11T15:58:53.189Z cycle done offset=953997951 delivered=0
+2026-12-11T15:59:53.017Z cycle done offset=953997951 delivered=0
+2026-12-11T16:00:54.125Z cycle done offset=953997951 delivered=0
+2026-12-11T16:01:53.237Z cycle done offset=953997951 delivered=0
+2026-12-11T16:02:53.380Z cycle done offset=953997951 delivered=0
+2026-12-11T16:03:54.385Z cycle done offset=953997951 delivered=0
+2026-12-11T16:04:53.348Z cycle done offset=953997951 delivered=0
+2026-12-11T16:05:53.750Z cycle done offset=953997951 delivered=0
+2026-12-11T16:06:53.638Z cycle done offset=953997951 delivered=0
+2026-12-11T16:07:53.413Z cycle done offset=953997951 delivered=0
+2026-12-11T16:08:53.287Z cycle done offset=953997951 delivered=0
+2026-12-11T16:09:38.401Z getUpdates network error: TypeError: fetch failed
+2026-12-11T16:09:38.403Z cycle done offset=953997951 delivered=0
+2026-12-11T16:10:53.366Z cycle done offset=953997951 delivered=0
+2026-12-11T16:11:53.293Z cycle done offset=953997951 delivered=0
+2026-12-11T16:12:53.425Z cycle done offset=953997951 delivered=0
+2026-12-11T16:13:53.707Z cycle done offset=953997951 delivered=0
+2026-12-11T16:14:53.775Z cycle done offset=953997951 delivered=0
+2026-12-11T16:15:53.949Z cycle done offset=953997951 delivered=0
+2026-12-11T16:16:54.109Z cycle done offset=953997951 delivered=0
+2026-12-11T16:17:54.358Z cycle done offset=953997951 delivered=0
+2026-12-11T16:18:53.457Z cycle done offset=953997951 delivered=0
+2026-12-11T16:19:53.500Z cycle done offset=953997951 delivered=0
+2026-12-11T16:20:54.379Z cycle done offset=953997951 delivered=0
+2026-12-11T16:21:53.221Z cycle done offset=953997951 delivered=0
+2026-12-11T16:22:53.119Z cycle done offset=953997951 delivered=0
+2026-12-11T16:23:52.941Z cycle done offset=953997951 delivered=0
+2026-12-11T16:24:54.011Z cycle done offset=953997951 delivered=0
+2026-12-11T16:25:53.093Z cycle done offset=953997951 delivered=0
+2026-12-11T16:26:53.135Z cycle done offset=953997951 delivered=0
+2026-12-11T16:27:52.939Z cycle done offset=953997951 delivered=0
+2026-12-11T16:28:53.896Z cycle done offset=953997951 delivered=0
+2026-12-11T16:29:53.334Z cycle done offset=953997951 delivered=0
+2026-12-11T16:30:54.009Z cycle done offset=953997951 delivered=0
+2026-12-11T16:32:00.320Z cycle done offset=953997951 delivered=0
+2026-12-11T16:32:53.270Z cycle done offset=953997951 delivered=0
+2026-12-11T16:33:53.539Z cycle done offset=953997951 delivered=0
+2026-12-11T16:35:01.025Z cycle done offset=953997951 delivered=0
+2026-12-11T16:35:53.308Z cycle done offset=953997951 delivered=0
+2026-12-11T16:36:53.447Z cycle done offset=953997951 delivered=0
+2026-12-11T16:37:53.553Z cycle done offset=953997951 delivered=0
+2026-12-11T16:38:53.533Z cycle done offset=953997951 delivered=0
+2026-12-11T16:39:56.708Z cycle done offset=953997951 delivered=0
+2026-12-11T16:40:53.238Z cycle done offset=953997951 delivered=0
+2026-12-11T16:41:53.302Z cycle done offset=953997951 delivered=0
+2026-12-11T16:42:53.165Z cycle done offset=953997951 delivered=0
+2026-12-11T16:43:53.103Z cycle done offset=953997951 delivered=0
+2026-12-11T16:44:53.114Z cycle done offset=953997951 delivered=0
+2026-12-11T16:45:53.304Z cycle done offset=953997951 delivered=0
+2026-12-11T16:46:53.584Z cycle done offset=953997951 delivered=0
+2026-12-11T16:47:06.559Z getUpdates network error: TypeError: fetch failed
+2026-12-11T16:47:06.561Z cycle done offset=953997951 delivered=0
+2026-12-11T16:48:52.992Z cycle done offset=953997951 delivered=0
+2026-12-11T16:49:53.667Z cycle done offset=953997951 delivered=0
+2026-12-11T16:50:53.863Z cycle done offset=953997951 delivered=0
+2026-12-11T16:51:56.955Z cycle done offset=953997951 delivered=0
+2026-12-11T16:52:53.703Z cycle done offset=953997951 delivered=0
+2026-12-11T16:53:53.581Z cycle done offset=953997951 delivered=0
+2026-12-11T16:54:52.960Z cycle done offset=953997951 delivered=0
+2026-12-11T16:55:54.549Z cycle done offset=953997951 delivered=0
+2026-12-11T16:56:53.556Z cycle done offset=953997951 delivered=0
+2026-12-11T16:58:00.865Z cycle done offset=953997951 delivered=0
+2026-12-11T16:58:53.827Z cycle done offset=953997951 delivered=0
+2026-12-11T16:59:54.282Z cycle done offset=953997951 delivered=0
+2026-12-11T17:00:54.761Z cycle done offset=953997951 delivered=0
+2026-12-11T17:01:53.706Z cycle done offset=953997951 delivered=0
+2026-12-11T17:02:53.692Z cycle done offset=953997951 delivered=0
+2026-12-11T17:03:53.626Z cycle done offset=953997951 delivered=0
+2026-12-11T17:04:54.129Z cycle done offset=953997951 delivered=0
+2026-12-11T17:05:53.523Z cycle done offset=953997951 delivered=0
+2026-12-11T17:06:54.766Z cycle done offset=953997951 delivered=0
+2026-12-11T17:07:53.640Z cycle done offset=953997951 delivered=0
+2026-12-11T17:08:54.851Z cycle done offset=953997951 delivered=0
+2026-12-11T17:09:53.713Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v22.23.5
+2026-12-11T17:11:53.735Z cycle done offset=953997951 delivered=0
+2026-12-11T17:12:53.116Z cycle done offset=953997951 delivered=0
+2026-12-11T17:13:53.283Z cycle done offset=953997951 delivered=0
+2026-12-11T17:14:53.429Z cycle done offset=953997951 delivered=0
+2026-12-11T17:15:54.931Z cycle done offset=953997951 delivered=0
+2026-12-11T17:16:55.316Z cycle done offset=953997951 delivered=0
+2026-12-11T17:17:53.073Z cycle done offset=953997951 delivered=0
+2026-12-11T17:18:53.053Z cycle done offset=953997951 delivered=0
+2026-12-11T17:19:53.451Z cycle done offset=953997951 delivered=0
+2026-12-11T17:20:54.263Z cycle done offset=953997951 delivered=0
+2026-12-11T17:21:53.409Z cycle done offset=953997951 delivered=0
+2026-12-11T17:22:53.833Z cycle done offset=953997951 delivered=0
+2026-12-11T17:23:53.836Z cycle done offset=953997951 delivered=0
+2026-12-11T17:24:54.307Z cycle done offset=953997951 delivered=0
+2026-12-11T17:25:53.498Z cycle done offset=953997951 delivered=0
+2026-12-11T17:26:53.494Z cycle done offset=953997951 delivered=0
+2026-12-11T17:27:53.453Z cycle done offset=953997951 delivered=0
+2026-12-11T17:28:53.443Z cycle done offset=953997951 delivered=0
+2026-12-11T17:29:53.638Z cycle done offset=953997951 delivered=0
+2026-12-11T17:30:53.804Z cycle done offset=953997951 delivered=0
+2026-12-11T17:31:55.001Z cycle done offset=953997951 delivered=0
+2026-12-11T17:32:52.937Z cycle done offset=953997951 delivered=0
+2026-12-11T17:33:53.413Z cycle done offset=953997951 delivered=0
+2026-12-11T17:34:53.318Z cycle done offset=953997951 delivered=0
+2026-12-11T17:35:53.928Z cycle done offset=953997951 delivered=0
+2026-12-11T17:36:54.014Z cycle done offset=953997951 delivered=0
+2026-12-11T17:37:52.965Z cycle done offset=953997951 delivered=0
+2026-12-11T17:38:53.322Z cycle done offset=953997951 delivered=0
+2026-12-11T17:39:53.297Z cycle done offset=953997951 delivered=0
+2026-12-11T17:40:53.827Z cycle done offset=953997951 delivered=0
+2026-12-11T17:41:53.902Z cycle done offset=953997951 delivered=0
+2026-12-11T17:42:54.008Z cycle done offset=953997951 delivered=0
+2026-12-11T17:43:52.883Z cycle done offset=953997951 delivered=0
+2026-12-11T17:44:53.255Z cycle done offset=953997951 delivered=0
+2026-12-11T17:45:04.127Z getUpdates network error: TypeError: fetch failed
+2026-12-11T17:45:04.129Z cycle done offset=953997951 delivered=0
+2026-12-11T17:46:53.457Z cycle done offset=953997951 delivered=0
+2026-12-11T17:47:53.288Z cycle done offset=953997951 delivered=0
+2026-12-11T17:48:56.864Z cycle done offset=953997951 delivered=0
+2026-12-11T17:50:00.429Z cycle done offset=953997951 delivered=0
+2026-12-11T17:50:53.869Z cycle done offset=953997951 delivered=0
+2026-12-11T17:51:52.970Z cycle done offset=953997951 delivered=0
+2026-12-11T17:52:52.923Z cycle done offset=953997951 delivered=0
+2026-12-11T17:53:53.153Z cycle done offset=953997951 delivered=0
+2026-12-11T17:54:53.712Z cycle done offset=953997951 delivered=0
+2026-12-11T17:55:53.887Z cycle done offset=953997951 delivered=0
+2026-12-11T17:56:53.067Z cycle done offset=953997951 delivered=0
+2026-12-11T17:57:52.854Z cycle done offset=953997951 delivered=0
+2026-12-11T17:58:53.373Z cycle done offset=953997951 delivered=0
+2026-12-11T17:59:53.620Z cycle done offset=953997951 delivered=0
+2026-12-11T18:00:53.396Z cycle done offset=953997951 delivered=0
+2026-12-11T18:01:53.186Z cycle done offset=953997951 delivered=0
+2026-12-11T18:02:53.190Z cycle done offset=953997951 delivered=0
+2026-12-11T18:03:53.625Z cycle done offset=953997951 delivered=0
+2026-12-11T18:04:57.893Z cycle done offset=953997951 delivered=0
+2026-12-11T18:05:54.213Z cycle done offset=953997951 delivered=0
+2026-12-11T18:06:53.707Z cycle done offset=953997951 delivered=0
+2026-12-11T18:07:53.883Z cycle done offset=953997951 delivered=0
+2026-12-11T18:08:53.893Z cycle done offset=953997951 delivered=0
+2026-12-11T18:09:53.002Z cycle done offset=953997951 delivered=0
+2026-12-11T18:10:54.739Z cycle done offset=953997951 delivered=0
+2026-12-11T18:11:53.691Z cycle done offset=953997951 delivered=0
+2026-12-11T18:12:53.602Z cycle done offset=953997951 delivered=0
+2026-12-11T18:13:53.527Z cycle done offset=953997951 delivered=0
+2026-12-11T18:14:53.631Z cycle done offset=953997951 delivered=0
+2026-12-11T18:15:53.953Z cycle done offset=953997951 delivered=0
+2026-12-11T18:16:53.945Z cycle done offset=953997951 delivered=0
+2026-12-11T18:17:53.682Z cycle done offset=953997951 delivered=0
+2026-12-11T18:18:53.699Z cycle done offset=953997951 delivered=0
+2026-12-11T18:19:53.667Z cycle done offset=953997951 delivered=0
+2026-12-11T18:20:55.299Z cycle done offset=953997951 delivered=0
+2026-12-11T18:21:53.162Z cycle done offset=953997951 delivered=0
+2026-12-11T18:22:53.502Z cycle done offset=953997951 delivered=0
+2026-12-11T18:23:53.377Z cycle done offset=953997951 delivered=0
+2026-12-11T18:24:53.291Z cycle done offset=953997951 delivered=0
+2026-12-11T18:25:53.840Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v22.23.5
+2026-12-11T18:27:53.425Z cycle done offset=953997951 delivered=0
+2026-12-11T18:28:53.636Z cycle done offset=953997951 delivered=0
+2026-12-11T18:29:53.741Z cycle done offset=953997951 delivered=0
+2026-12-11T18:30:54.452Z cycle done offset=953997951 delivered=0
+2026-12-11T18:31:53.500Z cycle done offset=953997951 delivered=0
+2026-12-11T18:32:53.741Z cycle done offset=953997951 delivered=0
+2026-12-11T18:33:53.111Z cycle done offset=953997951 delivered=0
+2026-12-11T18:34:53.471Z cycle done offset=953997951 delivered=0
+2026-12-11T18:35:53.815Z cycle done offset=953997951 delivered=0
+2026-12-11T18:36:53.870Z cycle done offset=953997951 delivered=0
+2026-12-11T18:37:53.740Z cycle done offset=953997951 delivered=0
+2026-12-11T18:38:53.029Z cycle done offset=953997951 delivered=0
+2026-12-11T18:39:52.960Z cycle done offset=953997951 delivered=0
+2026-12-11T18:40:53.616Z cycle done offset=953997951 delivered=0
+2026-12-11T18:41:53.153Z cycle done offset=953997951 delivered=0
+2026-12-11T18:42:53.246Z cycle done offset=953997951 delivered=0
+2026-12-11T18:43:54.180Z cycle done offset=953997951 delivered=0
+2026-12-11T18:44:59.140Z cycle done offset=953997951 delivered=0
+2026-12-11T18:45:53.278Z cycle done offset=953997951 delivered=0
+2026-12-11T18:46:53.750Z cycle done offset=953997951 delivered=0
+2026-12-11T18:47:53.601Z cycle done offset=953997951 delivered=0
+2026-12-11T18:48:53.028Z cycle done offset=953997951 delivered=0
+2026-12-11T18:49:53.208Z cycle done offset=953997951 delivered=0
+2026-12-11T18:50:54.652Z cycle done offset=953997951 delivered=0
+2026-12-11T18:51:53.599Z cycle done offset=953997951 delivered=0
+2026-12-11T18:52:53.520Z cycle done offset=953997951 delivered=0
+2026-12-11T18:53:53.275Z cycle done offset=953997951 delivered=0
+2026-12-11T18:54:53.783Z cycle done offset=953997951 delivered=0
+2026-12-11T18:55:53.245Z cycle done offset=953997951 delivered=0
+2026-12-11T18:56:53.680Z cycle done offset=953997951 delivered=0
+2026-12-11T18:57:53.095Z cycle done offset=953997951 delivered=0
+2026-12-11T18:58:53.558Z cycle done offset=953997951 delivered=0
+2026-12-11T18:59:53.400Z cycle done offset=953997951 delivered=0
+2026-12-11T19:00:53.702Z cycle done offset=953997951 delivered=0
+2026-12-11T19:01:53.309Z cycle done offset=953997951 delivered=0
+2026-12-11T19:02:10.445Z getUpdates network error: TypeError: fetch failed
+2026-12-11T19:02:10.447Z cycle done offset=953997951 delivered=0
+2026-12-11T19:03:52.856Z cycle done offset=953997951 delivered=0
+2026-12-11T19:04:53.679Z cycle done offset=953997951 delivered=0
+2026-12-11T19:05:53.951Z cycle done offset=953997951 delivered=0
+2026-12-11T19:06:53.860Z cycle done offset=953997951 delivered=0
+2026-12-11T19:07:53.676Z cycle done offset=953997951 delivered=0
+2026-12-11T19:08:53.416Z cycle done offset=953997951 delivered=0
+2026-12-11T19:09:53.137Z cycle done offset=953997951 delivered=0
+2026-12-11T19:10:54.959Z cycle done offset=953997951 delivered=0
+2026-12-11T19:11:53.934Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v22.23.5
+2026-12-11T19:13:53.085Z cycle done offset=953997951 delivered=0
+2026-12-11T19:14:53.548Z cycle done offset=953997951 delivered=0
+2026-12-11T19:15:53.874Z cycle done offset=953997951 delivered=0
+2026-12-11T19:16:53.201Z cycle done offset=953997951 delivered=0
+2026-12-11T19:17:53.115Z cycle done offset=953997951 delivered=0
+2026-12-11T19:18:53.153Z cycle done offset=953997951 delivered=0
+2026-12-11T19:19:52.912Z cycle done offset=953997951 delivered=0
+2026-12-11T19:20:53.558Z cycle done offset=953997951 delivered=0
+2026-12-11T19:21:53.343Z cycle done offset=953997951 delivered=0
+2026-12-11T19:22:53.203Z cycle done offset=953997951 delivered=0
+2026-12-11T19:23:53.187Z cycle done offset=953997951 delivered=0
+2026-12-11T19:24:54.445Z cycle done offset=953997951 delivered=0
+2026-12-11T19:25:53.809Z cycle done offset=953997951 delivered=0
+2026-12-11T19:26:53.629Z cycle done offset=953997951 delivered=0
+2026-12-11T19:27:53.539Z cycle done offset=953997951 delivered=0
+2026-12-11T19:28:53.363Z cycle done offset=953997951 delivered=0
+2026-12-11T19:29:53.667Z cycle done offset=953997951 delivered=0
+2026-12-11T19:30:53.146Z cycle done offset=953997951 delivered=0
+2026-12-11T19:31:53.707Z cycle done offset=953997951 delivered=0
+2026-12-11T19:32:52.750Z cycle done offset=953997951 delivered=0
+2026-12-11T19:33:53.752Z cycle done offset=953997951 delivered=0
+2026-12-11T19:34:53.849Z cycle done offset=953997951 delivered=0
+2026-12-11T19:35:53.178Z cycle done offset=953997951 delivered=0
+2026-12-11T19:36:53.023Z cycle done offset=953997951 delivered=0
+2026-12-11T19:37:52.870Z cycle done offset=953997951 delivered=0
+2026-12-11T19:38:53.176Z cycle done offset=953997951 delivered=0
+2026-12-11T19:39:53.419Z cycle done offset=953997951 delivered=0
+2026-12-11T19:40:53.506Z cycle done offset=953997951 delivered=0
+2026-12-11T19:41:53.511Z cycle done offset=953997951 delivered=0
+2026-12-11T19:42:53.459Z cycle done offset=953997951 delivered=0
+2026-12-11T19:43:53.673Z cycle done offset=953997951 delivered=0
+2026-12-11T19:44:52.737Z cycle done offset=953997951 delivered=0
+2026-12-11T19:45:53.338Z cycle done offset=953997951 delivered=0
+2026-12-11T19:46:53.360Z cycle done offset=953997951 delivered=0
+2026-12-11T19:47:53.463Z cycle done offset=953997951 delivered=0
+2026-12-11T19:48:53.687Z cycle done offset=953997951 delivered=0
+2026-12-11T19:49:53.088Z cycle done offset=953997951 delivered=0
+2026-12-11T19:50:53.185Z cycle done offset=953997951 delivered=0
+2026-12-11T19:51:53.108Z cycle done offset=953997951 delivered=0
+2026-12-11T19:52:53.154Z cycle done offset=953997951 delivered=0
+2026-12-11T19:53:53.498Z cycle done offset=953997951 delivered=0
+2026-12-11T19:54:53.760Z cycle done offset=953997951 delivered=0
+2026-12-11T19:55:53.525Z cycle done offset=953997951 delivered=0
+2026-12-11T19:56:53.287Z cycle done offset=953997951 delivered=0
+2026-12-11T19:57:53.114Z cycle done offset=953997951 delivered=0
+2026-12-11T19:58:53.594Z cycle done offset=953997951 delivered=0
+2026-12-11T19:59:53.702Z cycle done offset=953997951 delivered=0
+2026-12-11T20:00:53.890Z cycle done offset=953997951 delivered=0
+2026-12-11T20:01:53.138Z cycle done offset=953997951 delivered=0
+2026-12-11T20:02:52.811Z cycle done offset=953997951 delivered=0
+2026-12-11T20:03:53.737Z cycle done offset=953997951 delivered=0
+2026-12-11T20:04:52.834Z cycle done offset=953997951 delivered=0
+2026-12-11T20:05:55.296Z cycle done offset=953997951 delivered=0
+2026-12-11T20:06:53.291Z cycle done offset=953997951 delivered=0
+2026-12-11T20:07:53.133Z cycle done offset=953997951 delivered=0
+2026-12-11T20:08:52.873Z cycle done offset=953997951 delivered=0
+2026-12-11T20:09:53.721Z cycle done offset=953997951 delivered=0
+2026-12-11T20:10:53.907Z cycle done offset=953997951 delivered=0
+2026-12-11T20:11:54.001Z cycle done offset=953997951 delivered=0
+2026-12-11T20:12:54.384Z cycle done offset=953997951 delivered=0
+2026-12-11T20:13:53.203Z cycle done offset=953997951 delivered=0
+2026-12-11T20:14:53.258Z cycle done offset=953997951 delivered=0
+2026-12-11T20:15:53.426Z cycle done offset=953997951 delivered=0
+2026-12-11T20:16:53.168Z cycle done offset=953997951 delivered=0
+2026-12-11T20:17:52.936Z cycle done offset=953997951 delivered=0
+2026-12-11T20:18:53.704Z cycle done offset=953997951 delivered=0
+2026-12-11T20:19:53.503Z cycle done offset=953997951 delivered=0
+2026-12-11T20:20:53.210Z cycle done offset=953997951 delivered=0
+2026-12-11T20:21:53.034Z cycle done offset=953997951 delivered=0
+2026-12-11T20:22:53.845Z cycle done offset=953997951 delivered=0
+2026-12-11T20:23:53.700Z cycle done offset=953997951 delivered=0
+2026-12-11T20:24:52.876Z cycle done offset=953997951 delivered=0
+2026-12-11T20:25:53.633Z cycle done offset=953997951 delivered=0
+2026-12-11T20:26:56.153Z cycle done offset=953997951 delivered=0
+2026-12-11T20:27:53.017Z cycle done offset=953997951 delivered=0
+2026-12-11T20:28:52.968Z cycle done offset=953997951 delivered=0
+2026-12-11T20:29:53.751Z cycle done offset=953997951 delivered=0
+2026-12-11T20:30:53.967Z cycle done offset=953997951 delivered=0
+2026-12-11T20:31:52.905Z cycle done offset=953997951 delivered=0
+2026-12-11T20:32:53.865Z cycle done offset=953997951 delivered=0
+2026-12-11T20:33:53.641Z cycle done offset=953997951 delivered=0
+2026-12-11T20:34:52.869Z cycle done offset=953997951 delivered=0
+2026-12-11T20:35:53.807Z cycle done offset=953997951 delivered=0
+2026-12-11T20:36:53.017Z cycle done offset=953997951 delivered=0
+2026-12-11T20:37:52.814Z cycle done offset=953997951 delivered=0
+2026-12-11T20:38:53.086Z cycle done offset=953997951 delivered=0
+2026-12-11T20:39:53.113Z cycle done offset=953997951 delivered=0
+2026-12-11T20:40:54.523Z cycle done offset=953997951 delivered=0
+2026-12-11T20:41:53.151Z cycle done offset=953997951 delivered=0
+2026-12-11T20:42:53.134Z cycle done offset=953997951 delivered=0
+2026-12-11T20:43:52.916Z cycle done offset=953997951 delivered=0
+2026-12-11T20:44:53.232Z cycle done offset=953997951 delivered=0
+2026-12-11T20:45:53.857Z cycle done offset=953997951 delivered=0
+2026-12-11T20:46:52.939Z cycle done offset=953997951 delivered=0
+2026-12-11T20:47:54.478Z cycle done offset=953997951 delivered=0
+2026-12-11T20:48:53.238Z cycle done offset=953997951 delivered=0
+2026-12-11T20:49:53.343Z cycle done offset=953997951 delivered=0
+2026-12-11T20:50:53.310Z cycle done offset=953997951 delivered=0
+2026-12-11T20:51:53.220Z cycle done offset=953997951 delivered=0
+2026-12-11T20:52:53.541Z cycle done offset=953997951 delivered=0
+2026-12-11T20:53:53.199Z cycle done offset=953997951 delivered=0
+2026-12-11T20:54:53.136Z cycle done offset=953997951 delivered=0
+2026-12-11T20:55:54.640Z cycle done offset=953997951 delivered=0
+2026-12-11T20:56:53.410Z cycle done offset=953997951 delivered=0
+2026-12-11T20:57:53.544Z cycle done offset=953997951 delivered=0
+2026-12-11T20:58:53.300Z cycle done offset=953997951 delivered=0
+2026-12-11T20:59:53.499Z cycle done offset=953997951 delivered=0
+2026-12-11T21:00:54.116Z cycle done offset=953997951 delivered=0
+2026-12-11T21:01:52.924Z cycle done offset=953997951 delivered=0
+2026-12-11T21:02:53.156Z cycle done offset=953997951 delivered=0
+2026-12-11T21:03:53.442Z cycle done offset=953997951 delivered=0
+2026-12-11T21:04:53.771Z cycle done offset=953997951 delivered=0
+2026-12-11T21:05:52.923Z cycle done offset=953997951 delivered=0
+2026-12-11T21:06:53.212Z cycle done offset=953997951 delivered=0
+2026-12-11T21:07:53.628Z cycle done offset=953997951 delivered=0
+2026-12-11T21:08:52.742Z cycle done offset=953997951 delivered=0
+2026-12-11T21:09:53.466Z cycle done offset=953997951 delivered=0
+2026-12-11T21:10:53.483Z cycle done offset=953997951 delivered=0
+2026-12-11T21:11:53.291Z cycle done offset=953997951 delivered=0
+2026-12-11T21:12:53.620Z cycle done offset=953997951 delivered=0
+2026-12-11T21:13:52.833Z cycle done offset=953997951 delivered=0
+2026-12-11T21:14:53.147Z cycle done offset=953997951 delivered=0
+2026-12-11T21:15:52.933Z cycle done offset=953997951 delivered=0
+2026-12-11T21:16:53.051Z cycle done offset=953997951 delivered=0
+2026-12-11T21:17:52.954Z cycle done offset=953997951 delivered=0
+2026-12-11T21:18:53.791Z cycle done offset=953997951 delivered=0
+2026-12-11T21:19:53.642Z cycle done offset=953997951 delivered=0
+2026-12-11T21:20:53.628Z cycle done offset=953997951 delivered=0
+2026-12-11T21:21:53.481Z cycle done offset=953997951 delivered=0
+2026-12-11T21:22:53.513Z cycle done offset=953997951 delivered=0
+2026-12-11T21:23:53.808Z cycle done offset=953997951 delivered=0
+2026-12-11T21:24:52.890Z cycle done offset=953997951 delivered=0
+2026-12-11T21:25:53.863Z cycle done offset=953997951 delivered=0
+2026-12-11T21:26:52.977Z cycle done offset=953997951 delivered=0
+2026-12-11T21:27:53.239Z cycle done offset=953997951 delivered=0
+2026-12-11T21:28:53.007Z cycle done offset=953997951 delivered=0
+2026-12-11T21:29:52.713Z cycle done offset=953997951 delivered=0
+2026-12-11T21:30:53.870Z cycle done offset=953997951 delivered=0
+2026-12-11T21:31:53.666Z cycle done offset=953997951 delivered=0
+2026-12-11T21:32:52.766Z cycle done offset=953997951 delivered=0
+2026-12-11T21:33:52.993Z cycle done offset=953997951 delivered=0
+2026-12-11T21:34:52.722Z cycle done offset=953997951 delivered=0
+2026-12-11T21:35:53.166Z cycle done offset=953997951 delivered=0
+2026-12-11T21:36:53.093Z cycle done offset=953997951 delivered=0
+2026-12-11T21:37:53.219Z cycle done offset=953997951 delivered=0
+2026-12-11T21:38:53.226Z cycle done offset=953997951 delivered=0
+2026-12-11T21:39:53.413Z cycle done offset=953997951 delivered=0
+2026-12-11T21:40:53.735Z cycle done offset=953997951 delivered=0
+2026-12-11T21:41:53.084Z cycle done offset=953997951 delivered=0
+2026-12-11T21:42:52.964Z cycle done offset=953997951 delivered=0
+2026-12-11T21:43:53.091Z cycle done offset=953997951 delivered=0
+2026-12-11T21:44:53.460Z cycle done offset=953997951 delivered=0
+2026-12-11T21:45:52.853Z cycle done offset=953997951 delivered=0
+2026-12-11T21:46:52.744Z cycle done offset=953997951 delivered=0
+2026-12-11T21:47:53.091Z cycle done offset=953997951 delivered=0
+2026-12-11T21:48:52.870Z cycle done offset=953997951 delivered=0
+2026-12-11T21:49:53.664Z cycle done offset=953997951 delivered=0
+2026-12-11T21:50:53.539Z cycle done offset=953997951 delivered=0
+2026-12-11T21:51:52.822Z cycle done offset=953997951 delivered=0
+2026-12-11T21:52:54.359Z cycle done offset=953997951 delivered=0
+2026-12-11T21:53:53.208Z cycle done offset=953997951 delivered=0
+2026-12-11T21:54:53.031Z cycle done offset=953997951 delivered=0
+2026-12-11T21:55:52.980Z cycle done offset=953997951 delivered=0
+2026-12-11T21:56:53.170Z cycle done offset=953997951 delivered=0
+2026-12-11T21:57:52.977Z cycle done offset=953997951 delivered=0
+2026-12-11T21:58:53.120Z cycle done offset=953997951 delivered=0
+2026-12-11T21:59:53.542Z cycle done offset=953997951 delivered=0
+2026-12-11T22:00:53.272Z cycle done offset=953997951 delivered=0
+2026-12-11T22:01:53.660Z cycle done offset=953997951 delivered=0
+2026-12-11T22:02:52.789Z cycle done offset=953997951 delivered=0
+2026-12-11T22:03:55.907Z cycle done offset=953997951 delivered=0
+2026-12-11T22:04:53.747Z cycle done offset=953997951 delivered=0
+2026-12-11T22:05:54.295Z cycle done offset=953997951 delivered=0
+2026-12-11T22:07:00.383Z cycle done offset=953997951 delivered=0
+2026-12-11T22:07:53.257Z cycle done offset=953997951 delivered=0
+2026-12-11T22:08:53.031Z cycle done offset=953997951 delivered=0
+2026-12-11T22:09:53.435Z cycle done offset=953997951 delivered=0
+2026-12-11T22:10:53.698Z cycle done offset=953997951 delivered=0
+2026-12-11T22:11:53.420Z cycle done offset=953997951 delivered=0
+2026-12-11T22:12:53.161Z cycle done offset=953997951 delivered=0
+2026-12-11T22:13:53.134Z cycle done offset=953997951 delivered=0
+2026-12-11T22:14:53.558Z cycle done offset=953997951 delivered=0
+2026-12-11T22:15:53.678Z cycle done offset=953997951 delivered=0
+2026-12-11T22:16:53.683Z cycle done offset=953997951 delivered=0
+2026-12-11T22:17:53.224Z cycle done offset=953997951 delivered=0
+2026-12-11T22:18:53.655Z cycle done offset=953997951 delivered=0
+2026-12-11T22:19:52.738Z cycle done offset=953997951 delivered=0
+2026-12-11T22:20:53.838Z cycle done offset=953997951 delivered=0
+2026-12-11T22:21:53.478Z cycle done offset=953997951 delivered=0
+2026-12-11T22:22:53.313Z cycle done offset=953997951 delivered=0
+2026-12-11T22:23:53.237Z cycle done offset=953997951 delivered=0
+2026-12-11T22:24:53.069Z cycle done offset=953997951 delivered=0
+2026-12-11T22:25:53.236Z cycle done offset=953997951 delivered=0
+2026-12-11T22:26:53.105Z cycle done offset=953997951 delivered=0
+2026-12-11T22:27:53.171Z cycle done offset=953997951 delivered=0
+2026-12-11T22:28:52.928Z cycle done offset=953997951 delivered=0
+2026-12-11T22:29:53.194Z cycle done offset=953997951 delivered=0
+2026-12-11T22:30:53.745Z cycle done offset=953997951 delivered=0
+2026-12-11T22:31:53.584Z cycle done offset=953997951 delivered=0
+2026-12-11T22:32:52.795Z cycle done offset=953997951 delivered=0
+2026-12-11T22:33:53.599Z cycle done offset=953997951 delivered=0
+2026-12-11T22:34:53.393Z cycle done offset=953997951 delivered=0
+2026-12-11T22:35:53.615Z cycle done offset=953997951 delivered=0
+2026-12-11T22:36:53.527Z cycle done offset=953997951 delivered=0
+2026-12-11T22:37:53.240Z cycle done offset=953997951 delivered=0
+2026-12-11T22:38:52.698Z cycle done offset=953997951 delivered=0
+2026-12-11T22:39:53.371Z cycle done offset=953997951 delivered=0
+2026-12-11T22:40:53.463Z cycle done offset=953997951 delivered=0
+2026-12-11T22:41:53.805Z cycle done offset=953997951 delivered=0
+2026-12-11T22:42:53.116Z cycle done offset=953997951 delivered=0
+2026-12-11T22:43:53.216Z cycle done offset=953997951 delivered=0
+2026-12-11T22:44:52.932Z cycle done offset=953997951 delivered=0
+2026-12-11T22:45:53.414Z cycle done offset=953997951 delivered=0
+2026-12-11T22:46:53.212Z cycle done offset=953997951 delivered=0
+2026-12-11T22:47:53.304Z cycle done offset=953997951 delivered=0
+2026-12-11T22:48:53.539Z cycle done offset=953997951 delivered=0
+2026-12-11T22:49:53.314Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.telegram.org:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:2825:28)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:2806:11)
+      at process.processImmediate (node:internal/timers:484:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT',
+    [Symbol(undici.error.UND_ERR)]: true,
+    [Symbol(undici.error.UND_ERR_CONNECT_TIMEOUT)]: true
+  }
+}
+
+Node.js v22.23.5
+2026-12-11T22:51:53.451Z cycle done offset=953997951 delivered=0
+2026-12-11T22:52:53.193Z cycle done offset=953997951 delivered=0
+2026-12-11T22:53:52.994Z cycle done offset=953997951 delivered=0
+2026-12-11T22:54:53.230Z cycle done offset=953997951 delivered=0
+2026-12-11T22:55:53.164Z cycle done offset=953997951 delivered=0
+2026-12-11T22:56:53.064Z cycle done offset=953997951 delivered=0
+2026-12-11T22:57:52.995Z cycle done offset=953997951 delivered=0
+2026-12-11T22:58:53.333Z cycle done offset=953997951 delivered=0
+2026-12-11T22:59:53.280Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v22.23.5
+2026-12-11T23:01:53.316Z cycle done offset=953997951 delivered=0
+2026-12-11T23:02:52.969Z cycle done offset=953997951 delivered=0
+2026-12-11T23:03:53.058Z cycle done offset=953997951 delivered=0
+2026-12-11T23:04:53.082Z cycle done offset=953997951 delivered=0
+2026-12-11T23:05:53.117Z cycle done offset=953997951 delivered=0
+2026-12-11T23:06:53.061Z cycle done offset=953997951 delivered=0
+2026-12-11T23:07:52.940Z cycle done offset=953997951 delivered=0
+2026-12-11T23:08:53.018Z cycle done offset=953997951 delivered=0
+2026-12-11T23:09:53.163Z cycle done offset=953997951 delivered=0
+2026-12-11T23:10:53.138Z cycle done offset=953997951 delivered=0
+2026-12-11T23:11:52.875Z cycle done offset=953997951 delivered=0
+2026-12-11T23:12:53.224Z cycle done offset=953997951 delivered=0
+2026-12-11T23:13:52.925Z cycle done offset=953997951 delivered=0
+2026-12-11T23:14:53.721Z cycle done offset=953997951 delivered=0
+2026-12-11T23:15:54.109Z cycle done offset=953997951 delivered=0
+2026-12-11T23:16:53.341Z cycle done offset=953997951 delivered=0
+2026-12-11T23:17:53.088Z cycle done offset=953997951 delivered=0
+2026-12-11T23:18:52.973Z cycle done offset=953997951 delivered=0
+2026-12-11T23:19:53.341Z cycle done offset=953997951 delivered=0
+2026-12-11T23:20:53.654Z cycle done offset=953997951 delivered=0
+2026-12-11T23:21:53.919Z cycle done offset=953997951 delivered=0
+2026-12-11T23:22:53.642Z cycle done offset=953997951 delivered=0
+2026-12-11T23:23:53.437Z cycle done offset=953997951 delivered=0
+2026-12-11T23:24:53.180Z cycle done offset=953997951 delivered=0
+2026-12-11T23:25:53.552Z cycle done offset=953997951 delivered=0
+2026-12-11T23:26:53.351Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v22.23.5
+2026-12-11T23:28:53.098Z cycle done offset=953997951 delivered=0
+2026-12-11T23:29:53.255Z cycle done offset=953997951 delivered=0
+2026-12-11T23:30:53.629Z cycle done offset=953997951 delivered=0
+2026-12-11T23:31:53.363Z cycle done offset=953997951 delivered=0
+2026-12-11T23:32:55.982Z cycle done offset=953997951 delivered=0
+2026-12-11T23:33:52.899Z cycle done offset=953997951 delivered=0
+2026-12-11T23:34:52.909Z cycle done offset=953997951 delivered=0
+2026-12-11T23:35:53.207Z cycle done offset=953997951 delivered=0
+2026-12-11T23:36:53.503Z cycle done offset=953997951 delivered=0
+2026-12-11T23:37:53.428Z cycle done offset=953997951 delivered=0
+2026-12-11T23:38:53.123Z cycle done offset=953997951 delivered=0
+2026-12-11T23:39:53.145Z cycle done offset=953997951 delivered=0
+2026-12-11T23:40:53.820Z cycle done offset=953997951 delivered=0
+2026-12-11T23:41:28.077Z getUpdates network error: TypeError: fetch failed
+2026-12-11T23:41:28.079Z cycle done offset=953997951 delivered=0
+2026-12-11T23:42:53.053Z cycle done offset=953997951 delivered=0
+2026-12-11T23:43:53.194Z cycle done offset=953997951 delivered=0
+2026-12-11T23:44:53.373Z cycle done offset=953997951 delivered=0
+2026-12-11T23:45:53.242Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v22.23.5
+2026-12-11T23:47:52.836Z cycle done offset=953997951 delivered=0
+2026-12-11T23:48:52.891Z cycle done offset=953997951 delivered=0
+2026-12-11T23:49:52.956Z cycle done offset=953997951 delivered=0
+2026-12-11T23:50:53.824Z cycle done offset=953997951 delivered=0
+2026-12-11T23:51:53.129Z cycle done offset=953997951 delivered=0
+2026-12-11T23:52:53.076Z cycle done offset=953997951 delivered=0
+2026-12-11T23:53:53.448Z cycle done offset=953997951 delivered=0
+2026-12-11T23:54:53.561Z cycle done offset=953997951 delivered=0
+2026-12-11T23:55:53.432Z cycle done offset=953997951 delivered=0
+2026-12-11T23:56:38.975Z getUpdates network error: TypeError: fetch failed
+2026-12-11T23:56:38.977Z cycle done offset=953997951 delivered=0
+2026-12-11T23:57:53.659Z cycle done offset=953997951 delivered=0
+2026-12-11T23:58:54.616Z cycle done offset=953997951 delivered=0
+2026-12-11T23:59:53.594Z cycle done offset=953997951 delivered=0
+2026-12-12T00:00:53.001Z cycle done offset=953997951 delivered=0
+2026-12-12T00:01:52.735Z cycle done offset=953997951 delivered=0
+2026-12-12T00:02:52.995Z cycle done offset=953997951 delivered=0
+2026-12-12T00:03:52.789Z cycle done offset=953997951 delivered=0
+2026-12-12T00:04:52.860Z cycle done offset=953997951 delivered=0
+2026-12-12T00:05:53.064Z cycle done offset=953997951 delivered=0
+2026-12-12T00:06:53.636Z cycle done offset=953997951 delivered=0
+2026-12-12T00:07:52.693Z cycle done offset=953997951 delivered=0
+2026-12-12T00:08:53.484Z cycle done offset=953997951 delivered=0
+2026-12-12T00:09:52.771Z cycle done offset=953997951 delivered=0
+2026-12-12T00:10:53.173Z cycle done offset=953997951 delivered=0
+2026-12-12T00:11:52.784Z cycle done offset=953997951 delivered=0
+2026-12-12T00:12:52.955Z cycle done offset=953997951 delivered=0
+2026-12-12T00:13:53.193Z cycle done offset=953997951 delivered=0
+2026-12-12T00:14:53.333Z cycle done offset=953997951 delivered=0
+2026-12-12T00:15:53.336Z cycle done offset=953997951 delivered=0
+2026-12-12T00:16:53.259Z cycle done offset=953997951 delivered=0
+2026-12-12T00:17:52.914Z cycle done offset=953997951 delivered=0
+2026-12-12T00:18:53.721Z cycle done offset=953997951 delivered=0
+2026-12-12T00:19:52.799Z cycle done offset=953997951 delivered=0
+2026-12-12T00:20:53.628Z cycle done offset=953997951 delivered=0
+2026-12-12T00:21:52.924Z cycle done offset=953997951 delivered=0
+2026-12-12T00:22:52.974Z cycle done offset=953997951 delivered=0
+2026-12-12T00:23:52.824Z cycle done offset=953997951 delivered=0
+2026-12-12T00:24:52.684Z cycle done offset=953997951 delivered=0
+2026-12-12T00:25:53.419Z cycle done offset=953997951 delivered=0
+2026-12-12T00:26:52.768Z cycle done offset=953997951 delivered=0
+2026-12-12T00:27:53.427Z cycle done offset=953997951 delivered=0
+2026-12-12T00:28:53.111Z cycle done offset=953997951 delivered=0
+2026-12-12T00:29:53.280Z cycle done offset=953997951 delivered=0
+2026-12-12T00:30:54.089Z cycle done offset=953997951 delivered=0
+2026-12-12T00:31:53.257Z cycle done offset=953997951 delivered=0
+2026-12-12T00:32:53.504Z cycle done offset=953997951 delivered=0
+2026-12-12T00:33:53.856Z cycle done offset=953997951 delivered=0
+2026-12-12T00:34:52.656Z cycle done offset=953997951 delivered=0
+2026-12-12T00:35:52.973Z cycle done offset=953997951 delivered=0
+2026-12-12T00:36:53.593Z cycle done offset=953997951 delivered=0
+2026-12-12T00:37:53.414Z cycle done offset=953997951 delivered=0
+2026-12-12T00:38:53.535Z cycle done offset=953997951 delivered=0
+2026-12-12T00:39:52.811Z cycle done offset=953997951 delivered=0
+2026-12-12T00:40:53.312Z cycle done offset=953997951 delivered=0
+2026-12-12T00:41:53.448Z cycle done offset=953997951 delivered=0
+2026-12-12T00:42:53.196Z cycle done offset=953997951 delivered=0
+2026-12-12T00:43:52.971Z cycle done offset=953997951 delivered=0
+2026-12-12T00:44:53.493Z cycle done offset=953997951 delivered=0
+2026-12-12T00:45:53.308Z cycle done offset=953997951 delivered=0
+2026-12-12T00:46:53.021Z cycle done offset=953997951 delivered=0
+2026-12-12T00:47:52.861Z cycle done offset=953997951 delivered=0
+2026-12-12T00:48:53.848Z cycle done offset=953997951 delivered=0
+2026-12-12T00:49:52.952Z cycle done offset=953997951 delivered=0
+2026-12-12T00:50:53.530Z cycle done offset=953997951 delivered=0
+2026-12-12T00:51:53.368Z cycle done offset=953997951 delivered=0
+2026-12-12T00:52:53.527Z cycle done offset=953997951 delivered=0
+2026-12-12T00:53:52.803Z cycle done offset=953997951 delivered=0
+2026-12-12T00:54:52.899Z cycle done offset=953997951 delivered=0
+2026-12-12T00:55:53.259Z cycle done offset=953997951 delivered=0
+2026-12-12T00:56:53.436Z cycle done offset=953997951 delivered=0
+2026-12-12T00:57:53.311Z cycle done offset=953997951 delivered=0
+2026-12-12T00:58:53.530Z cycle done offset=953997951 delivered=0
+2026-12-12T00:59:53.551Z cycle done offset=953997951 delivered=0
+2026-12-12T01:00:53.152Z cycle done offset=953997951 delivered=0
+2026-12-12T01:01:53.355Z cycle done offset=953997951 delivered=0
+2026-12-12T01:02:52.807Z cycle done offset=953997951 delivered=0
+2026-12-12T01:03:53.065Z cycle done offset=953997951 delivered=0
+2026-12-12T01:04:53.332Z cycle done offset=953997951 delivered=0
+2026-12-12T01:05:53.813Z cycle done offset=953997951 delivered=0
+2026-12-12T01:06:52.771Z cycle done offset=953997951 delivered=0
+2026-12-12T01:07:52.864Z cycle done offset=953997951 delivered=0
+2026-12-12T01:08:53.222Z cycle done offset=953997951 delivered=0
+2026-12-12T01:09:53.000Z cycle done offset=953997951 delivered=0
+2026-12-12T01:10:53.367Z cycle done offset=953997951 delivered=0
+2026-12-12T01:11:53.520Z cycle done offset=953997951 delivered=0
+2026-12-12T01:12:53.302Z cycle done offset=953997951 delivered=0
+2026-12-12T01:13:52.908Z cycle done offset=953997951 delivered=0
+2026-12-12T01:14:04.751Z getUpdates API error: {"ok":false,"error_code":502,"description":"Bad Gateway"}
+2026-12-12T01:14:04.753Z cycle done offset=953997951 delivered=0
+2026-12-12T01:15:56.457Z cycle done offset=953997951 delivered=0
+2026-12-12T01:16:53.332Z cycle done offset=953997951 delivered=0
+2026-12-12T01:17:53.542Z cycle done offset=953997951 delivered=0
+2026-12-12T01:18:53.514Z cycle done offset=953997951 delivered=0
+2026-12-12T01:19:53.498Z cycle done offset=953997951 delivered=0
+2026-12-12T01:20:52.983Z cycle done offset=953997951 delivered=0
+2026-12-12T01:21:53.055Z cycle done offset=953997951 delivered=0
+2026-12-12T01:22:53.393Z cycle done offset=953997951 delivered=0
+2026-12-12T01:23:53.445Z cycle done offset=953997951 delivered=0
+2026-12-12T01:24:53.091Z cycle done offset=953997951 delivered=0
+2026-12-12T01:25:53.398Z cycle done offset=953997951 delivered=0
+2026-12-12T01:26:53.503Z cycle done offset=953997951 delivered=0
+2026-12-12T01:27:53.181Z cycle done offset=953997951 delivered=0
+2026-12-12T01:28:52.984Z cycle done offset=953997951 delivered=0
+2026-12-12T01:29:53.114Z cycle done offset=953997951 delivered=0
+2026-12-12T01:30:53.337Z cycle done offset=953997951 delivered=0
+2026-12-12T01:31:53.549Z cycle done offset=953997951 delivered=0
+2026-12-12T01:32:53.427Z cycle done offset=953997951 delivered=0
+2026-12-12T01:33:53.203Z cycle done offset=953997951 delivered=0
+2026-12-12T01:34:52.925Z cycle done offset=953997951 delivered=0
+2026-12-12T01:35:53.759Z cycle done offset=953997951 delivered=0
+2026-12-12T01:36:53.613Z cycle done offset=953997951 delivered=0
+2026-12-12T01:37:53.637Z cycle done offset=953997951 delivered=0
+2026-12-12T01:38:52.679Z cycle done offset=953997951 delivered=0
+2026-12-12T01:39:53.043Z cycle done offset=953997951 delivered=0
+2026-12-12T01:40:53.400Z cycle done offset=953997951 delivered=0
+2026-12-12T01:41:53.525Z cycle done offset=953997951 delivered=0
+2026-12-12T01:42:53.760Z cycle done offset=953997951 delivered=0
+2026-12-12T01:43:52.753Z cycle done offset=953997951 delivered=0
+2026-12-12T01:44:53.629Z cycle done offset=953997951 delivered=0
+2026-12-12T01:45:53.754Z cycle done offset=953997951 delivered=0
+2026-12-12T01:46:53.563Z cycle done offset=953997951 delivered=0
+2026-12-12T01:47:53.252Z cycle done offset=953997951 delivered=0
+2026-12-12T01:48:53.864Z cycle done offset=953997951 delivered=0
+2026-12-12T01:49:53.547Z cycle done offset=953997951 delivered=0
+2026-12-12T01:50:53.522Z cycle done offset=953997951 delivered=0
+2026-12-12T01:51:53.404Z cycle done offset=953997951 delivered=0
+2026-12-12T01:52:53.474Z cycle done offset=953997951 delivered=0
+2026-12-12T01:53:53.114Z cycle done offset=953997951 delivered=0
+2026-12-12T01:54:53.409Z cycle done offset=953997951 delivered=0
+2026-12-12T01:55:53.890Z cycle done offset=953997951 delivered=0
+2026-12-12T01:56:53.692Z cycle done offset=953997951 delivered=0
+2026-12-12T01:57:53.480Z cycle done offset=953997951 delivered=0
+2026-12-12T01:58:53.541Z cycle done offset=953997951 delivered=0
+2026-12-12T01:59:52.880Z cycle done offset=953997951 delivered=0
+2026-12-12T02:00:53.914Z cycle done offset=953997951 delivered=0
+2026-12-12T02:01:52.818Z cycle done offset=953997951 delivered=0
+2026-12-12T02:02:53.063Z cycle done offset=953997951 delivered=0
+2026-12-12T02:03:52.821Z cycle done offset=953997951 delivered=0
+2026-12-12T02:04:53.641Z cycle done offset=953997951 delivered=0
+2026-12-12T02:05:53.055Z cycle done offset=953997951 delivered=0
+2026-12-12T02:06:53.021Z cycle done offset=953997951 delivered=0
+2026-12-12T02:07:52.654Z cycle done offset=953997951 delivered=0
+2026-12-12T02:08:53.354Z cycle done offset=953997951 delivered=0
+2026-12-12T02:09:52.963Z cycle done offset=953997951 delivered=0
+2026-12-12T02:10:53.332Z cycle done offset=953997951 delivered=0
+2026-12-12T02:11:53.332Z cycle done offset=953997951 delivered=0
+2026-12-12T02:12:53.010Z cycle done offset=953997951 delivered=0
+2026-12-12T02:13:53.148Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: api.telegram.org:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:2825:28)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:2806:11)
+      at process.processImmediate (node:internal/timers:484:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT',
+    [Symbol(undici.error.UND_ERR)]: true,
+    [Symbol(undici.error.UND_ERR_CONNECT_TIMEOUT)]: true
+  }
+}
+
+Node.js v22.23.5
+2026-12-12T02:15:53.363Z cycle done offset=953997951 delivered=0
+2026-12-12T02:16:53.078Z cycle done offset=953997951 delivered=0
+2026-12-12T02:17:53.262Z cycle done offset=953997951 delivered=0
+2026-12-12T02:18:53.382Z cycle done offset=953997951 delivered=0
+2026-12-12T02:19:53.075Z cycle done offset=953997951 delivered=0
+2026-12-12T02:20:53.239Z cycle done offset=953997951 delivered=0
+2026-12-12T02:21:53.243Z cycle done offset=953997951 delivered=0
+2026-12-12T02:22:53.463Z cycle done offset=953997951 delivered=0
+2026-12-12T02:23:53.120Z cycle done offset=953997951 delivered=0
+2026-12-12T02:24:52.964Z cycle done offset=953997951 delivered=0
+2026-12-12T02:25:53.031Z cycle done offset=953997951 delivered=0
+2026-12-12T02:26:52.929Z cycle done offset=953997951 delivered=0
+2026-12-12T02:27:53.326Z cycle done offset=953997951 delivered=0
+2026-12-12T02:28:53.057Z cycle done offset=953997951 delivered=0
+2026-12-12T02:29:52.748Z cycle done offset=953997951 delivered=0
+2026-12-12T02:30:54.049Z cycle done offset=953997951 delivered=0
+2026-12-12T02:31:53.454Z cycle done offset=953997951 delivered=0
+2026-12-12T02:32:53.316Z cycle done offset=953997951 delivered=0
+2026-12-12T02:33:53.142Z cycle done offset=953997951 delivered=0
+2026-12-12T02:34:53.114Z cycle done offset=953997951 delivered=0
+2026-12-12T02:35:53.174Z cycle done offset=953997951 delivered=0
+2026-12-12T02:36:53.102Z cycle done offset=953997951 delivered=0
+2026-12-12T02:37:53.166Z cycle done offset=953997951 delivered=0
+2026-12-12T02:38:53.393Z cycle done offset=953997951 delivered=0
+2026-12-12T02:39:53.614Z cycle done offset=953997951 delivered=0
+2026-12-12T02:40:53.951Z cycle done offset=953997951 delivered=0
+2026-12-12T02:41:53.383Z cycle done offset=953997951 delivered=0
+2026-12-12T02:42:53.541Z cycle done offset=953997951 delivered=0
+2026-12-12T02:43:53.441Z cycle done offset=953997951 delivered=0
+2026-12-12T02:44:52.852Z cycle done offset=953997951 delivered=0
+2026-12-12T02:45:53.957Z cycle done offset=953997951 delivered=0
+2026-12-12T02:46:52.892Z cycle done offset=953997951 delivered=0
+2026-12-12T02:47:53.073Z cycle done offset=953997951 delivered=0
+2026-12-12T02:48:53.296Z cycle done offset=953997951 delivered=0
+2026-12-12T02:49:53.669Z cycle done offset=953997951 delivered=0
+2026-12-12T02:50:53.020Z cycle done offset=953997951 delivered=0
+2026-12-12T02:51:53.175Z cycle done offset=953997951 delivered=0
+2026-12-12T02:52:52.882Z cycle done offset=953997951 delivered=0
+2026-12-12T02:53:53.052Z cycle done offset=953997951 delivered=0
+2026-12-12T02:54:53.352Z cycle done offset=953997951 delivered=0
+2026-12-12T02:55:53.164Z cycle done offset=953997951 delivered=0
+2026-12-12T02:56:53.120Z cycle done offset=953997951 delivered=0
+2026-12-12T02:57:53.186Z cycle done offset=953997951 delivered=0
+2026-12-12T02:58:53.221Z cycle done offset=953997951 delivered=0
+2026-12-12T02:59:53.385Z cycle done offset=953997951 delivered=0
+2026-12-12T03:00:53.698Z cycle done offset=953997951 delivered=0
+2026-12-12T03:01:52.908Z cycle done offset=953997951 delivered=0
+2026-12-12T03:02:53.298Z cycle done offset=953997951 delivered=0
+2026-12-12T03:03:53.159Z cycle done offset=953997951 delivered=0
+2026-12-12T03:04:52.832Z cycle done offset=953997951 delivered=0
+2026-12-12T03:05:53.204Z cycle done offset=953997951 delivered=0
+2026-12-12T03:06:52.897Z cycle done offset=953997951 delivered=0
+2026-12-12T03:07:53.614Z cycle done offset=953997951 delivered=0
+2026-12-12T03:08:52.737Z cycle done offset=953997951 delivered=0
+2026-12-12T03:09:53.433Z cycle done offset=953997951 delivered=0
+2026-12-12T03:10:54.069Z cycle done offset=953997951 delivered=0
+2026-12-12T03:11:52.827Z cycle done offset=953997951 delivered=0
+2026-12-12T03:12:53.142Z cycle done offset=953997951 delivered=0
+2026-12-12T03:13:53.440Z cycle done offset=953997951 delivered=0
+2026-12-12T03:14:53.360Z cycle done offset=953997951 delivered=0
+2026-12-12T03:15:53.481Z cycle done offset=953997951 delivered=0
+2026-12-12T03:16:54.091Z cycle done offset=953997951 delivered=0
+2026-12-12T03:17:53.076Z cycle done offset=953997951 delivered=0
+2026-12-12T03:18:53.090Z cycle done offset=953997951 delivered=0
+2026-12-12T03:19:53.298Z cycle done offset=953997951 delivered=0
+2026-12-12T03:20:53.181Z cycle done offset=953997951 delivered=0
+2026-12-12T03:21:53.140Z cycle done offset=953997951 delivered=0
+2026-12-12T03:22:53.132Z cycle done offset=953997951 delivered=0
+2026-12-12T03:23:52.973Z cycle done offset=953997951 delivered=0
+2026-12-12T03:24:53.674Z cycle done offset=953997951 delivered=0
+2026-12-12T03:25:52.821Z cycle done offset=953997951 delivered=0
+2026-12-12T03:26:52.935Z cycle done offset=953997951 delivered=0
+2026-12-12T03:27:53.769Z cycle done offset=953997951 delivered=0
+2026-12-12T03:28:53.818Z cycle done offset=953997951 delivered=0
+2026-12-12T03:29:53.679Z cycle done offset=953997951 delivered=0
+2026-12-12T03:30:54.032Z cycle done offset=953997951 delivered=0
+2026-12-12T03:31:52.847Z cycle done offset=953997951 delivered=0
+2026-12-12T03:32:52.883Z cycle done offset=953997951 delivered=0
+2026-12-12T03:33:53.283Z cycle done offset=953997951 delivered=0
+2026-12-12T03:34:53.624Z cycle done offset=953997951 delivered=0
+2026-12-12T03:35:53.669Z cycle done offset=953997951 delivered=0
+2026-12-12T03:36:52.879Z cycle done offset=953997951 delivered=0
+2026-12-12T03:37:53.135Z cycle done offset=953997951 delivered=0
+2026-12-12T03:38:53.457Z cycle done offset=953997951 delivered=0
+2026-12-12T03:39:53.691Z cycle done offset=953997951 delivered=0
+2026-12-12T03:40:53.062Z cycle done offset=953997951 delivered=0
+2026-12-12T03:41:53.317Z cycle done offset=953997951 delivered=0
+2026-12-12T03:42:53.318Z cycle done offset=953997951 delivered=0
+2026-12-12T03:43:52.997Z cycle done offset=953997951 delivered=0
+2026-12-12T03:44:53.289Z cycle done offset=953997951 delivered=0
+2026-12-12T03:45:54.031Z cycle done offset=953997951 delivered=0
+2026-12-12T03:46:53.148Z cycle done offset=953997951 delivered=0
+2026-12-12T03:47:53.129Z cycle done offset=953997951 delivered=0
+2026-12-12T03:48:52.983Z cycle done offset=953997951 delivered=0
+2026-12-12T03:49:53.195Z cycle done offset=953997951 delivered=0
+2026-12-12T03:50:53.518Z cycle done offset=953997951 delivered=0
+2026-12-12T03:51:53.568Z cycle done offset=953997951 delivered=0
+2026-12-12T03:52:52.789Z cycle done offset=953997951 delivered=0
+2026-12-12T03:53:53.534Z cycle done offset=953997951 delivered=0
+2026-12-12T03:54:52.904Z cycle done offset=953997951 delivered=0
+2026-12-12T03:55:55.069Z cycle done offset=953997951 delivered=0
+2026-12-12T03:56:52.895Z cycle done offset=953997951 delivered=0
+2026-12-12T03:57:53.294Z cycle done offset=953997951 delivered=0
+2026-12-12T03:58:53.004Z cycle done offset=953997951 delivered=0
+2026-12-12T03:59:52.726Z cycle done offset=953997951 delivered=0
+2026-12-12T04:00:53.254Z cycle done offset=953997951 delivered=0
+2026-12-12T04:01:53.518Z cycle done offset=953997951 delivered=0
+2026-12-12T04:02:53.646Z cycle done offset=953997951 delivered=0
+2026-12-12T04:03:53.812Z cycle done offset=953997951 delivered=0
+2026-12-12T04:04:52.895Z cycle done offset=953997951 delivered=0
+2026-12-12T04:05:54.051Z cycle done offset=953997951 delivered=0
+2026-12-12T04:06:52.947Z cycle done offset=953997951 delivered=0
+2026-12-12T04:07:53.268Z cycle done offset=953997951 delivered=0
+2026-12-12T04:08:56.909Z cycle done offset=953997951 delivered=0
+2026-12-12T04:09:53.627Z cycle done offset=953997951 delivered=0
+2026-12-12T04:10:52.793Z cycle done offset=953997951 delivered=0
+2026-12-12T04:11:53.377Z cycle done offset=953997951 delivered=0
+2026-12-12T04:12:53.637Z cycle done offset=953997951 delivered=0
+2026-12-12T04:13:52.949Z cycle done offset=953997951 delivered=0
+2026-12-12T04:14:53.154Z cycle done offset=953997951 delivered=0
+2026-12-12T04:15:53.603Z cycle done offset=953997951 delivered=0
+2026-12-12T04:16:53.730Z cycle done offset=953997951 delivered=0
+2026-12-12T04:17:52.903Z cycle done offset=953997951 delivered=0
+2026-12-12T04:18:53.282Z cycle done offset=953997951 delivered=0
+2026-12-12T04:19:53.699Z cycle done offset=953997951 delivered=0
+2026-12-12T04:20:53.064Z cycle done offset=953997951 delivered=0
+2026-12-12T04:21:53.036Z cycle done offset=953997951 delivered=0
+2026-12-12T04:22:53.260Z cycle done offset=953997951 delivered=0
+2026-12-12T04:23:53.921Z cycle done offset=953997951 delivered=0
+2026-12-12T04:24:53.842Z cycle done offset=953997951 delivered=0
+2026-12-12T04:25:53.310Z cycle done offset=953997951 delivered=0
+2026-12-12T04:26:53.184Z cycle done offset=953997951 delivered=0
+2026-12-12T04:27:54.121Z cycle done offset=953997951 delivered=0
+2026-12-12T04:28:52.903Z cycle done offset=953997951 delivered=0
+2026-12-12T04:29:53.270Z cycle done offset=953997951 delivered=0
+2026-12-12T04:30:53.350Z cycle done offset=953997951 delivered=0
+2026-12-12T04:31:53.077Z cycle done offset=953997951 delivered=0
+2026-12-12T04:32:53.065Z cycle done offset=953997951 delivered=0
+2026-12-12T04:33:54.253Z cycle done offset=953997951 delivered=0
+2026-12-12T04:34:52.994Z cycle done offset=953997951 delivered=0
+2026-12-12T04:35:53.587Z cycle done offset=953997951 delivered=0
+2026-12-12T04:36:54.985Z cycle done offset=953997951 delivered=0
+2026-12-12T04:37:52.980Z cycle done offset=953997951 delivered=0
+2026-12-12T04:38:53.227Z cycle done offset=953997951 delivered=0
+2026-12-12T04:39:53.048Z cycle done offset=953997951 delivered=0
+2026-12-12T04:40:53.558Z cycle done offset=953997951 delivered=0
+2026-12-12T04:41:53.350Z cycle done offset=953997951 delivered=0
+2026-12-12T04:42:53.723Z cycle done offset=953997951 delivered=0
+2026-12-12T04:43:53.540Z cycle done offset=953997951 delivered=0
+2026-12-12T04:44:53.469Z cycle done offset=953997951 delivered=0
+2026-12-12T04:45:54.053Z cycle done offset=953997951 delivered=0
+2026-12-12T04:46:53.345Z cycle done offset=953997951 delivered=0
+2026-12-12T04:47:53.570Z cycle done offset=953997951 delivered=0
+2026-12-12T04:48:53.903Z cycle done offset=953997951 delivered=0
+2026-12-12T04:49:53.721Z cycle done offset=953997951 delivered=0
+2026-12-12T04:50:53.726Z cycle done offset=953997951 delivered=0
+2026-12-12T04:51:53.661Z cycle done offset=953997951 delivered=0
+2026-12-12T04:52:53.485Z cycle done offset=953997951 delivered=0
+2026-12-12T04:53:53.416Z cycle done offset=953997951 delivered=0
+2026-12-12T04:54:53.210Z cycle done offset=953997951 delivered=0
+2026-12-12T04:55:53.357Z cycle done offset=953997951 delivered=0
+2026-12-12T04:56:53.338Z cycle done offset=953997951 delivered=0
+2026-12-12T04:57:52.766Z cycle done offset=953997951 delivered=0
+2026-12-12T04:58:53.368Z cycle done offset=953997951 delivered=0
+2026-12-12T04:59:53.733Z cycle done offset=953997951 delivered=0
+2026-12-12T05:00:54.391Z cycle done offset=953997951 delivered=0
+2026-12-12T05:01:53.140Z cycle done offset=953997951 delivered=0
+2026-12-12T05:02:53.272Z cycle done offset=953997951 delivered=0
+2026-12-12T05:03:53.771Z cycle done offset=953997951 delivered=0
+2026-12-12T05:04:53.551Z cycle done offset=953997951 delivered=0
+2026-12-12T05:05:53.681Z cycle done offset=953997951 delivered=0
+2026-12-12T05:06:53.723Z cycle done offset=953997951 delivered=0
+2026-12-12T05:07:53.345Z cycle done offset=953997951 delivered=0
+2026-12-12T05:08:53.052Z cycle done offset=953997951 delivered=0
+2026-12-12T05:09:52.793Z cycle done offset=953997951 delivered=0
+2026-12-12T05:10:53.385Z cycle done offset=953997951 delivered=0
+2026-12-12T05:11:53.071Z cycle done offset=953997951 delivered=0
+2026-12-12T05:12:53.386Z cycle done offset=953997951 delivered=0
+2026-12-12T05:13:53.529Z cycle done offset=953997951 delivered=0
+2026-12-12T05:14:53.961Z cycle done offset=953997951 delivered=0
+2026-12-12T05:15:54.713Z cycle done offset=953997951 delivered=0
+2026-12-12T05:16:53.791Z cycle done offset=953997951 delivered=0
+2026-12-12T05:17:53.713Z cycle done offset=953997951 delivered=0
+2026-12-12T05:18:53.676Z cycle done offset=953997951 delivered=0
+2026-12-12T05:19:52.781Z cycle done offset=953997951 delivered=0
+2026-12-12T05:20:54.499Z cycle done offset=953997951 delivered=0
+2026-12-12T05:21:53.317Z cycle done offset=953997951 delivered=0
+2026-12-12T05:22:53.153Z cycle done offset=953997951 delivered=0
+2026-12-12T05:23:52.960Z cycle done offset=953997951 delivered=0
+2026-12-12T05:24:54.038Z cycle done offset=953997951 delivered=0
+2026-12-12T05:25:53.308Z cycle done offset=953997951 delivered=0
+2026-12-12T05:26:53.011Z cycle done offset=953997951 delivered=0
+2026-12-12T05:27:53.351Z cycle done offset=953997951 delivered=0
+2026-12-12T05:28:53.292Z cycle done offset=953997951 delivered=0
+2026-12-12T05:29:53.094Z cycle done offset=953997951 delivered=0
+2026-12-12T05:30:53.418Z cycle done offset=953997951 delivered=0
+2026-12-12T05:31:53.650Z cycle done offset=953997951 delivered=0
+2026-12-12T05:32:52.917Z cycle done offset=953997951 delivered=0
+2026-12-12T05:33:53.954Z cycle done offset=953997951 delivered=0
+2026-12-12T05:34:53.809Z cycle done offset=953997951 delivered=0
+2026-12-12T05:35:53.989Z cycle done offset=953997951 delivered=0
+2026-12-12T05:36:52.715Z cycle done offset=953997951 delivered=0
+2026-12-12T05:37:53.797Z cycle done offset=953997951 delivered=0
+2026-12-12T05:38:53.484Z cycle done offset=953997951 delivered=0
+2026-12-12T05:39:53.641Z cycle done offset=953997951 delivered=0
+2026-12-12T05:40:53.365Z cycle done offset=953997951 delivered=0
+2026-12-12T05:41:53.623Z cycle done offset=953997951 delivered=0
+2026-12-12T05:42:53.396Z cycle done offset=953997951 delivered=0
+2026-12-12T05:43:53.292Z cycle done offset=953997951 delivered=0
+2026-12-12T05:44:53.044Z cycle done offset=953997951 delivered=0
+2026-12-12T05:45:53.603Z cycle done offset=953997951 delivered=0
+2026-12-12T05:46:53.464Z cycle done offset=953997951 delivered=0
+2026-12-12T05:47:53.449Z cycle done offset=953997951 delivered=0
+2026-12-12T05:48:53.387Z cycle done offset=953997951 delivered=0
+2026-12-12T05:49:53.680Z cycle done offset=953997951 delivered=0
+2026-12-12T05:50:53.806Z cycle done offset=953997951 delivered=0
+2026-12-12T05:51:53.466Z cycle done offset=953997951 delivered=0
+2026-12-12T05:52:52.747Z cycle done offset=953997951 delivered=0
+2026-12-12T05:53:53.706Z cycle done offset=953997951 delivered=0
+2026-12-12T05:54:53.382Z cycle done offset=953997951 delivered=0
+2026-12-12T05:55:53.413Z cycle done offset=953997951 delivered=0
+2026-12-12T05:56:53.599Z cycle done offset=953997951 delivered=0
+2026-12-12T05:57:53.532Z cycle done offset=953997951 delivered=0
+2026-12-12T05:58:53.822Z cycle done offset=953997951 delivered=0
+2026-12-12T05:59:53.842Z cycle done offset=953997951 delivered=0
+2026-12-12T06:00:53.996Z cycle done offset=953997951 delivered=0
+2026-12-12T06:01:54.022Z cycle done offset=953997951 delivered=0
+2026-12-12T06:02:52.854Z cycle done offset=953997951 delivered=0
+2026-12-12T06:03:52.936Z cycle done offset=953997951 delivered=0
+2026-12-12T06:04:53.551Z cycle done offset=953997951 delivered=0
+2026-12-12T06:05:53.753Z cycle done offset=953997951 delivered=0
+2026-12-12T06:06:53.072Z cycle done offset=953997951 delivered=0
+2026-12-12T06:07:52.940Z cycle done offset=953997951 delivered=0
+2026-12-12T06:08:53.771Z cycle done offset=953997951 delivered=0
+2026-12-12T06:09:53.580Z cycle done offset=953997951 delivered=0
+2026-12-12T06:10:53.023Z cycle done offset=953997951 delivered=0
+2026-12-12T06:11:53.207Z cycle done offset=953997951 delivered=0
+2026-12-12T06:12:53.046Z cycle done offset=953997951 delivered=0
+2026-12-12T06:13:53.292Z cycle done offset=953997951 delivered=0
+2026-12-12T06:14:53.236Z cycle done offset=953997951 delivered=0
+2026-12-12T06:15:53.300Z cycle done offset=953997951 delivered=0
+2026-12-12T06:16:53.296Z cycle done offset=953997951 delivered=0
+2026-12-12T06:17:53.618Z cycle done offset=953997951 delivered=0
+2026-12-12T06:18:53.839Z cycle done offset=953997951 delivered=0
+2026-12-12T06:19:53.112Z cycle done offset=953997951 delivered=0
+2026-12-12T06:20:53.592Z cycle done offset=953997951 delivered=0
+2026-12-12T06:21:53.636Z cycle done offset=953997951 delivered=0
+2026-12-12T06:22:52.846Z cycle done offset=953997951 delivered=0
+2026-12-12T06:23:52.767Z cycle done offset=953997951 delivered=0
+2026-12-12T06:24:53.642Z cycle done offset=953997951 delivered=0
+2026-12-12T06:25:53.773Z cycle done offset=953997951 delivered=0
+2026-12-12T06:26:53.721Z cycle done offset=953997951 delivered=0
+2026-12-12T06:27:53.591Z cycle done offset=953997951 delivered=0
+2026-12-12T06:28:53.497Z cycle done offset=953997951 delivered=0
+2026-12-12T06:29:53.292Z cycle done offset=953997951 delivered=0
+2026-12-12T06:30:54.000Z cycle done offset=953997951 delivered=0
+2026-12-12T06:31:52.920Z cycle done offset=953997951 delivered=0
+2026-12-12T06:32:53.677Z cycle done offset=953997951 delivered=0
+2026-12-12T06:33:53.563Z cycle done offset=953997951 delivered=0
+2026-12-12T06:34:53.266Z cycle done offset=953997951 delivered=0
+2026-12-12T06:35:53.299Z cycle done offset=953997951 delivered=0
+2026-12-12T06:36:53.165Z cycle done offset=953997951 delivered=0
+2026-12-12T06:37:53.448Z cycle done offset=953997951 delivered=0
+2026-12-12T06:38:53.578Z cycle done offset=953997951 delivered=0
+2026-12-12T06:39:53.920Z cycle done offset=953997951 delivered=0
+2026-12-12T06:40:54.352Z cycle done offset=953997951 delivered=0
+2026-12-12T06:41:53.799Z cycle done offset=953997951 delivered=0
+2026-12-12T06:42:53.396Z cycle done offset=953997951 delivered=0
+2026-12-12T06:43:53.427Z cycle done offset=953997951 delivered=0
+2026-12-12T06:44:53.224Z cycle done offset=953997951 delivered=0
+2026-12-12T06:45:53.397Z cycle done offset=953997951 delivered=0
+2026-12-12T06:46:53.792Z cycle done offset=953997951 delivered=0
+2026-12-12T06:47:53.702Z cycle done offset=953997951 delivered=0
+2026-12-12T06:48:53.675Z cycle done offset=953997951 delivered=0
+2026-12-12T06:49:52.857Z cycle done offset=953997951 delivered=0
+2026-12-12T06:50:53.829Z cycle done offset=953997951 delivered=0
+2026-12-12T06:51:53.068Z cycle done offset=953997951 delivered=0
+2026-12-12T06:52:53.163Z cycle done offset=953997951 delivered=0
+2026-12-12T06:53:53.198Z cycle done offset=953997951 delivered=0
+2026-12-12T06:54:53.097Z cycle done offset=953997951 delivered=0
+2026-12-12T06:55:53.456Z cycle done offset=953997951 delivered=0
+2026-12-12T06:56:53.203Z cycle done offset=953997951 delivered=0
+2026-12-12T06:57:53.107Z cycle done offset=953997951 delivered=0
+2026-12-12T06:58:53.088Z cycle done offset=953997951 delivered=0
+2026-12-12T06:59:52.853Z cycle done offset=953997951 delivered=0
+2026-12-12T07:00:54.646Z cycle done offset=953997951 delivered=0
+2026-12-12T07:01:53.781Z cycle done offset=953997951 delivered=0
+2026-12-12T07:02:53.921Z cycle done offset=953997951 delivered=0
+2026-12-12T07:03:54.076Z cycle done offset=953997951 delivered=0
+2026-12-12T07:04:53.030Z cycle done offset=953997951 delivered=0
+2026-12-12T07:05:53.288Z cycle done offset=953997951 delivered=0
+2026-12-12T07:06:53.718Z cycle done offset=953997951 delivered=0
+2026-12-12T07:07:52.892Z cycle done offset=953997951 delivered=0
+2026-12-12T07:08:53.499Z cycle done offset=953997951 delivered=0
+2026-12-12T07:09:52.812Z cycle done offset=953997951 delivered=0
+2026-12-12T07:10:53.897Z cycle done offset=953997951 delivered=0
+2026-12-12T07:11:53.697Z cycle done offset=953997951 delivered=0
+2026-12-12T07:12:53.036Z cycle done offset=953997951 delivered=0
+2026-12-12T07:13:53.038Z cycle done offset=953997951 delivered=0
+2026-12-12T07:14:53.351Z cycle done offset=953997951 delivered=0
+2026-12-12T07:15:53.188Z cycle done offset=953997951 delivered=0
+2026-12-12T07:16:52.963Z cycle done offset=953997951 delivered=0
+2026-12-12T07:17:53.778Z cycle done offset=953997951 delivered=0
+2026-12-12T07:18:53.606Z cycle done offset=953997951 delivered=0
+2026-12-12T07:19:53.272Z cycle done offset=953997951 delivered=0
+2026-12-12T07:20:54.405Z cycle done offset=953997951 delivered=0
+2026-12-12T07:21:53.851Z cycle done offset=953997951 delivered=0
+2026-12-12T07:22:53.739Z cycle done offset=953997951 delivered=0
+2026-12-12T07:23:53.379Z cycle done offset=953997951 delivered=0
+2026-12-12T07:24:53.586Z cycle done offset=953997951 delivered=0
+2026-12-12T07:25:53.135Z cycle done offset=953997951 delivered=0
+2026-12-12T07:26:52.858Z cycle done offset=953997951 delivered=0
+2026-12-12T07:27:53.652Z cycle done offset=953997951 delivered=0
+2026-12-12T07:28:53.548Z cycle done offset=953997951 delivered=0
+2026-12-12T07:29:53.643Z cycle done offset=953997951 delivered=0
+2026-12-12T07:30:53.721Z cycle done offset=953997951 delivered=0
+2026-12-12T07:31:53.688Z cycle done offset=953997951 delivered=0
+2026-12-12T07:32:53.910Z cycle done offset=953997951 delivered=0
+2026-12-12T07:33:53.226Z cycle done offset=953997951 delivered=0
+2026-12-12T07:34:53.045Z cycle done offset=953997951 delivered=0
+2026-12-12T07:35:53.216Z cycle done offset=953997951 delivered=0
+2026-12-12T07:36:53.111Z cycle done offset=953997951 delivered=0
+2026-12-12T07:37:53.315Z cycle done offset=953997951 delivered=0
+2026-12-12T07:38:54.105Z cycle done offset=953997951 delivered=0
+2026-12-12T07:39:53.111Z cycle done offset=953997951 delivered=0
+2026-12-12T07:40:53.673Z cycle done offset=953997951 delivered=0
+2026-12-12T07:41:53.579Z cycle done offset=953997951 delivered=0
+2026-12-12T07:42:53.895Z cycle done offset=953997951 delivered=0
+2026-12-12T07:43:53.882Z cycle done offset=953997951 delivered=0
+2026-12-12T07:44:53.961Z cycle done offset=953997951 delivered=0
+2026-12-12T07:45:53.988Z cycle done offset=953997951 delivered=0
+2026-12-12T07:46:52.846Z cycle done offset=953997951 delivered=0
+2026-12-12T07:47:53.398Z cycle done offset=953997951 delivered=0
+2026-12-12T07:48:53.366Z cycle done offset=953997951 delivered=0
+2026-12-12T07:49:53.467Z cycle done offset=953997951 delivered=0
+2026-12-12T07:50:53.958Z cycle done offset=953997951 delivered=0
+2026-12-12T07:51:53.889Z cycle done offset=953997951 delivered=0
+2026-12-12T07:52:53.163Z cycle done offset=953997951 delivered=0
+2026-12-12T07:53:52.997Z cycle done offset=953997951 delivered=0
+2026-12-12T07:54:53.374Z cycle done offset=953997951 delivered=0
+2026-12-12T07:55:53.550Z cycle done offset=953997951 delivered=0
+2026-12-12T07:56:53.423Z cycle done offset=953997951 delivered=0
+2026-12-12T07:57:54.598Z cycle done offset=953997951 delivered=0
+2026-12-12T07:58:53.401Z cycle done offset=953997951 delivered=0
+2026-12-12T07:59:53.530Z cycle done offset=953997951 delivered=0
+2026-12-12T08:00:53.346Z cycle done offset=953997951 delivered=0
+2026-12-12T08:01:53.239Z cycle done offset=953997951 delivered=0
+2026-12-12T08:02:53.220Z cycle done offset=953997951 delivered=0
+2026-12-12T08:03:56.193Z cycle done offset=953997951 delivered=0
+2026-12-12T08:04:52.966Z cycle done offset=953997951 delivered=0
+2026-12-12T08:05:53.311Z cycle done offset=953997951 delivered=0
+2026-12-12T08:06:53.607Z cycle done offset=953997951 delivered=0
+2026-12-12T08:07:53.161Z cycle done offset=953997951 delivered=0
+2026-12-12T08:08:53.315Z cycle done offset=953997951 delivered=0
+2026-12-12T08:09:53.194Z cycle done offset=953997951 delivered=0
+2026-12-12T08:10:53.826Z cycle done offset=953997951 delivered=0
+2026-12-12T08:11:53.411Z cycle done offset=953997951 delivered=0
+2026-12-12T08:12:53.468Z cycle done offset=953997951 delivered=0
+2026-12-12T08:13:53.352Z cycle done offset=953997951 delivered=0
+2026-12-12T08:14:53.314Z cycle done offset=953997951 delivered=0
+2026-12-12T08:15:03.579Z getUpdates network error: TypeError: fetch failed
+2026-12-12T08:15:03.581Z cycle done offset=953997951 delivered=0
+2026-12-12T08:16:53.164Z cycle done offset=953997951 delivered=0
+2026-12-12T08:17:53.163Z cycle done offset=953997951 delivered=0
+2026-12-12T08:18:53.530Z cycle done offset=953997951 delivered=0
+2026-12-12T08:19:52.816Z cycle done offset=953997951 delivered=0
+2026-12-12T08:20:54.225Z cycle done offset=953997951 delivered=0
+2026-12-12T08:21:53.008Z cycle done offset=953997951 delivered=0
+2026-12-12T08:22:52.910Z cycle done offset=953997951 delivered=0
+2026-12-12T08:23:53.529Z cycle done offset=953997951 delivered=0
+2026-12-12T08:24:53.566Z cycle done offset=953997951 delivered=0
+2026-12-12T08:25:53.704Z cycle done offset=953997951 delivered=0
+2026-12-12T08:26:54.288Z cycle done offset=953997951 delivered=0
+2026-12-12T08:27:53.217Z cycle done offset=953997951 delivered=0
+2026-12-12T08:28:53.532Z cycle done offset=953997951 delivered=0
+2026-12-12T08:29:53.846Z cycle done offset=953997951 delivered=0
+2026-12-12T08:30:54.249Z cycle done offset=953997951 delivered=0
+2026-12-12T08:31:53.223Z cycle done offset=953997951 delivered=0
+2026-12-12T08:32:52.978Z cycle done offset=953997951 delivered=0
+2026-12-12T08:33:52.900Z cycle done offset=953997951 delivered=0
+2026-12-12T08:34:53.714Z cycle done offset=953997951 delivered=0
+2026-12-12T08:35:53.730Z cycle done offset=953997951 delivered=0
+2026-12-12T08:36:53.599Z cycle done offset=953997951 delivered=0
+2026-12-12T08:37:53.332Z cycle done offset=953997951 delivered=0
+2026-12-12T08:38:53.516Z cycle done offset=953997951 delivered=0
+2026-12-12T08:39:53.210Z cycle done offset=953997951 delivered=0
+2026-12-12T08:40:54.057Z cycle done offset=953997951 delivered=0
+2026-12-12T08:41:52.809Z cycle done offset=953997951 delivered=0
+2026-12-12T08:42:53.670Z cycle done offset=953997951 delivered=0
+2026-12-12T08:43:52.667Z cycle done offset=953997951 delivered=0
+2026-12-12T08:44:53.557Z cycle done offset=953997951 delivered=0
+2026-12-12T08:45:52.871Z cycle done offset=953997951 delivered=0
+2026-12-12T08:46:52.886Z cycle done offset=953997951 delivered=0
+2026-12-12T08:47:53.558Z cycle done offset=953997951 delivered=0
+2026-12-12T08:48:52.963Z cycle done offset=953997951 delivered=0
+2026-12-12T08:49:54.037Z cycle done offset=953997951 delivered=0
+2026-12-12T08:50:53.593Z cycle done offset=953997951 delivered=0
+2026-12-12T08:51:53.632Z cycle done offset=953997951 delivered=0
+2026-12-12T08:52:53.464Z cycle done offset=953997951 delivered=0
+2026-12-12T08:53:53.453Z cycle done offset=953997951 delivered=0
+2026-12-12T08:54:53.406Z cycle done offset=953997951 delivered=0
+2026-12-12T08:55:53.668Z cycle done offset=953997951 delivered=0
+2026-12-12T08:56:53.556Z cycle done offset=953997951 delivered=0
+2026-12-12T08:57:53.008Z cycle done offset=953997951 delivered=0
+2026-12-12T08:58:52.828Z cycle done offset=953997951 delivered=0
+2026-12-12T08:59:53.474Z cycle done offset=953997951 delivered=0
+2026-12-12T09:00:53.118Z cycle done offset=953997951 delivered=0
+2026-12-12T09:01:52.865Z cycle done offset=953997951 delivered=0
+2026-12-12T09:02:53.875Z cycle done offset=953997951 delivered=0
+2026-12-12T09:03:53.661Z cycle done offset=953997951 delivered=0
+2026-12-12T09:04:53.347Z cycle done offset=953997951 delivered=0
+2026-12-12T09:05:54.016Z cycle done offset=953997951 delivered=0
+2026-12-12T09:06:53.139Z cycle done offset=953997951 delivered=0
+2026-12-12T09:07:52.784Z cycle done offset=953997951 delivered=0
+2026-12-12T09:08:53.516Z cycle done offset=953997951 delivered=0
+2026-12-12T09:09:53.429Z cycle done offset=953997951 delivered=0
+2026-12-12T09:10:54.041Z cycle done offset=953997951 delivered=0
+2026-12-12T09:11:56.020Z cycle done offset=953997951 delivered=0
+2026-12-12T09:12:53.573Z cycle done offset=953997951 delivered=0
+2026-12-12T09:13:28.625Z getUpdates network error: TypeError: fetch failed
+2026-12-12T09:13:28.627Z cycle done offset=953997951 delivered=0
+2026-12-12T09:14:53.007Z cycle done offset=953997951 delivered=0
+2026-12-12T09:15:53.109Z cycle done offset=953997951 delivered=0
+2026-12-12T09:16:53.584Z cycle done offset=953997951 delivered=0
+2026-12-12T09:17:53.297Z cycle done offset=953997951 delivered=0
+2026-12-12T09:18:54.283Z cycle done offset=953997951 delivered=0
+2026-12-12T09:19:52.974Z cycle done offset=953997951 delivered=0
+2026-12-12T09:20:54.286Z cycle done offset=953997951 delivered=0
+2026-12-12T09:21:53.032Z cycle done offset=953997951 delivered=0
+2026-12-12T09:22:53.292Z cycle done offset=953997951 delivered=0
+2026-12-12T09:23:53.528Z cycle done offset=953997951 delivered=0
+2026-12-12T09:24:53.444Z cycle done offset=953997951 delivered=0
+2026-12-12T09:25:54.180Z cycle done offset=953997951 delivered=0
+2026-12-12T09:26:52.950Z cycle done offset=953997951 delivered=0
+2026-12-12T09:27:53.829Z cycle done offset=953997951 delivered=0
+2026-12-12T09:28:53.348Z cycle done offset=953997951 delivered=0
+2026-12-12T09:29:53.076Z cycle done offset=953997951 delivered=0
+2026-12-12T09:30:53.510Z cycle done offset=953997951 delivered=0
+2026-12-12T09:31:53.414Z cycle done offset=953997951 delivered=0
+2026-12-12T09:32:53.269Z cycle done offset=953997951 delivered=0
+2026-12-12T09:33:53.494Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v22.23.5
+2026-12-12T09:35:53.230Z cycle done offset=953997951 delivered=0
+2026-12-12T09:36:53.366Z cycle done offset=953997951 delivered=0
+2026-12-12T09:37:53.442Z cycle done offset=953997951 delivered=0
+2026-12-12T09:38:53.463Z cycle done offset=953997951 delivered=0
+2026-12-12T09:39:53.594Z cycle done offset=953997951 delivered=0
+2026-12-12T09:40:53.957Z cycle done offset=953997951 delivered=0
+2026-12-12T09:41:53.956Z cycle done offset=953997951 delivered=0
+2026-12-12T09:42:53.817Z cycle done offset=953997951 delivered=0
+2026-12-12T09:43:53.528Z cycle done offset=953997951 delivered=0
+2026-12-12T09:44:53.256Z cycle done offset=953997951 delivered=0
+2026-12-12T09:45:54.133Z cycle done offset=953997951 delivered=0
+2026-12-12T09:46:52.984Z cycle done offset=953997951 delivered=0
+2026-12-12T09:47:53.196Z cycle done offset=953997951 delivered=0
+2026-12-12T09:48:53.099Z cycle done offset=953997951 delivered=0
+2026-12-12T09:49:53.105Z cycle done offset=953997951 delivered=0
+2026-12-12T09:50:53.241Z cycle done offset=953997951 delivered=0
+2026-12-12T09:51:53.397Z cycle done offset=953997951 delivered=0
+2026-12-12T09:52:53.478Z cycle done offset=953997951 delivered=0
+2026-12-12T09:53:53.411Z cycle done offset=953997951 delivered=0
+2026-12-12T09:54:53.408Z cycle done offset=953997951 delivered=0
+2026-12-12T09:55:53.670Z cycle done offset=953997951 delivered=0
+2026-12-12T09:56:52.935Z cycle done offset=953997951 delivered=0
+2026-12-12T09:57:53.837Z cycle done offset=953997951 delivered=0
+2026-12-12T09:58:52.955Z cycle done offset=953997951 delivered=0
+2026-12-12T09:59:53.778Z cycle done offset=953997951 delivered=0
+2026-12-12T10:00:53.528Z cycle done offset=953997951 delivered=0
+2026-12-12T10:01:53.324Z cycle done offset=953997951 delivered=0
+2026-12-12T10:02:53.859Z cycle done offset=953997951 delivered=0
+2026-12-12T10:03:53.788Z cycle done offset=953997951 delivered=0
+2026-12-12T10:04:53.393Z cycle done offset=953997951 delivered=0
+2026-12-12T10:05:53.399Z cycle done offset=953997951 delivered=0
+2026-12-12T10:06:53.502Z cycle done offset=953997951 delivered=0
+2026-12-12T10:07:53.364Z cycle done offset=953997951 delivered=0
+2026-12-12T10:08:54.166Z cycle done offset=953997951 delivered=0
+2026-12-12T10:09:38.302Z getUpdates network error: TypeError: fetch failed
+2026-12-12T10:09:38.304Z cycle done offset=953997951 delivered=0
+2026-12-12T10:10:53.566Z cycle done offset=953997951 delivered=0
+2026-12-12T10:11:53.492Z cycle done offset=953997951 delivered=0
+2026-12-12T10:12:53.371Z cycle done offset=953997951 delivered=0
+2026-12-12T10:13:53.364Z cycle done offset=953997951 delivered=0
+2026-12-12T10:14:53.914Z cycle done offset=953997951 delivered=0
+2026-12-12T10:15:55.267Z cycle done offset=953997951 delivered=0
+2026-12-12T10:16:53.051Z cycle done offset=953997951 delivered=0
+2026-12-12T10:17:52.757Z cycle done offset=953997951 delivered=0
+2026-12-12T10:18:53.292Z cycle done offset=953997951 delivered=0
+2026-12-12T10:19:53.136Z cycle done offset=953997951 delivered=0
+2026-12-12T10:20:54.390Z cycle done offset=953997951 delivered=0
+2026-12-12T10:21:53.432Z cycle done offset=953997951 delivered=0
+2026-12-12T10:22:53.334Z cycle done offset=953997951 delivered=0
+2026-12-12T10:23:53.207Z cycle done offset=953997951 delivered=0
+2026-12-12T10:24:53.150Z cycle done offset=953997951 delivered=0
+2026-12-12T10:25:55.027Z cycle done offset=953997951 delivered=0
+2026-12-12T10:26:52.931Z cycle done offset=953997951 delivered=0
+2026-12-12T10:27:53.740Z cycle done offset=953997951 delivered=0
+2026-12-12T10:28:53.695Z cycle done offset=953997951 delivered=0
+2026-12-12T10:29:53.541Z cycle done offset=953997951 delivered=0
+2026-12-12T10:30:53.829Z cycle done offset=953997951 delivered=0
+2026-12-12T10:31:54.867Z cycle done offset=953997951 delivered=0
+2026-12-12T10:32:53.873Z cycle done offset=953997951 delivered=0
+2026-12-12T10:33:53.061Z cycle done offset=953997951 delivered=0
+2026-12-12T10:34:52.850Z cycle done offset=953997951 delivered=0
+2026-12-12T10:35:53.778Z cycle done offset=953997951 delivered=0
+2026-12-12T10:36:53.621Z cycle done offset=953997951 delivered=0
+2026-12-12T10:37:53.365Z cycle done offset=953997951 delivered=0
+2026-12-12T10:38:54.602Z cycle done offset=953997951 delivered=0
+2026-12-12T10:39:53.489Z cycle done offset=953997951 delivered=0
+2026-12-12T10:40:53.429Z cycle done offset=953997951 delivered=0
+2026-12-12T10:41:53.389Z cycle done offset=953997951 delivered=0
+2026-12-12T10:42:53.600Z cycle done offset=953997951 delivered=0
+2026-12-12T10:43:53.405Z cycle done offset=953997951 delivered=0
+2026-12-12T10:44:53.166Z cycle done offset=953997951 delivered=0
+2026-12-12T10:45:53.214Z cycle done offset=953997951 delivered=0
+2026-12-12T10:46:53.039Z cycle done offset=953997951 delivered=0
+2026-12-12T10:47:52.864Z cycle done offset=953997951 delivered=0
+2026-12-12T10:48:53.275Z cycle done offset=953997951 delivered=0
+2026-12-12T10:49:53.114Z cycle done offset=953997951 delivered=0
+2026-12-12T10:50:53.880Z cycle done offset=953997951 delivered=0
+2026-12-12T10:51:53.626Z cycle done offset=953997951 delivered=0
+2026-12-12T10:52:53.539Z cycle done offset=953997951 delivered=0
+2026-12-12T10:53:53.681Z cycle done offset=953997951 delivered=0
+2026-12-12T10:54:53.432Z cycle done offset=953997951 delivered=0
+2026-12-12T10:55:53.731Z cycle done offset=953997951 delivered=0
+2026-12-12T10:56:53.618Z cycle done offset=953997951 delivered=0
+2026-12-12T10:57:53.233Z cycle done offset=953997951 delivered=0
+2026-12-12T10:58:53.025Z cycle done offset=953997951 delivered=0
+2026-12-12T10:59:52.747Z cycle done offset=953997951 delivered=0
+2026-12-12T11:00:53.797Z cycle done offset=953997951 delivered=0
+2026-12-12T11:01:53.048Z cycle done offset=953997951 delivered=0
+2026-12-12T11:02:53.196Z cycle done offset=953997951 delivered=0
+2026-12-12T11:03:53.063Z cycle done offset=953997951 delivered=0
+2026-12-12T11:04:52.820Z cycle done offset=953997951 delivered=0
+2026-12-12T11:05:53.892Z cycle done offset=953997951 delivered=0
+2026-12-12T11:06:29.118Z getUpdates network error: TypeError: fetch failed
+2026-12-12T11:06:29.119Z cycle done offset=953997951 delivered=0
+2026-12-12T11:07:53.104Z cycle done offset=953997951 delivered=0
+2026-12-12T11:08:52.877Z cycle done offset=953997951 delivered=0
+2026-12-12T11:09:53.775Z cycle done offset=953997951 delivered=0
+2026-12-12T11:10:53.924Z cycle done offset=953997951 delivered=0
+2026-12-12T11:11:53.816Z cycle done offset=953997951 delivered=0
+2026-12-12T11:12:53.821Z cycle done offset=953997951 delivered=0
+2026-12-12T11:13:52.917Z cycle done offset=953997951 delivered=0
+2026-12-12T11:14:53.739Z cycle done offset=953997951 delivered=0
+2026-12-12T11:15:53.795Z cycle done offset=953997951 delivered=0
+2026-12-12T11:16:55.242Z cycle done offset=953997951 delivered=0
+2026-12-12T11:17:53.180Z cycle done offset=953997951 delivered=0
+2026-12-12T11:18:53.194Z cycle done offset=953997951 delivered=0
+2026-12-12T11:19:53.436Z cycle done offset=953997951 delivered=0
+2026-12-12T11:20:53.730Z cycle done offset=953997951 delivered=0
+2026-12-12T11:21:53.899Z cycle done offset=953997951 delivered=0
+2026-12-12T11:22:53.538Z cycle done offset=953997951 delivered=0
+2026-12-12T11:23:53.395Z cycle done offset=953997951 delivered=0
+2026-12-12T11:24:53.249Z cycle done offset=953997951 delivered=0
+2026-12-12T11:25:53.826Z cycle done offset=953997951 delivered=0
+2026-12-12T11:26:53.985Z cycle done offset=953997951 delivered=0
+2026-12-12T11:27:52.952Z cycle done offset=953997951 delivered=0
+2026-12-12T11:28:53.863Z cycle done offset=953997951 delivered=0
+2026-12-12T11:29:53.793Z cycle done offset=953997951 delivered=0
+2026-12-12T11:30:54.456Z cycle done offset=953997951 delivered=0
+2026-12-12T11:31:53.435Z cycle done offset=953997951 delivered=0
+2026-12-12T11:32:54.447Z cycle done offset=953997951 delivered=0
+2026-12-12T11:33:53.436Z cycle done offset=953997951 delivered=0
+2026-12-12T11:34:53.519Z cycle done offset=953997951 delivered=0
+2026-12-12T11:35:54.008Z cycle done offset=953997951 delivered=0
+2026-12-12T11:36:52.887Z cycle done offset=953997951 delivered=0
+2026-12-12T11:37:53.798Z cycle done offset=953997951 delivered=0
+2026-12-12T11:38:53.996Z cycle done offset=953997951 delivered=0
+2026-12-12T11:39:52.935Z cycle done offset=953997951 delivered=0
+2026-12-12T11:40:54.482Z cycle done offset=953997951 delivered=0
+2026-12-12T11:41:53.394Z cycle done offset=953997951 delivered=0
+2026-12-12T11:42:53.551Z cycle done offset=953997951 delivered=0
+2026-12-12T11:43:53.714Z cycle done offset=953997951 delivered=0
+2026-12-12T11:44:53.630Z cycle done offset=953997951 delivered=0
+2026-12-12T11:45:54.008Z cycle done offset=953997951 delivered=0
+2026-12-12T11:46:52.864Z cycle done offset=953997951 delivered=0
+2026-12-12T11:47:53.057Z cycle done offset=953997951 delivered=0
+2026-12-12T11:48:52.941Z cycle done offset=953997951 delivered=0
+2026-12-12T11:49:53.295Z cycle done offset=953997951 delivered=0
+2026-12-12T11:50:53.302Z cycle done offset=953997951 delivered=0
+2026-12-12T11:51:53.077Z cycle done offset=953997951 delivered=0
+2026-12-12T11:52:52.936Z cycle done offset=953997951 delivered=0
+2026-12-12T11:53:53.578Z cycle done offset=953997951 delivered=0
+2026-12-12T11:54:53.491Z cycle done offset=953997951 delivered=0
+2026-12-12T11:55:53.725Z cycle done offset=953997951 delivered=0
+2026-12-12T11:56:53.888Z cycle done offset=953997951 delivered=0
+2026-12-12T11:57:53.776Z cycle done offset=953997951 delivered=0
+2026-12-12T11:58:53.089Z cycle done offset=953997951 delivered=0
+2026-12-12T11:59:53.137Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v22.23.5
+2026-12-12T12:01:53.339Z cycle done offset=953997951 delivered=0
+2026-12-12T12:02:53.494Z cycle done offset=953997951 delivered=0
+2026-12-12T12:03:53.641Z cycle done offset=953997951 delivered=0
+2026-12-12T12:04:53.653Z cycle done offset=953997951 delivered=0
+2026-12-12T12:05:57.162Z cycle done offset=953997951 delivered=0
+2026-12-12T12:06:53.252Z cycle done offset=953997951 delivered=0
+2026-12-12T12:07:54.030Z cycle done offset=953997951 delivered=0
+2026-12-12T12:08:52.770Z cycle done offset=953997951 delivered=0
+2026-12-12T12:09:54.948Z cycle done offset=953997951 delivered=0
+2026-12-12T12:10:54.192Z cycle done offset=953997951 delivered=0
+2026-12-12T12:11:53.209Z cycle done offset=953997951 delivered=0
+2026-12-12T12:12:53.143Z cycle done offset=953997951 delivered=0
+2026-12-12T12:13:54.092Z cycle done offset=953997951 delivered=0
+2026-12-12T12:14:53.044Z cycle done offset=953997951 delivered=0
+2026-12-12T12:15:53.490Z cycle done offset=953997951 delivered=0
+2026-12-12T12:16:53.563Z cycle done offset=953997951 delivered=0
+2026-12-12T12:17:53.541Z cycle done offset=953997951 delivered=0
+2026-12-12T12:18:55.310Z cycle done offset=953997951 delivered=0
+2026-12-12T12:19:53.125Z cycle done offset=953997951 delivered=0
+2026-12-12T12:20:53.861Z cycle done offset=953997951 delivered=0
+2026-12-12T12:21:53.715Z cycle done offset=953997951 delivered=0
+2026-12-12T12:22:53.637Z cycle done offset=953997951 delivered=0
+2026-12-12T12:23:53.708Z cycle done offset=953997951 delivered=0
+2026-12-12T12:24:53.700Z cycle done offset=953997951 delivered=0
+2026-12-12T12:25:54.074Z cycle done offset=953997951 delivered=0
+2026-12-12T12:26:53.112Z cycle done offset=953997951 delivered=0
+2026-12-12T12:27:53.030Z cycle done offset=953997951 delivered=0
+2026-12-12T12:28:52.888Z cycle done offset=953997951 delivered=0
+2026-12-12T12:29:53.615Z cycle done offset=953997951 delivered=0
+2026-12-12T12:30:53.919Z cycle done offset=953997951 delivered=0
+2026-12-12T12:31:53.076Z cycle done offset=953997951 delivered=0
+2026-12-12T12:32:53.517Z cycle done offset=953997951 delivered=0
+2026-12-12T12:33:52.840Z cycle done offset=953997951 delivered=0
+2026-12-12T12:34:53.126Z cycle done offset=953997951 delivered=0
+2026-12-12T12:35:53.231Z cycle done offset=953997951 delivered=0
+2026-12-12T12:36:53.240Z cycle done offset=953997951 delivered=0
+2026-12-12T12:37:53.159Z cycle done offset=953997951 delivered=0
+2026-12-12T12:38:53.008Z cycle done offset=953997951 delivered=0
+2026-12-12T12:39:53.137Z cycle done offset=953997951 delivered=0
+2026-12-12T12:40:03.444Z getUpdates network error: TypeError: fetch failed
+2026-12-12T12:40:03.445Z cycle done offset=953997951 delivered=0
+2026-12-12T12:41:53.768Z cycle done offset=953997951 delivered=0
+2026-12-12T12:42:53.627Z cycle done offset=953997951 delivered=0
+2026-12-12T12:43:53.705Z cycle done offset=953997951 delivered=0
+2026-12-12T12:44:53.541Z cycle done offset=953997951 delivered=0
+2026-12-12T12:45:54.172Z cycle done offset=953997951 delivered=0
+2026-12-12T12:46:53.090Z cycle done offset=953997951 delivered=0
+2026-12-12T12:47:52.970Z cycle done offset=953997951 delivered=0
+2026-12-12T12:48:53.040Z cycle done offset=953997951 delivered=0
+2026-12-12T12:49:52.793Z cycle done offset=953997951 delivered=0
+2026-12-12T12:50:54.107Z cycle done offset=953997951 delivered=0
+2026-12-12T12:51:53.187Z cycle done offset=953997951 delivered=0
+2026-12-12T12:52:53.144Z cycle done offset=953997951 delivered=0
+2026-12-12T12:53:53.324Z cycle done offset=953997951 delivered=0
+2026-12-12T12:54:53.159Z cycle done offset=953997951 delivered=0
+2026-12-12T12:55:53.138Z cycle done offset=953997951 delivered=0
+2026-12-12T12:56:52.905Z cycle done offset=953997951 delivered=0
+2026-12-12T12:57:54.158Z cycle done offset=953997951 delivered=0
+2026-12-12T12:58:18.360Z getUpdates API error: {"ok":false,"error_code":409,"description":"Conflict: terminated by other getUpdates request; make sure that only one bot instance is running"}
+2026-12-12T12:58:18.362Z cycle done offset=953997951 delivered=0
+2026-12-12T12:59:38.105Z getUpdates network error: TypeError: fetch failed
+2026-12-12T12:59:38.106Z cycle done offset=953997951 delivered=0
+2026-12-12T13:00:54.272Z cycle done offset=953997951 delivered=0
+2026-12-12T13:01:53.018Z cycle done offset=953997951 delivered=0
+2026-12-12T13:02:52.939Z cycle done offset=953997951 delivered=0
+2026-12-12T13:03:53.712Z cycle done offset=953997951 delivered=0
+2026-12-12T13:04:53.504Z cycle done offset=953997951 delivered=0
+node:internal/deps/undici/undici:15456
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15456:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async tg (file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:22:13)
+    at async file:///home/postyarh/postelrobbal/scripts/official-bot-telegram-bridge.mjs:30:12 {
+  [cause]: Error: read ECONNRESET
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v22.23.5
+2026-12-12T13:06:09.943Z getUpdates network error: TypeError: fetch failed
+2026-12-12T13:06:09.944Z cycle done offset=953997951 delivered=0
+2026-12-12T13:07:53.415Z cycle done offset=953997951 delivered=0
+2026-12-12T13:08:53.282Z cycle done offset=953997951 delivered=0
+2026-12-12T13:09:52.953Z cycle done offset=953997951 delivered=0
+2026-12-12T13:10:54.183Z cycle done offset=953997951 delivered=0
+2026-12-12T13:11:52.842Z cycle done offset=953997951 delivered=0
+2026-12-12T13:12:54.501Z cycle done offset=953997951 delivered=0
+2026-12-12T13:13:53.249Z cycle done offset=953997951 delivered=0
+2026-12-12T13:14:53.069Z cycle done offset=953997951 delivered=0
+2026-12-12T13:15:53.225Z cycle done offset=953997951 delivered=0
+2026-12-12T13:16:53.720Z cycle done offset=953997951 delivered=0
+2026-12-12T13:17:53.357Z cycle done offset=953997951 delivered=0
+2026-12-12T13:18:53.337Z cycle done offset=953997951 delivered=0
+2026-12-12T13:19:52.896Z cycle done offset=953997951 delivered=0
+2026-12-12T13:20:53.732Z cycle done offset=953997951 delivered=0
+2026-12-12T13:21:52.672Z cycle done offset=953997951 delivered=0
+2026-12-12T13:22:53.438Z cycle done offset=953997951 delivered=0
+2026-12-12T13:23:53.237Z cycle done offset=953997951 delivered=0
+2026-12-12T13:24:53.457Z cycle done offset=953997951 delivered=0
+2026-12-12T13:25:53.298Z cycle done offset=953997951 delivered=0
+2026-12-12T13:26:53.430Z cycle done offset=953997951 delivered=0
+2026-12-12T13:27:53.177Z cycle done offset=953997951 delivered=0
+2026-12-12T13:28:55.902Z cycle done offset=953997951 delivered=0
+2026-12-12T13:29:53.696Z cycle done offset=953997951 delivered=0
+2026-12-12T13:30:53.258Z cycle done offset=953997951 delivered=0
+2026-12-12T13:31:52.963Z cycle done offset=953997951 delivered=0
+2026-12-12T13:32:53.239Z cycle done offset=953997951 delivered=0
+2026-12-12T13:33:53.138Z cycle done offset=953997951 delivered=0
+2026-12-12T13:34:53.109Z cycle done offset=953997951 delivered=0
+2026-12-12T13:35:53.525Z cycle done offset=953997951 delivered=0
+2026-12-12T13:36:53.205Z cycle done offset=953997951 delivered=0
+2026-12-12T13:37:56.564Z cycle done offset=953997951 delivered=0
+2026-12-12T13:38:53.314Z cycle done offset=953997951 delivered=0
+2026-12-12T13:39:53.123Z cycle done offset=953997951 delivered=0
+2026-12-12T13:40:53.265Z cycle done offset=953997951 delivered=0
+2026-12-12T13:41:53.380Z cycle done offset=953997951 delivered=0
+2026-12-12T13:42:53.650Z cycle done offset=953997951 delivered=0
+2026-12-12T13:43:53.604Z cycle done offset=953997951 delivered=0
+2026-12-12T13:44:53.263Z cycle done offset=953997951 delivered=0
+2026-12-12T13:45:04.609Z getUpdates network error: TypeError: fetch failed
+2026-12-12T13:45:04.610Z cycle done offset=953997951 delivered=0
+2026-12-12T13:46:53.514Z cycle done offset=953997951 delivered=0
+2026-12-12T13:47:53.779Z cycle done offset=953997951 delivered=0
+2026-12-12T13:48:53.308Z cycle done offset=953997951 delivered=0
+2026-12-12T13:49:52.985Z cycle done offset=953997951 delivered=0
