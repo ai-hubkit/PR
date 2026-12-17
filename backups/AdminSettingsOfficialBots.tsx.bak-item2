@@ -1,0 +1,200 @@
+import { useEffect, useState } from 'react';
+import { api } from '../../lib/api';
+import { Button, Card, PageLoading } from '../../components/ui';
+import { useToast } from '../../lib/toast';
+import { errText, Toggle } from './shared';
+
+/* ------------------------------------------------------------------ */
+/* ربات رسمی — مدیریت ربات رسمی تلگرام و بله (roadmap item 1).         */
+/* GET/PUT /admin/settings/official-bots →                             */
+/*   { telegram: {enabled, username, tokenSet}, bale: {...},           */
+/*     webhookSecretSet }                                              */
+/* Tokens never return from the server; empty input = unchanged.       */
+/* ------------------------------------------------------------------ */
+
+interface PlatformSettingsDto {
+  enabled: boolean;
+  username: string | null;
+  tokenSet: boolean;
+}
+
+interface OfficialBotsSettingsDto {
+  telegram: PlatformSettingsDto;
+  bale: PlatformSettingsDto;
+  webhookSecretSet: boolean;
+}
+
+const fieldStyle = {
+  width: '100%',
+  padding: '10px 12px',
+  border: '1px solid #d9dfeb',
+  borderRadius: 8,
+  fontSize: 14,
+  background: '#ffffff',
+  color: '#1f2937',
+  fontFamily: 'monospace',
+};
+
+export default function AdminSettingsOfficialBots() {
+  const toast = useToast();
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [savedNote, setSavedNote] = useState(false);
+
+  const [telegramEnabled, setTelegramEnabled] = useState(false);
+  const [telegramUsername, setTelegramUsername] = useState('');
+  const [telegramToken, setTelegramToken] = useState('');
+  const [telegramTokenSet, setTelegramTokenSet] = useState(false);
+  const [baleEnabled, setBaleEnabled] = useState(false);
+  const [baleUsername, setBaleUsername] = useState('');
+  const [baleToken, setBaleToken] = useState('');
+  const [baleTokenSet, setBaleTokenSet] = useState(false);
+  const [webhookSecret, setWebhookSecret] = useState('');
+  const [webhookSecretSet, setWebhookSecretSet] = useState(false);
+
+  const applyData = (d: OfficialBotsSettingsDto | null) => {
+    if (!d) return;
+    setTelegramEnabled(d.telegram?.enabled === true);
+    setTelegramUsername(d.telegram?.username ?? '');
+    setTelegramTokenSet(d.telegram?.tokenSet === true);
+    setBaleEnabled(d.bale?.enabled === true);
+    setBaleUsername(d.bale?.username ?? '');
+    setBaleTokenSet(d.bale?.tokenSet === true);
+    setWebhookSecretSet(d.webhookSecretSet === true);
+  };
+
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      try {
+        const d = await api.get<OfficialBotsSettingsDto>('/api/v1/admin/settings/official-bots');
+        if (!alive) return;
+        applyData(d);
+      } catch (err) {
+        if (alive) toast.error(errText(err, 'دریافت تنظیمات ربات رسمی ناموفق بود.'));
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const telegram: Record<string, unknown> = {
+        enabled: telegramEnabled,
+        username: telegramUsername.trim() === '' ? null : telegramUsername.trim(),
+      };
+      if (telegramToken.trim() !== '') telegram.token = telegramToken.trim();
+      const bale: Record<string, unknown> = {
+        enabled: baleEnabled,
+        username: baleUsername.trim() === '' ? null : baleUsername.trim(),
+      };
+      if (baleToken.trim() !== '') bale.token = baleToken.trim();
+      const payload: Record<string, unknown> = { telegram, bale };
+      if (webhookSecret.trim() !== '') payload.webhookSecret = webhookSecret.trim();
+      await api.put('/api/v1/admin/settings/official-bots', payload);
+      toast.success('تنظیمات ربات رسمی ذخیره شد.');
+      setSavedNote(true);
+      setTelegramToken('');
+      setBaleToken('');
+      setWebhookSecret('');
+      const fresh = await api.get<OfficialBotsSettingsDto>('/api/v1/admin/settings/official-bots');
+      applyData(fresh);
+    } catch (err) {
+      toast.error(errText(err, 'ذخیرهٔ تنظیمات ربات رسمی ناموفق بود.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <PageLoading />;
+
+  return (
+    <>
+      <div className="adm-page-head">
+        <h2>ربات رسمی</h2>
+        <p>اتصال کانال با ربات رسمی پُست‌یار در تلگرام و بله</p>
+      </div>
+
+      {savedNote && (
+        <div className="adm-note adm-note--success" role="status">
+          <span aria-hidden="true">✅</span>
+          <span>تنظیمات ربات رسمی با موفقیت ذخیره شد.</span>
+        </div>
+      )}
+
+      {!webhookSecretSet && (telegramEnabled || baleEnabled) && (
+        <div className="adm-note adm-note--warning" role="alert">
+          <span aria-hidden="true">⚠️</span>
+          <span>کلید وب‌هوک هنوز ذخیره نشده است؛ بدون آن، رویدادهای ربات رسمی پردازش نمی‌شوند.</span>
+        </div>
+      )}
+
+      <Card>
+        <fieldset className="adm-fset">
+          <legend>ربات رسمی تلگرام</legend>
+          <div className="adm-inline-row">
+            <div>
+              <div className="adm-inline-row__title">اتصال سریع با ربات رسمی تلگرام</div>
+              <div className="adm-inline-row__desc">
+                با فعال‌سازی، گزینهٔ اتصال سریع در صفحهٔ کانال‌ها برای کاربران نمایش داده می‌شود.
+                {' '}
+                {telegramTokenSet ? 'توکن ذخیره شده است.' : 'هنوز توکنی ذخیره نشده است.'}
+              </div>
+            </div>
+            <Toggle checked={telegramEnabled} onChange={setTelegramEnabled} label="ربات رسمی تلگرام" />
+          </div>
+          <div style={{ marginTop: 12, display: 'grid', gap: 10 }}>
+            <input dir="ltr" style={fieldStyle} placeholder="@bot_username" value={telegramUsername} onChange={(e) => setTelegramUsername(e.target.value)} />
+            <input dir="ltr" style={fieldStyle} type="password" placeholder="bot token" value={telegramToken} onChange={(e) => setTelegramToken(e.target.value)} />
+          </div>
+        </fieldset>
+
+        <fieldset className="adm-fset">
+          <legend>ربات رسمی بله (Bale)</legend>
+          <div className="adm-inline-row">
+            <div>
+              <div className="adm-inline-row__title">اتصال سریع با ربات رسمی بله</div>
+              <div className="adm-inline-row__desc">
+                همان رفتار تلگرام، برای کاربرانی که کانالشان در بله است.
+                {' '}
+                {baleTokenSet ? 'توکن ذخیره شده است.' : 'هنوز توکنی ذخیره نشده است.'}
+              </div>
+            </div>
+            <Toggle checked={baleEnabled} onChange={setBaleEnabled} label="ربات رسمی بله" />
+          </div>
+          <div style={{ marginTop: 12, display: 'grid', gap: 10 }}>
+            <input dir="ltr" style={fieldStyle} placeholder="@bot_username" value={baleUsername} onChange={(e) => setBaleUsername(e.target.value)} />
+            <input dir="ltr" style={fieldStyle} type="password" placeholder="bot token" value={baleToken} onChange={(e) => setBaleToken(e.target.value)} />
+          </div>
+        </fieldset>
+
+        <fieldset className="adm-fset">
+          <legend>کلید وب‌هوک</legend>
+          <div className="adm-inline-row">
+            <div>
+              <div className="adm-inline-row__title">کلید تأیید وب‌هوک (مشترک بین تلگرام و بله)</div>
+              <div className="adm-inline-row__desc">
+                همین مقدار باید هنگام ثبت وب‌هوک نزد تلگرام و بله به‌عنوان secret تنظیم شود؛ در غیر این صورت رویدادهای ربات رسمی پردازش نمی‌شوند.
+                {' '}
+                {webhookSecretSet ? 'کلید ذخیره شده است.' : 'هنوز کلیدی ذخیره نشده است.'}
+              </div>
+            </div>
+          </div>
+          <input dir="ltr" style={fieldStyle} type="password" placeholder="webhook secret" value={webhookSecret} onChange={(e) => setWebhookSecret(e.target.value)} />
+        </fieldset>
+      </Card>
+
+      <Card className="adm-savebar">
+        <p className="adm-savebar__hint">توکن‌ها و کلید وب‌هوک رمزنگاری‌شده ذخیره می‌شوند و هرگز نمایش داده نمی‌شوند؛ برای تغییر، مقدار جدید را وارد کنید. خالی گذاشتن فیلدها یعنی بدون تغییر.</p>
+        <Button onClick={() => void save()} loading={saving}>ذخیرهٔ تنظیمات</Button>
+      </Card>
+    </>
+  );
+}

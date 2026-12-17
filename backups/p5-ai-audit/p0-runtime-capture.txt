@@ -1,0 +1,55 @@
+== time ==
+Tue Dec  8 13:31:07 +0330 2026
+== node ==
+v22.23.5
+== env keys (names only) ==
+== processes (node/passenger) ==
+ 261005       51:14 121384 lsnode:/home/postyarh/postelrobbal/api/
+== app logs (latest) ==
+== frontend build ==
+frontend/dist
+== checkpoint traces (files) ==
+== /tmp leftovers (P2..P4) ==
+drwx------  15 postyarh postyarh    4096 Dec  8 13:26 .
+-rw-r--r--   1 postyarh postyarh       0 Nov 23 22:08 .crontab.lock
+drwxr-xr-x   6 postyarh postyarh     142 Nov 13 17:21 node-compile-cache
+drwxr-xr-x   3 postyarh postyarh      39 Oct  3 13:32 postyar-analytics-admin-ui-v27
+drwxr-xr-x   3 postyarh postyarh      39 Oct  3 13:37 postyar-analytics-admin-ui-v28
+drwxr-xr-x   3 postyarh postyarh      39 Oct  3 13:40 postyar-analytics-admin-ui-v29
+drwxr-xr-x   3 postyarh postyarh      39 Oct  3 13:52 postyar-analytics-admin-ui-v30
+drwxr-xr-x   3 postyarh postyarh      39 Oct  3 13:55 postyar-analytics-admin-ui-v31
+drwxr-xr-x   3 postyarh postyarh      39 Oct  3 14:00 postyar-analytics-admin-ui-v32
+drwxr-xr-x   3 postyarh postyarh      39 Oct  3 14:22 postyar-analytics-admin-ui-v33
+drwxr-xr-x   3 postyarh postyarh      39 Oct  3 14:25 postyar-analytics-admin-ui-v34
+-rwx------   1 postyarh postyarh    5796 Oct 29 01:49 postyar-analytics-diagnostic.sh
+-rw-r--r--   1 postyarh postyarh    3523 Oct  3 01:46 postyar-analytics-ui-fix.cjs
+drwxr-xr-x   3 postyarh postyarh      39 Oct  3 13:12 postyar-analytics-ui-redesign
+-rw-r--r--   1 postyarh postyarh    3302 Oct  9 20:58 postyar-clean-old-backups.sh
+drwxr-xr-x   7 postyarh postyarh     100 Oct  3 01:54 postyar-clean-release-20261003-015412
+-rw-------   1 postyarh postyarh      82 Oct  3 19:52 postyar-db-2117977-20261003162205.cnf
+-rw-------   1 postyarh postyarh     204 Oct  3 21:30 postyar-filesystem-cleanup-1791050423846.log
+-rw-r--r--   1 postyarh postyarh   13541 Oct  3 21:30 postyar-filesystem-cleanup.cjs
+-rw-r--r--   1 postyarh postyarh   22976 Oct  3 20:02 postyar-final-cleanup.cjs
+-rw-r--r--   1 postyarh postyarh    8317 Oct  9 20:53 postyar-full-audit.sh
+drwx------   5 postyarh postyarh      75 Dec  3 19:50 postyar-github-j9CpsY
+-rw-r--r--   1 postyarh postyarh    3548 Oct  2 20:02 postyar-index.html
+-rw-r--r--   1 postyarh postyarh    3079 Oct  3 21:06 postyar-inspect-extra-tables.cjs
+-rw-r--r--   1 postyarh postyarh   40363 Oct  3 20:10 postyar-launch-clean.cjs
+-rw-------   1 postyarh postyarh      82 Oct  3 20:10 postyar-launch-db-2141889-20261003164023.cnf
+-rw-r--r--   1 postyarh postyarh     102 Oct  2 20:02 postyar-ready.json
+-rw-r--r--   1 postyarh postyarh      38 Oct  8 10:12 postyar-reset-worker-recovery.log
+-rw-r--r--   1 postyarh postyarh     191 Oct  2 20:02 postyar-route.json
+-rw-r--r--   1 postyarh postyarh    6184 Oct  9 21:07 postyar-stage2-audit.sh
+-rw-r--r--   1 postyarh postyarh   26019 Oct  3 21:20 postyar-total-launch-reset-final.cjs
+-rw-r--r--   1 postyarh postyarh   36745 Oct  3 21:02 postyar-total-launch-reset.cjs
+-rw-r--r--   1 postyarh postyarh     191 Oct  2 20:10 postyar-wp-analytics.json
+-rw-r--r--   1 postyarh postyarh    2563 Oct  2 16:10 postyar_live_dist.list
+-rw-r--r--   1 postyarh postyarh    7853 Oct  2 16:10 postyar_live_public.list
+-rw-r--r--   1 postyarh postyarh    2563 Oct  2 16:10 postyar_release_dist.list
+-rw-r--r--   1 postyarh postyarh    7853 Oct  2 16:10 postyar_release_public.list
+-rw-r--r--   1 postyarh postyarh 2546478 Oct  3 15:38 postyarh-files-by-size-20261003-153814.txt
+-rw-r--r--   1 postyarh postyarh 2862164 Oct  3 14:32 postyarh-full-host-inventory-20261003-143220.txt
+-rw-r--r--   1 postyarh postyarh   73565 Oct  3 15:38 postyarh-host-inventory-20261003-153814.txt
+-rw-r--r--   1 postyarh postyarh   12645 Oct  3 15:41 postyarh-shallow-inventory-20261003-154153.txt
+-rw-r--r--   1 postyarh postyarh     669 Oct  3 15:38 postyarh-top-dirs-20261003-153814.txt
+drwx------   2 postyarh postyarh    4096 Oct 11 20:12 tsx-1327

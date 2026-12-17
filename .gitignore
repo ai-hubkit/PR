@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+.next/
+coverage/
+.cache/
+uploads/
+*.db
+*.sqlite
+*.sqlite3
+*.tsbuildinfo
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
