@@ -1,0 +1,82 @@
+
+> @postyar/frontend@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v6.4.3 building for production...
+transforming...
+✓ 189 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/bale-C3CZgpfH.png                        7.05 kB
+dist/assets/woocommerce-CdORiCD7.png                 8.27 kB
+dist/assets/logo-mark-BzAb-oJe.webp                 12.97 kB
+dist/index.html                                     13.12 kB │ gzip:  4.08 kB
+dist/assets/telegram-DLjpbRHm.png                   18.25 kB
+dist/assets/rubika-CemxzSVD.png                     21.36 kB
+dist/assets/wordpress-CiINhVLQ.png                  24.23 kB
+dist/assets/logo-full-F3iLWmq6.webp                 37.31 kB
+dist/assets/bale-lockup-Ch53clZm.png                48.33 kB
+dist/assets/rubika-lockup-CnoKc83X.png              97.12 kB
+dist/assets/Terms-BOIlNbnT.css                       4.47 kB │ gzip:  1.31 kB
+dist/assets/AuthEntryPage-DtkcSJxu.css               5.09 kB │ gzip:  1.67 kB
+dist/assets/Help-C6uDxzLO.css                        7.84 kB │ gzip:  1.87 kB
+dist/assets/AdminLayout-D2C3LQtc.css                29.96 kB │ gzip:  5.74 kB
+dist/assets/index-CpS8E3Hq.css                     211.04 kB │ gzip: 37.15 kB
+dist/assets/Campaigns-BkSEnJco.js                    0.33 kB │ gzip:  0.28 kB
+dist/assets/NotFound-CON8MGip.js                     0.90 kB │ gzip:  0.51 kB
+dist/assets/PaymentResult-B0-gj4dO.js                0.99 kB │ gzip:  0.63 kB
+dist/assets/Notifications-By4W46gk.js                3.29 kB │ gzip:  1.65 kB
+dist/assets/AdminSettingsSecurity-CN0t-o-K.js        3.34 kB │ gzip:  1.33 kB
+dist/assets/AuthEntryPage-BfgPBVUB.js                3.65 kB │ gzip:  1.52 kB
+dist/assets/AdminBots-DWfd9fOa.js                    3.82 kB │ gzip:  1.73 kB
+dist/assets/shared-BvyZ4gwM.js                       3.97 kB │ gzip:  1.64 kB
+dist/assets/Workflows-Dhskp3cn.js                    4.02 kB │ gzip:  1.84 kB
+dist/assets/ResetPasswordPage-aRQSTB78.js            4.31 kB │ gzip:  1.90 kB
+dist/assets/persian_fa-Dg2k-qbI.js                   4.71 kB │ gzip:  2.45 kB
+dist/assets/AdminSettingsReferral-BQP8PdUH.js        4.77 kB │ gzip:  1.80 kB
+dist/assets/Feedback-CM73TI_z.js                     4.84 kB │ gzip:  1.97 kB
+dist/assets/AdminSettings-BR5BRwX3.js                5.01 kB │ gzip:  2.11 kB
+dist/assets/AdminChannels-BzWr70zA.js                5.53 kB │ gzip:  2.28 kB
+dist/assets/Referrals-Cso_SgSU.js                    5.55 kB │ gzip:  2.29 kB
+dist/assets/AdminSettingsGold-CmqnqoYT.js            5.69 kB │ gzip:  2.24 kB
+dist/assets/AdminSupportTeam-COdFFyvg.js             6.11 kB │ gzip:  2.33 kB
+dist/assets/AdminSettingsGeneral-qPoL0ZVC.js         6.34 kB │ gzip:  2.10 kB
+dist/assets/Bots-C-VQSyPN.js                         7.69 kB │ gzip:  2.96 kB
+dist/assets/AdminSettingsAi-B2gC3yhO.js              8.23 kB │ gzip:  3.05 kB
+dist/assets/AdminBroadcast-CPnGkbT4.js               8.34 kB │ gzip:  3.34 kB
+dist/assets/AdminGateways-DXMamDb8.js                8.74 kB │ gzip:  3.12 kB
+dist/assets/AdminSms-kHFCr9RX.js                     9.30 kB │ gzip:  2.74 kB
+dist/assets/AdminLayout-HmZEpRJX.js                  9.54 kB │ gzip:  3.15 kB
+dist/assets/AdminPayments-CJdSBXnh.js               10.47 kB │ gzip:  3.82 kB
+dist/assets/AdminSurveys-DPmzG12a.js                11.18 kB │ gzip:  3.35 kB
+dist/assets/AdminHome-CFSxEumQ.js                   11.46 kB │ gzip:  3.35 kB
+dist/assets/Wallet-ChKUgTZE.js                      11.71 kB │ gzip:  3.92 kB
+dist/assets/WorkflowBuilder-BEr7d2vW.js             11.86 kB │ gzip:  4.40 kB
+dist/assets/Support-Coua1XT4.js                     12.56 kB │ gzip:  4.28 kB
+dist/assets/Gold-8KMNwaKy.js                        12.81 kB │ gzip:  4.28 kB
+dist/assets/Ai-fDvvOLGR.js                          13.55 kB │ gzip:  4.95 kB
+dist/assets/AdminPlans-BCQc_A3N.js                  13.60 kB │ gzip:  4.52 kB
+dist/assets/Dashboard-BYnX9wFA.js                   13.62 kB │ gzip:  4.41 kB
+dist/assets/Settings-CjblJ2Cn.js                    14.08 kB │ gzip:  4.27 kB
+dist/assets/AdminSettingsOfficialBots-6eb3-E4H.js   14.59 kB │ gzip:  4.04 kB
+dist/assets/AdminLogs-rjpv1XJR.js                   14.98 kB │ gzip:  4.71 kB
+dist/assets/AdminUsers-B0SSYLL0.js                  15.19 kB │ gzip:  5.20 kB
+dist/assets/PostDetail-Do6YpOdT.js                  17.05 kB │ gzip:  5.57 kB
+dist/assets/AdminTickets-vATUA_a2.js                17.91 kB │ gzip:  5.99 kB
+dist/assets/Subscription-Cd4WdJpt.js                19.03 kB │ gzip:  6.38 kB
+dist/assets/AdminEmail-BNYJMlj6.js                  20.44 kB │ gzip:  6.19 kB
+dist/assets/Terms-nhgY2I55.js                       22.97 kB │ gzip:  6.23 kB
+dist/assets/vendor-query-kNMUwCo-.js                25.86 kB │ gzip:  7.94 kB
+dist/assets/BotDetail-Cv9EtTPR.js                   26.77 kB │ gzip:  7.84 kB
+dist/assets/WooCommerce-pK4pATma.js                 26.91 kB │ gzip:  7.79 kB
+dist/assets/Landing-BIN3j2nv.js                     27.96 kB │ gzip:  7.20 kB
+dist/assets/Posts-Mpi4RMfQ.js                       32.70 kB │ gzip:  9.15 kB
+dist/assets/Analytics-CKLMFEym.js                   33.86 kB │ gzip:  9.21 kB
+dist/assets/Channels-Bs3eEeKs.js                    34.60 kB │ gzip:  8.46 kB
+dist/assets/ContentComposerTextarea-B_oB8d_v.js     67.74 kB │ gzip: 11.16 kB
+dist/assets/vendor-datepicker-WIQsL41-.js           77.74 kB │ gzip: 25.80 kB
+dist/assets/PostNew-4QkBQdSf.js                     80.16 kB │ gzip: 23.16 kB
+dist/assets/Help-DMl-xL4M.js                       118.20 kB │ gzip: 29.50 kB
+dist/assets/index-6GhTJAF4.js                      162.79 kB │ gzip: 45.01 kB
+dist/assets/vendor-react-B6s9VDz3.js               166.11 kB │ gzip: 54.30 kB
+✓ built in 10.71s

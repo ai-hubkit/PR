@@ -515,7 +515,7 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
   app.post('/admin/settings/official-bots/webhook-register', settingsManage, async (req, reply) => {
     const body = (req.body ?? {}) as { platform?: unknown };
     const p = body.platform;
-    const platform = p === 'telegram' || p === 'bale' ? p : null;
+    const platform = p === 'telegram' || p === 'bale' || p === 'rubika' ? p : null;
     if (!platform) {
       return reply.code(400).send({ success: false, message: 'پلتفرم نامعتبر است', error: { code: 'INVALID_PLATFORM', message: 'پلتفرم نامعتبر است' } });
     }
@@ -1216,6 +1216,11 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
       token: z.string().max(200).nullable().optional(),
     }).optional(),
     bale: z.object({
+      enabled: z.boolean().optional(),
+      username: z.string().max(100).nullable().optional(),
+      token: z.string().max(200).nullable().optional(),
+    }).optional(),
+    rubika: z.object({
       enabled: z.boolean().optional(),
       username: z.string().max(100).nullable().optional(),
       token: z.string().max(200).nullable().optional(),

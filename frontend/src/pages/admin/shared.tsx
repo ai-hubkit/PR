@@ -357,6 +357,7 @@ export const ADMIN_SECTIONS: AdminSectionGroup[] = [
       { to: '/dashboard/admin/settings/gold', icon: 'gold', label: 'ربات طلا و سکه', short: 'طلا' },
       { to: '/dashboard/admin/settings/referral', icon: 'referrals', label: 'زیرمجموعه‌گیری', short: 'زیرمجموعه' },
       { to: '/dashboard/admin/settings/security', icon: 'admin', label: 'امنیت', short: 'امنیت' },
+      { to: '/dashboard/admin/settings/official-bots', icon: 'bots', label: 'ربات‌های رسمی', short: 'ربات رسمی' },
       { to: '/dashboard/admin/logs', icon: 'analytics', label: 'گزارش رویداد', short: 'رویدادها' },
     ],
   },

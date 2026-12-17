@@ -163,7 +163,7 @@ export const channels = mysqlTable('channels', {
  */
 export const officialBotBindings = mysqlTable('official_bot_bindings', {
   id: char('id', { length: 26 }).primaryKey(),
-  platform: mysqlEnum('platform', ['telegram', 'bale']).notNull(),
+  platform: mysqlEnum('platform', ['telegram', 'bale', 'rubika']).notNull(),
   tenantId: char('tenant_id', { length: 26 }).notNull(),
   connectCode: varchar('connect_code', { length: 32 }).notNull(),
   status: mysqlEnum('status', ['PENDING', 'AWAITING_CHANNEL', 'COMPLETED', 'EXPIRED', 'CANCELLED']).notNull().default('PENDING'),

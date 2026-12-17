@@ -43,8 +43,8 @@ import { loadEnv } from '../../config/env.js';
 
 const log = createLogger('official-bot');
 
-export type OfficialBotPlatform = 'telegram' | 'bale';
-const SUPPORTED_PLATFORMS: readonly OfficialBotPlatform[] = ['telegram', 'bale'];
+export type OfficialBotPlatform = 'telegram' | 'bale' | 'rubika';
+const SUPPORTED_PLATFORMS: readonly OfficialBotPlatform[] = ['telegram', 'bale', 'rubika'];
 
 const BINDING_TTL_SECONDS = 15 * 60;
 const LOCK_TTL_SECONDS = 60;
@@ -79,7 +79,7 @@ type BindingRow = typeof officialBotBindings.$inferSelect;
 
 function assertSupportedPlatform(platform: Platform): asserts platform is OfficialBotPlatform {
   if (!(SUPPORTED_PLATFORMS as readonly string[]).includes(platform)) {
-    throw new AppError(ERR.VALIDATION('اتصال با ربات رسمی فقط برای تلگرام و بله در دسترس است.'));
+    throw new AppError(ERR.VALIDATION('اتصال با ربات رسمی فقط برای تلگرام، بله و روبیکا در دسترس است.'));
   }
 }
 
@@ -317,6 +317,43 @@ async function markExpiredIfDue(row: BindingRow): Promise<BindingRow> {
     .set({ status: 'EXPIRED' })
     .where(and(eq(officialBotBindings.id, row.id), inArray(officialBotBindings.status, ['PENDING', 'AWAITING_CHANNEL'])));
   return { ...row, status: 'EXPIRED' };
+}
+
+export function extractRubikaUpdate(body: unknown): {
+  chatId: string;
+  text: string;
+  type: string | null;
+  forwardFromChat: { id: string; title: string | null; username: string | null } | null;
+} | null {
+  // رویدادهای روبیکا شکل تخت دارند ({ chat_id, type, text, ... }) و بعضی
+  // تحویل‌ها پیام را داخل data می‌پیچند. نرمال‌سازی متراکنش — هرگز برای
+  // شکل‌های ناشناخته خطا نمی‌اندازد (گیرنده باید ack کند نه retry-loop).
+  if (!body || typeof body !== 'object') return null;
+  const obj = body as Record<string, unknown>;
+  const inner = (obj.data && typeof obj.data === 'object' ? obj.data : obj) as Record<string, unknown>;
+  const chatId = typeof inner.chat_id === 'string' || typeof inner.chat_id === 'number' ? String(inner.chat_id) : null;
+  if (!chatId || chatId.trim() === '') return null;
+  const text = typeof inner.text === 'string' ? inner.text : '';
+  const type = typeof inner.type === 'string' ? inner.type : null;
+  const forwardRaw = (inner.forwarded_from ?? inner.forward_from ?? null) as unknown;
+  let forwardFromChat: { id: string; title: string | null; username: string | null } | null = null;
+  const fObj = (forwardRaw && typeof forwardRaw === 'object' ? forwardRaw : null) as Record<string, unknown> | null;
+  const fIdFromObj = fObj
+    ? typeof fObj.chat_id === 'string' || typeof fObj.chat_id === 'number'
+      ? String(fObj.chat_id)
+      : typeof fObj.id === 'string' || typeof fObj.id === 'number'
+        ? String(fObj.id)
+        : null
+    : null;
+  const fId = fIdFromObj ?? (typeof forwardRaw === 'string' && forwardRaw.trim() !== '' ? forwardRaw.trim() : null);
+  if (fId) {
+    forwardFromChat = {
+      id: fId,
+      title: fObj && typeof fObj.title === 'string' ? fObj.title : null,
+      username: fObj && typeof fObj.username === 'string' ? fObj.username : null,
+    };
+  }
+  return { chatId: chatId.trim(), text, type, forwardFromChat };
 }
 
 async function handlePrivateMessage(platform: OfficialBotPlatform, message: NonNullable<ReturnType<typeof extractPrivateMessage>>): Promise<boolean> {
@@ -576,6 +613,22 @@ export async function handleOfficialBotUpdate(
     if (created !== 'OK') return true; // provider redelivery
   }
 
+  if (platform === 'rubika') {
+    // رویدادهای روبیکا شکل مخصوص خود را دارند؛ نرمال‌سازی می‌شوند تا همان
+    // ماشین حالت BIND/DISCOVERY ربات رسمی برای روبیکا اجرا شود.
+    const rubikaUpdate = extractRubikaUpdate(body);
+    if (!rubikaUpdate) return false;
+    const isChannel = rubikaUpdate.type !== null && /channel/i.test(rubikaUpdate.type);
+    if (isChannel) {
+      return handleChannelPost(platform, { chatId: rubikaUpdate.chatId, title: null, username: null, type: rubikaUpdate.type, text: rubikaUpdate.text });
+    }
+    return handlePrivateMessage(platform, {
+      chatId: rubikaUpdate.chatId,
+      userId: rubikaUpdate.chatId, // در روبیکا شناسهٔ گفتگوی خصوصی همان شناسهٔ کاربر است
+      text: rubikaUpdate.text,
+      forwardFromChat: rubikaUpdate.forwardFromChat,
+    });
+  }
   const privateMessage = extractPrivateMessage(body);
   if (privateMessage) return handlePrivateMessage(platform, privateMessage);
   const channelPost = extractChannelPost(body);
@@ -585,11 +638,12 @@ export async function handleOfficialBotUpdate(
 
 
 // ==== ITEM2: official-bot webhook registration (admin-triggered) ====
-type OfficialWebhookPlatform = 'telegram' | 'bale';
+type OfficialWebhookPlatform = 'telegram' | 'bale' | 'rubika';
 
 const OFFICIAL_WEBHOOK_API_BASE: Record<OfficialWebhookPlatform, string> = {
   telegram: 'https://api.telegram.org',
   bale: 'https://tapi.bale.ai',
+  rubika: 'https://botapi.rubika.ir/v3',
 };
 
 export async function registerOfficialBotWebhook(
@@ -604,7 +658,25 @@ export async function registerOfficialBotWebhook(
   const base = (String(baseRaw ?? '').trim() || 'https://postyarhub.ir').replace(/\/+$/, '');
   if (!base) throw new Error('آدرس عمومی سایت تنظیم نشده است');
   const webhookUrl = base + '/api/v1/webhooks/official-bots/' + platform;
-  const api = OFFICIAL_WEBHOOK_API_BASE[platform] + '/bot' + creds.token + '/setWebhook';
+  if (platform === 'rubika') {
+    // روبیکا از setWebhook تلگرامی استفاده نمی‌کند؛ ثبت با updateBotEndpoints
+    const rubikaApi = 'https://botapi.rubika.ir/v3/' + encodeURIComponent(creds.token) + '/updateBotEndpoints';
+    const rubikaRes = await fetch(rubikaApi, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ url: webhookUrl, type: 'ReceiveUpdate' }),
+    });
+    const rubikaRaw = await rubikaRes.text();
+    let rubikaPayload: { status?: string; message?: string } | null = null;
+    try { rubikaPayload = JSON.parse(rubikaRaw) as { status?: string; message?: string }; } catch { rubikaPayload = null; }
+    const rubikaStatus = rubikaPayload && rubikaPayload.status ? String(rubikaPayload.status).toUpperCase() : null;
+    if (!rubikaRes.ok || (rubikaStatus !== null && rubikaStatus !== 'OK')) {
+      const detail = rubikaStatus ? 'status ' + rubikaStatus : 'HTTP ' + String(rubikaRes.status);
+      if (rubikaPayload && rubikaPayload.message) throw new Error('ثبت وب‌هوک ناموفق بود: ' + String(rubikaPayload.message).slice(0, 200));
+      throw new Error('ثبت وب‌هوک ناموفق بود: ' + detail);
+    }
+    return { platform, ok: true, detail: 'وب‌هوک روبیکا با updateBotEndpoints ثبت شد: ' + webhookUrl };
+  }  const api = OFFICIAL_WEBHOOK_API_BASE[platform] + '/bot' + creds.token + '/setWebhook';
   const res = await fetch(api, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

@@ -14,3 +14,7 @@ uploads/
 *.pem
 *.key
 id_rsa*
+*.bak
+.git.bak/
+sandbox/faz7/
+sandbox/faz8/

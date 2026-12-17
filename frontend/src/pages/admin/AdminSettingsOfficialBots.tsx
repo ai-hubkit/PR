@@ -6,7 +6,9 @@ import { errText, Toggle } from './shared';
 
 /* ------------------------------------------------------------------ */
 /* ربات رسمی — تلگرام، بله، روبیکا، ایتا (ایتایار) و وضعیت واتس‌اپ.     */
-/* روبیکا: botapi.rubika.ir/v3 — ثبت با updateBotEndpoints (گام ۱).    */
+/* روبیکا: botapi.rubika.ir/v3 — توکن و یوزرنیم رمزنگاری‌شده ذخیرهٔ     */
+/* دائمی می‌شوند (rubika در officialBots) و رویدادهای ورودی روبیکا     */
+/* پردازش می‌شود؛ شناسایی خودکار کانال با ربات رسمی فعال می‌شود.       */
 /* ایتا: eitaayar.ir — فقط ارسال یک‌طرفه، بدون وب‌هوک (مستند رسمی).    */
 /* واتس‌اپ: مسیر رسمی برای ایران ineligible — فقط با تصمیم صریح ریسک. */
 /* ------------------------------------------------------------------ */
@@ -20,6 +22,7 @@ interface PlatformSettingsDto {
 interface OfficialBotsSettingsDto {
   telegram: PlatformSettingsDto;
   bale: PlatformSettingsDto;
+  rubika: PlatformSettingsDto;
   webhookSecretSet: boolean;
 }
 
@@ -64,7 +67,10 @@ export default function AdminSettingsOfficialBots() {
   const [webhookSecret, setWebhookSecret] = useState('');
   const [webhookSecretSet, setWebhookSecretSet] = useState(false);
 
+  const [rubikaEnabled, setRubikaEnabled] = useState(false);
+  const [rubikaUsername, setRubikaUsername] = useState('');
   const [rubikaToken, setRubikaToken] = useState('');
+  const [rubikaTokenSet, setRubikaTokenSet] = useState(false);
   const [eitaToken, setEitaToken] = useState('');
   const [eitaChatId, setEitaChatId] = useState('');
 
@@ -80,6 +86,9 @@ export default function AdminSettingsOfficialBots() {
     setBaleEnabled(d.bale?.enabled === true);
     setBaleUsername(d.bale?.username ?? '');
     setBaleTokenSet(d.bale?.tokenSet === true);
+    setRubikaEnabled(d.rubika?.enabled === true);
+    setRubikaUsername(d.rubika?.username ?? '');
+    setRubikaTokenSet(d.rubika?.tokenSet === true);
     setWebhookSecretSet(d.webhookSecretSet === true);
   };
 
@@ -120,13 +129,19 @@ export default function AdminSettingsOfficialBots() {
         username: baleUsername.trim() === '' ? null : baleUsername.trim(),
       };
       if (baleToken.trim() !== '') bale.token = baleToken.trim();
-      const payload: Record<string, unknown> = { telegram, bale };
+      const rubika: Record<string, unknown> = {
+        enabled: rubikaEnabled,
+        username: rubikaUsername.trim() === '' ? null : rubikaUsername.trim(),
+      };
+      if (rubikaToken.trim() !== '') rubika.token = rubikaToken.trim();
+      const payload: Record<string, unknown> = { telegram, bale, rubika };
       if (secretValue !== '') payload.webhookSecret = secretValue;
       await api.put('/api/v1/admin/settings/official-bots', payload);
       toast.success('تنظیمات ربات رسمی ذخیره شد.');
       setSavedNote(true);
       setTelegramToken('');
       setBaleToken('');
+      setRubikaToken('');
       setWebhookSecret('');
       const fresh = await api.get<OfficialBotsSettingsDto>('/api/v1/admin/settings/official-bots');
       applyData(fresh);
@@ -164,21 +179,19 @@ export default function AdminSettingsOfficialBots() {
 
   const registerRubika = async () => {
     if (registering !== null) return;
-    const tokenValue = rubikaToken.trim();
-    if (tokenValue === '') {
-      toast.error('ابتدا توکن ربات روبیکا را در فیلد وارد کنید (از BotFather روبیکا).');
+    if (!rubikaTokenSet || !webhookSecretSet) {
+      toast.error('ابتدا توکن و یوزرنیم روبیکا و کلید وب‌هوک را «ذخیرهٔ تنظیمات» کنید، سپس وب‌هوک را ثبت کنید.');
       return;
     }
     setRegistering('rubika');
     try {
-      const res = await api.post<{ ok: boolean; url?: string; detail?: string }>(
-        '/api/v1/admin/settings/official-bots/rubika-register',
-        { token: tokenValue },
+      const res = await api.post<{ platform: string; ok: boolean; detail: string }>(
+        '/api/v1/admin/settings/official-bots/webhook-register',
+        { platform: 'rubika' },
       );
-      const note = (res.url ? 'وب‌هوک: ' + res.url + ' — ' : '') + (res.detail ? res.detail : 'ثبت انجام شد.');
-      toast.success('وب‌هوک روبیکا ثبت شد.');
+      const note = res.detail || 'وب‌هوک روبیکا با موفقیت ثبت شد.';
+      toast.success(note);
       setHookNote((prev) => ({ ...prev, rubika: note }));
-      setRubikaToken('');
     } catch (err) {
       const note = errText(err, 'ثبت وب‌هوک روبیکا ناموفق بود.');
       toast.error(note);
@@ -234,7 +247,7 @@ export default function AdminSettingsOfficialBots() {
         </div>
       )}
 
-      {!webhookSecretSet && (telegramEnabled || baleEnabled) && (
+      {!webhookSecretSet && (telegramEnabled || baleEnabled || rubikaEnabled) && (
         <div className="adm-note adm-note--warning" role="alert">
           <span aria-hidden="true">⚠️</span>
           <span>کلید وب‌هوک هنوز ذخیره نشده است؛ بدون آن، رویدادهای ربات رسمی پردازش نمی‌شوند.</span>
@@ -246,9 +259,9 @@ export default function AdminSettingsOfficialBots() {
           <legend>کلید وب‌هوک</legend>
           <div className="adm-inline-row">
             <div>
-              <div className="adm-inline-row__title">کلید تأیید وب‌هوک (مشترک بین تلگرام و بله)</div>
+              <div className="adm-inline-row__title">کلید تأیید وب‌هوک (مشترک بین تلگرام، بله و روبیکا)</div>
               <div className="adm-inline-row__desc">
-                این کلید را خودتان می‌سازید و از هیچ پلتفرمی دریافت نمی‌شود؛ فقط حروف انگلیسی، رقم، خط تیره (-) و زیرخط (_) مجاز است و طولش باید ۱۶ تا ۱۲۸ کاراکتر باشد (قاعدهٔ تلگرام). دکمهٔ «ساخت کلید تصادفی» کلیدی کاملاً سازگار می‌سازد. پس از هر تغییر کلید، «ثبت وب‌هوک» هر دو پلتفرم را دوباره بزنید، وگرنه رویدادهای آن پلتفرم پردازش نمی‌شوند.
+                این کلید را خودتان می‌سازید و از هیچ پلتفرمی دریافت نمی‌شود؛ فقط حروف انگلیسی، رقم، خط تیره (-) و زیرخط (_) مجاز است و طولش باید ۱۶ تا ۱۲۸ کاراکتر باشد (قاعدهٔ تلگرام). دکمهٔ «ساخت کلید تصادفی» کلیدی کاملاً سازگار می‌سازد. پس از هر تغییر کلید، «ثبت وب‌هوک» همهٔ پلتفرم‌ها را دوباره بزنید، وگرنه رویدادهای آن پلتفرم پردازش نمی‌شوند.
                 {' '}
                 {webhookSecretSet ? 'کلید ذخیره شده است.' : 'هنوز کلیدی ذخیره نشده است.'}
               </div>
@@ -332,19 +345,24 @@ export default function AdminSettingsOfficialBots() {
           <legend>ربات رسمی روبیکا</legend>
           <div className="adm-inline-row">
             <div>
-              <div className="adm-inline-row__title">ثبت وب‌هوک نزد روبیکا (updateBotEndpoints)</div>
+              <div className="adm-inline-row__title">ربات رسمی روبیکا + ثبت وب‌هوک (updateBotEndpoints)</div>
               <div className="adm-inline-row__desc">
-                توکن را از BotFather روبیکا (جست‌وجوی @BotFather داخل روبیکا) برای @Postyar_Bot بگیرید و اینجا وارد کنید. در این گام توکن فقط برای عملیات ثبت استفاده می‌شود و ذخیرهٔ دائمی آن در گام بعدی اضافه می‌شود؛ پردازش رویدادهای ورودی روبیکا هم در گام بعدی فعال می‌شود. همین حالا می‌توانید اعتبار توکن (getMe) و ثبت وب‌هوک را بسنجید.
+                توکن را از BotFather روبیکا بگیرید و یوزرنیم ربات را بدون @ وارد کنید و «ذخیرهٔ تنظیمات» را بزنید؛ توکن رمزنگاری‌شده ذخیرهٔ دائمی می‌شود. با ذخیرهٔ توکن و یوزرنیم، گزینهٔ «اتصال با ربات رسمی پُست‌یار» برای کانال‌های روبیکا در داشبورد کاربران فعال می‌شود و یوزرنیم ربات همان‌جا شفاف نمایش داده می‌شود. سپس «ثبت وب‌هوک روبیکا» را بزنید تا دستورهای اتصال کاربران به پُست‌یار برسد.
+                {' '}
+                {rubikaTokenSet ? 'توکن ذخیره شده است.' : 'هنوز توکنی ذخیره نشده است.'}
               </div>
             </div>
+            <Toggle checked={rubikaEnabled} onChange={setRubikaEnabled} label="ربات رسمی روبیکا" />
           </div>
-          <div style={{ marginTop: 12 }}>
+          <div style={{ marginTop: 12, display: 'grid', gap: 10 }}>
+            <input dir="ltr" style={fieldStyle} placeholder="@bot_username" value={rubikaUsername} onChange={(e) => setRubikaUsername(e.target.value)} />
             <input dir="ltr" style={fieldStyle} type="password" placeholder="rubika bot token" value={rubikaToken} onChange={(e) => setRubikaToken(e.target.value)} autoComplete="new-password" />
           </div>
           <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <Button onClick={() => void registerRubika()} loading={registering === 'rubika'}>
               ثبت وب‌هوک روبیکا
             </Button>
+            {!rubikaTokenSet && <span style={{ fontSize: 12, color: '#64748b' }}>برای ثبت وب‌هوک، اول توکن و یوزرنیم را ذخیره کنید.</span>}
           </div>
           {hookNote.rubika && (
             <div dir="ltr" style={{ marginTop: 8, fontSize: 12.5, color: '#475569', wordBreak: 'break-all' }}>{hookNote.rubika}</div>
@@ -357,7 +375,7 @@ export default function AdminSettingsOfficialBots() {
             <div>
               <div className="adm-inline-row__title">ارسال پیام آزمایشی با API ایتایار</div>
               <div className="adm-inline-row__desc">
-                ایتا برخلاف تلگرام/بله وب‌هوک ندارد؛ ایتایار فقط ارسال یک‌طرفه به کاربرانِ رضایت‌داده با سهمیهٔ روزانه را پشتیبانی می‌کند. توکن را از developer.eitaa.com (بخش ثبت و مدیریت برنامه) بگیرید و با یک chat_id عددی ارسال را آزمایش کنید تا شکل واقعی پاسخ را ببینیم؛ در گام بعد به اعلان‌های سیستم وصل می‌شود.
+                ایتا برخلاف تلگرام/بله وب‌هوک ندارد؛ ایتایار فقط ارسال یک‌طرفه به کاربرانِ رضایت‌داده با سهمیهٔ روزانه را پشتیبانی می‌کند. توکن را از developer.eitaa.com (بخش ثبت و مدیریت برنامه) بگیرید و با یک chat_id عددی ارسال را آزمایش کنید؛ در گام بعد به اعلان‌های سیستم وصل می‌شود.
               </div>
             </div>
           </div>
@@ -399,3 +417,4 @@ export default function AdminSettingsOfficialBots() {
     </>
   );
 }
+

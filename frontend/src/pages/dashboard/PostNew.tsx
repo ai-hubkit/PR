@@ -1417,8 +1417,8 @@ export default function PostNew() {
           )}
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
-          {!editMode && <Button onClick={() => void publishNow()} loading={publishing}>🚀 انتشار فوری</Button>}
-          <Button variant="soft" onClick={() => void schedule()} loading={scheduling}>{editMode ? 'ذخیره تغییرات زمان‌بندی' : '⏰ زمان‌بندی'}</Button>
+          {!editMode && <Button data-tour="post-publish" onClick={() => void publishNow()} loading={publishing}>🚀 انتشار فوری</Button>}
+          <Button data-tour="post-schedule" variant="soft" onClick={() => void schedule()} loading={scheduling}>{editMode ? 'ذخیره تغییرات زمان‌بندی' : '⏰ زمان‌بندی'}</Button>
           {editMode && <Button variant="ghost" onClick={() => navigate(`/dashboard/posts/${editPostId}`)}>انصراف</Button>}
         </div>
       </Card>

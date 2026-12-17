@@ -63,6 +63,8 @@ const baseSchema = z.object({
   OFFICIAL_BOT_BALE_TOKEN: optionalNonEmpty(z.string().min(20)),
   OFFICIAL_BOT_TELEGRAM_USERNAME: optionalNonEmpty(z.string().regex(/^@?[A-Za-z0-9_]{4,64}$/)),
   OFFICIAL_BOT_BALE_USERNAME: optionalNonEmpty(z.string().regex(/^@?[A-Za-z0-9_]{4,64}$/)),
+  RUBIKA_OFFICIAL_BOT_TOKEN: optionalNonEmpty(z.string().min(20)),
+  RUBIKA_OFFICIAL_BOT_USERNAME: optionalNonEmpty(z.string().regex(/^@?[A-Za-z0-9_]{4,64}$/)),
   OFFICIAL_BOT_WEBHOOK_SECRET: optionalNonEmpty(z.string().min(32)),
   PAYMENT_PROVIDER: z.string().default('zarinpal'),
   PAYMENT_MERCHANT_ID: z.string().optional(),

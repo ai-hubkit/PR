@@ -94,7 +94,7 @@ export async function registerChannelRoutes(app: FastifyInstance): Promise<void>
   app.post('/channels/official-bindings', { preHandler: [app.requireAuth] }, async (req) => {
     const { tenantId } = actor(req);
     const input = parse(z.object({
-      platform: z.enum(['telegram', 'bale']),
+      platform: z.enum(['telegram', 'bale', 'rubika']),
       mode: z.enum(['BIND', 'DISCOVERY']).default('BIND'),
     }).strict(), req.body);
     const binding = await startOfficialBinding(tenantId, input);

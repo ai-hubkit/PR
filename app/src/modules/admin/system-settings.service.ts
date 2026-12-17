@@ -930,7 +930,7 @@ export async function putSecuritySettings(patch: SecuritySettingsPatch): Promise
 // ---------------------------------------------------------------------------
 
 const OFFICIAL_BOTS_KEY = 'officialBots';
-const OFFICIAL_BOT_SETTING_PLATFORMS = ['telegram', 'bale'] as const;
+const OFFICIAL_BOT_SETTING_PLATFORMS = ['telegram', 'bale', 'rubika'] as const;
 type OfficialBotSettingPlatform = (typeof OFFICIAL_BOT_SETTING_PLATFORMS)[number];
 
 type OfficialBotsStored = Record<string, unknown>;
@@ -944,12 +944,14 @@ export interface OfficialBotPlatformSettingsDto {
 export interface OfficialBotsSettingsDto {
   telegram: OfficialBotPlatformSettingsDto;
   bale: OfficialBotPlatformSettingsDto;
+  rubika: OfficialBotPlatformSettingsDto;
   webhookSecretSet: boolean;
 }
 
 export interface OfficialBotsSettingsPatch {
   telegram?: { enabled?: boolean; username?: string | null; token?: string | null };
   bale?: { enabled?: boolean; username?: string | null; token?: string | null };
+  rubika?: { enabled?: boolean; username?: string | null; token?: string | null };
   webhookSecret?: string | null;
 }
 
@@ -985,6 +987,7 @@ export async function getOfficialBotsSettings(): Promise<OfficialBotsSettingsDto
   return {
     telegram: officialPlatformDto(stored, 'telegram'),
     bale: officialPlatformDto(stored, 'bale'),
+    rubika: officialPlatformDto(stored, 'rubika'),
     webhookSecretSet: typeof stored.webhookSecretEnc === 'string' && (stored.webhookSecretEnc as string).length > 0,
   };
 }
@@ -1053,9 +1056,9 @@ export async function resolveOfficialBotCredentials(platform: OfficialBotSetting
     }
   }
   const env = loadEnv();
-  const envToken = platform === 'telegram' ? env.OFFICIAL_BOT_TELEGRAM_TOKEN : env.OFFICIAL_BOT_BALE_TOKEN;
+  const envToken = platform === 'telegram' ? env.OFFICIAL_BOT_TELEGRAM_TOKEN : platform === 'rubika' ? env.RUBIKA_OFFICIAL_BOT_TOKEN : env.OFFICIAL_BOT_BALE_TOKEN;
   if (!envToken) return null;
-  const raw = platform === 'telegram' ? env.OFFICIAL_BOT_TELEGRAM_USERNAME : env.OFFICIAL_BOT_BALE_USERNAME;
+  const raw = platform === 'telegram' ? env.OFFICIAL_BOT_TELEGRAM_USERNAME : platform === 'rubika' ? env.RUBIKA_OFFICIAL_BOT_USERNAME : env.OFFICIAL_BOT_BALE_USERNAME;
   const username = raw ? (raw.startsWith('@') ? raw : '@' + raw) : null;
   return { token: envToken, username, source: 'env' };
 }

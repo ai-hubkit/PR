@@ -4,13 +4,15 @@ import { Button, Card, ConfirmDialog, EmptyState, Field, Input, Modal, PageLoadi
 import { PLATFORM_ICONS } from '../../components/PlatformIcons';
 import { useToast } from '../../lib/toast';
 import { faDate, faNumber, PLATFORM_FA } from '../../lib/format';
+import RubikaConnectCard from '../../components/RubikaConnectCard';
+import OtherChannelsCard from '../../components/OtherChannelsCard';
 
 type Platform = ChannelDto['platform'];
 
-interface OfficialProviderDto { platform: 'telegram' | 'bale'; available: boolean; botUsername: string | null }
+interface OfficialProviderDto { platform: 'telegram' | 'bale' | 'rubika'; available: boolean; botUsername: string | null }
 interface OfficialBindingDto {
   id: string;
-  platform: 'telegram' | 'bale';
+  platform: 'telegram' | 'bale' | 'rubika';
   mode: 'BIND' | 'DISCOVERY';
   connectCode: string;
   status: 'PENDING' | 'AWAITING_CHANNEL' | 'COMPLETED' | 'EXPIRED' | 'CANCELLED';
@@ -207,7 +209,7 @@ export default function Channels() {
   }, [modalOpen]);
 
   const officialProvider = officialProviders.find((p) => p.platform === platform) ?? null;
-  const officialAvailable = platform !== 'rubika' && Boolean(officialProvider?.available);
+  const officialAvailable = Boolean(officialProvider?.available);
 
   const completeOfficialDiscovery = useCallback(async (binding: OfficialBindingDto) => {
     setManualChatId(binding.channelRef ?? '');
@@ -441,8 +443,11 @@ export default function Channels() {
             کانال‌های متصل به حساب شما برای انتشار پست
           </p>
         </div>
-        <Button onClick={openModal}>+ اتصال کانال جدید</Button>
+        <Button data-tour="chs-new" onClick={openModal}>+ اتصال کانال جدید</Button>
       </div>
+
+      <div data-tour="chs-rubika-card"><RubikaConnectCard /></div>
+      <div data-tour="chs-other"><OtherChannelsCard /></div>
 
       {channels.length === 0 ? (
         <EmptyState
@@ -508,7 +513,56 @@ export default function Channels() {
 
         {platform === 'rubika' ? (
           <>
-            <div style={{ background: 'var(--surface-2)', borderRadius: 12, padding: '14px 15px', marginBottom: 14, border: '1px solid var(--border)' }}>
+            {officialAvailable && (
+              <div style={{ background: 'var(--surface-2)', borderRadius: 12, padding: '14px 15px', marginBottom: 14, border: '1px solid var(--border)' }} data-faz7="rubika-official">
+                <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 6 }}>اتصال سریع با ربات رسمی پُست‌یار (پیشنهادی)</div>
+                <div style={{ fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.9, marginBottom: 12 }}>
+                  بدون ساخت ربات شخصی، کانال روبیکای خود را با ربات رسمی پُست‌یار متصل کنید{officialProvider?.botUsername ? ` (ربات: ${officialProvider.botUsername})` : ''}.
+                </div>
+                {officialBinding ? (
+                  <div>
+                    <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 7 }}>{officialStatusText}</div>
+                    {officialBinding.status !== 'COMPLETED' && officialBinding.status !== 'EXPIRED' && officialBinding.status !== 'CANCELLED' && (
+                      <div>
+                        <div dir="ltr" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 9, padding: '9px 10px', fontFamily: 'monospace', fontSize: 13, wordBreak: 'break-word', marginBottom: 8 }}>/start {officialBinding.connectCode}</div>
+                        <ol style={{ margin: '0 0 10px', paddingInlineStart: 20, fontSize: 12.5, lineHeight: 1.9 }}>
+                          <li>روی «گفتگو با ربات رسمی» بزنید و متن بالا را در آن گفتگو بفرستید.</li>
+                          {officialBinding.mode === 'BIND' ? (
+                            <li>ربات رسمی را در کانال <strong>Admin</strong> کنید (اجازهٔ ارسال پیام)، سپس متن زیر را داخل کانال بفرستید:<br /><code dir="ltr" style={{ fontFamily: 'monospace' }}>/postyar-connect {officialBinding.connectCode}</code></li>
+                          ) : (
+                            <li>یک پیام از کانال مورد نظر را در همان گفتگو <strong>فوروارد</strong> کنید تا شناسهٔ کانال استخراج شود.</li>
+                          )}
+                        </ol>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                          {officialProvider?.botUsername && platform === 'rubika' && (
+                            <a style={{ display: 'inline-flex', alignItems: 'center', borderRadius: 9, padding: '7px 13px', background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text)', fontSize: 13, fontWeight: 600, textDecoration: 'none' }} href={`https://rubika.ir/${officialProvider.botUsername.replace(/^@+/, '')}`} target="_blank" rel="noreferrer">گفتگو با ربات رسمی</a>
+                          )}
+                          <Button size="sm" variant="soft" onClick={() => { void navigator.clipboard?.writeText(`/start ${officialBinding.connectCode}`); toast.success('متن کپی شد.'); }}>کپی متن استارت</Button>
+                          <Button size="sm" variant="ghost" loading={officialBusy} onClick={() => void cancelOfficialBindingAction()}>لغو درخواست</Button>
+                        </div>
+                      </div>
+                    )}
+                    {officialBinding.status === 'COMPLETED' && officialBinding.mode === 'BIND' && (
+                      <div style={{ background: 'var(--success-soft)', color: 'var(--success)', borderRadius: 9, padding: '9px 11px', fontSize: 12.5 }}>کانال «{officialBinding.channelTitle ?? ''}» متصل شد و آمادهٔ انتشار است.</div>
+                    )}
+                    {officialBinding.lastError && officialBinding.status !== 'COMPLETED' && (
+                      <div role="alert" style={{ background: 'var(--danger-soft)', color: 'var(--danger)', borderRadius: 9, padding: '9px 11px', fontSize: 12.5, marginTop: 8 }}>{officialBinding.lastError}</div>
+                    )}
+                    {(officialBinding.status === 'EXPIRED' || officialBinding.status === 'CANCELLED') && (
+                      <Button size="sm" variant="soft" loading={officialBusy} onClick={() => setOfficialBinding(null)}>شروع دوباره</Button>
+                    )}
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gap: 8 }}>
+                    <Button onClick={() => void startOfficialBinding('BIND')} loading={officialBusy}>اتصال کانال با ربات رسمی</Button>
+                    <Button variant="ghost" loading={officialBusy} onClick={() => void startOfficialBinding('DISCOVERY')}>فقط پیدا کردن شناسهٔ کانال خصوصی (فوروارد)</Button>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-2)', lineHeight: 1.8 }}>
+                      روش دستی (شناسایی با ربات شخصی یا chat_id) همچنان در ادامهٔ همین صفحه در دسترس است.
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}            <div style={{ background: 'var(--surface-2)', borderRadius: 12, padding: '14px 15px', marginBottom: 14, border: '1px solid var(--border)' }}>
               <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 6 }}>اتصال کانال روبیکا</div>
               <div style={{ fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.9, marginBottom: 12 }}>
                 برای روبیکا لازم نیست شناسهٔ داخلی کانال را پیدا کنید. پُست‌یار می‌تواند آن را خودکار از همان کانال دریافت و تأیید کند.

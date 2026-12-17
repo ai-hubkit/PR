@@ -17,6 +17,7 @@ import { ClockChip } from '../components/ClockChip';
 import HomeSurvey from '../components/HomeSurvey';
 import HomeFeedback from '../components/HomeFeedback';
 import { EnamadSeal } from '../components/EnamadSeal';
+import OnboardingTour from '../components/OnboardingTour';
 
 /* ------------------------------------------------------------------ */
 /* Landing shell — floating glass header + footer (Task 14-a)          */
@@ -389,6 +390,8 @@ export function DashboardLayout() {
 
   return (
     <div className={`dash-root${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}>
+
+      <OnboardingTour />
       <header className="dash-topbar">
         <div className="dash-topbar__inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

@@ -98,7 +98,7 @@ export default function Bots() {
           <h1 style={{ fontSize: 21, fontWeight: 800 }}>ربات‌ها</h1>
           <p style={{ color: 'var(--text-2)', fontSize: 13.5 }}>ربات‌های پلتفرم‌ها را متصل کنید تا کانال‌ها و گردش‌کارها کار کنند.</p>
         </div>
-        <Button onClick={() => setAddOpen(true)}>+ اتصال ربات جدید</Button>
+        <Button data-tour="bots-new" onClick={() => setAddOpen(true)}>+ اتصال ربات جدید</Button>
       </div>
 
       {bots.length === 0 ? (

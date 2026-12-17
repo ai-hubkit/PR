@@ -28,6 +28,8 @@ import { TEMPLATE_TAGS, listTemplates, createTemplate, updateTemplate, deleteTem
 import { listCampaigns, upsertCampaign, deleteCampaign, setCampaignEnabled, runCampaign } from './campaign.service.js';
 import { aiProviderComplete } from '../ai/ai.service.js';
 import { assertFeature, assertWithinLimit } from '../subscriptions/plan.service.js';
+import * as fsMod from 'fs';
+import * as pathMod from 'path';
 
 function auth(req: FastifyRequest): { id: string } {
   if (!req.user) throw new AppError(ERR.AUTH_REQUIRED());
@@ -186,6 +188,23 @@ export async function registerWordpressRoutes(app: FastifyInstance): Promise<voi
     // The secret is returned exactly once and never stored in plaintext.
     const connectionCode = Buffer.from(`${site.siteKey}:${site.secret}`).toString('base64url');
     return { success: true, data: { site: { id: site.id, siteUrl: site.siteUrl, siteKey: site.siteKey, connectionCode }, secret: site.secret, connectionCode } };
+  });
+
+  // faz7: دانلود افزونهٔ رسمی وردپرس/ووکامرس — فقط برای اشتراک فعال
+  app.get('/wordpress/plugin/download', { preHandler: [app.requireAuth] }, async (req, reply) => {
+    const me = auth(req);
+    await assertFeature(me.id, 'woocommerce');
+    const candidates = [
+      pathMod.join(process.cwd(), 'src', 'assets', 'postyar-wordpress-plugin.zip'),
+      pathMod.join(process.cwd(), '..', 'wordpress-plugin', 'releases', 'postyar-wordpress-plugin-v1.8.0.zip'),
+    ];
+    let found = '';
+    for (const p of candidates) { try { if (fsMod.existsSync(p)) { found = p; break; } } catch { /* ignore */ } }
+    if (!found) throw new AppError(ERR.NOT_FOUND('فایل افزونه'));
+    const buf = fsMod.readFileSync(found);
+    reply.header('content-type', 'application/zip');
+    reply.header('content-disposition', 'attachment; filename="postyar-wordpress-plugin.zip"');
+    return reply.send(buf);
   });
 
   app.get('/wordpress/sites', { preHandler: [app.requireAuth] }, async (req) => {

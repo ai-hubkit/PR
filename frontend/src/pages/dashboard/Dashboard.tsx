@@ -335,7 +335,7 @@ export default function Dashboard() {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
             <span style={{ fontSize: 20 }}>👋</span>
-            <h1 style={{ fontSize: 'clamp(18px, 2.5vw, 22px)', fontWeight: 900, margin: 0, color: 'var(--text)' }}>
+            <h1 data-tour="dash-welcome" style={{ fontSize: 'clamp(18px, 2.5vw, 22px)', fontWeight: 900, margin: 0, color: 'var(--text)' }}>
               سلام، {firstName}
             </h1>
           </div>
